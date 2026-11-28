@@ -128,6 +128,12 @@ internal sealed class LegacyAuthClient : IAuthClient
             throw new CaptchaBlockedException("Kẹt Captcha, hãy bật VPN hoặc đổi mạng");
         }
 
+        if (IsInvalidCredentialsResponse(loginResponse, loginHtml))
+        {
+            _logger.LogWarning("Đăng nhập Legacy thất bại do sai MSSV hoặc mật khẩu cho tài khoản {Username}.", username);
+            throw new InvalidCredentialsException("Mã số đăng nhập hoặc Mật khẩu không đúng.");
+        }
+
         await AuthClient.WarmupStudentHomeAsync(httpClient, _logger, cancellationToken).ConfigureAwait(false);
 
         // Kích hoạt phiên trên phân hệ ĐKMH để nhận cookie access_token (JWT) trực tiếp
@@ -194,5 +200,24 @@ internal sealed class LegacyAuthClient : IAuthClient
         // Cơ chế cũ không có cookie trung gian SSO (SESSISID) để xin lại session bằng mật khẩu rỗng.
         // Trả về null để Coordinator xử lý Graceful Degradation (vô hiệu hóa HTQL nhưng vẫn giữ JWT).
         return Task.FromResult<CtuSession?>(null);
+    }
+
+    private static bool IsInvalidCredentialsResponse(HttpResponseMessage response, string html)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return false;
+        }
+
+        bool hasLogoutRedirect = html.Contains("logout.php", StringComparison.OrdinalIgnoreCase)
+            || (response.RequestMessage?.RequestUri?.AbsolutePath.EndsWith("/logout.php", StringComparison.OrdinalIgnoreCase) ?? false);
+
+        if (!hasLogoutRedirect)
+        {
+            return false;
+        }
+
+        return html.Contains("mat khau", StringComparison.OrdinalIgnoreCase)
+            || html.Contains("mật khẩu", StringComparison.OrdinalIgnoreCase);
     }
 }

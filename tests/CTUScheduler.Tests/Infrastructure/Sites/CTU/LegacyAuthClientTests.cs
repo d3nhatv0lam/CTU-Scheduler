@@ -101,6 +101,49 @@ public class LegacyAuthClientTests
         await act.Should().ThrowAsync<CaptchaBlockedException>();
     }
 
+    [Theory]
+    [InlineData("""
+        <script>
+            alert('Ban da nhap sai ma so sinh vien hoac mat khau!');
+            location.href = '../logout.php';
+        </script>
+        """)]
+    [InlineData("""
+        <script>
+            alert('Ma so sinh vien hoac mat khau khong dung!');
+            location.href='../logout.php';
+        </script>
+        """)]
+    [InlineData("""
+        <script>
+            alert('Sai tên đăng nhập hoặc mật khẩu!');
+            location.href='../logout.php';
+        </script>
+        """)]
+    public async Task AuthenticateAsync_WhenLoginPostReturnsInvalidCredentialsScript_ThrowsInvalidCredentialsImmediately(
+        string invalidHtml)
+    {
+        var requests = new List<Uri?>();
+        var pingClient = new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)));
+        var client = new LegacyAuthClient(
+            pingClient,
+            NullLogger<LegacyAuthClient>.Instance,
+            _ => new StubHttpMessageHandler(req =>
+            {
+                requests.Add(req.RequestUri);
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(invalidHtml, Encoding.UTF8, "text/html")
+                };
+            }));
+
+        var act = () => client.AuthenticateAsync("B2303830", "wrong-pass");
+
+        await act.Should().ThrowAsync<InvalidCredentialsException>()
+            .WithMessage("Mã số đăng nhập hoặc Mật khẩu không đúng.");
+        requests.Should().ContainSingle().Which.Should().Be(HtqlEndpoints.LegacyLogin);
+    }
+
     [Fact]
     public async Task OrchestratorPingAuthServerAsync_WhenSsoCaptchaBlockedAndLegacyUnreachable_PreservesCaptchaBlocked()
     {
