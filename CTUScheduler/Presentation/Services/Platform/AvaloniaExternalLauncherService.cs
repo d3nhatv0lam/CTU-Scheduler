@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using CTUScheduler.AppServices.Helpers;
 using CTUScheduler.Presentation.Services.ViewContext.Interfaces;
 using Microsoft.Extensions.Logging;
 
@@ -39,12 +38,6 @@ public class AvaloniaExternalLauncherService : IExternalLauncherService
                 return await launcher.LaunchUriAsync(uri);
             }
 
-            if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
-            {
-                ProcessHelper.OpenUrl(url);
-                return true;
-            }
-
             _logger.LogWarning("No TopLevel launcher available to open URL: {Url}", url);
             return false;
         }
@@ -66,22 +59,7 @@ public class AvaloniaExternalLauncherService : IExternalLauncherService
             return Task.FromResult(false);
         }
 
-        try
-        {
-            // Phase 1A transition fallback for Desktop OS until Desktop Head overrides OpenFileAsync in Phase 1B.
-            if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
-            {
-                ProcessHelper.OpenUrl(filePath);
-                return Task.FromResult(true);
-            }
-
-            _logger.LogWarning("OpenFileAsync is not supported on this platform without a head-specific implementation: {FilePath}", filePath);
-            return Task.FromResult(false);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to open local path: {FilePath}", filePath);
-            return Task.FromResult(false);
-        }
+        _logger.LogWarning("OpenFileAsync is not supported on this platform without a head-specific implementation: {FilePath}", filePath);
+        return Task.FromResult(false);
     }
 }

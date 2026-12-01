@@ -1,0 +1,400 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="viewModels1:FindCourseViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="500"
+    xmlns:rxui="http://reactiveui.net"
+    x:DataType="viewModels1:FindCourseViewModel"
+    x:CompileBindings="True"
+    xmlns:conv="using:Avalonia.Data.Converters"
+    xmlns:u="https://irihi.tech/ursa"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:viewModels1="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;assembly=CTUScheduler"
+    xmlns:views1="clr-namespace:CTUScheduler.Desktop.UI.Views.Features.Scheduling.Steps"
+    Focusable="True"
+    xmlns:behaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+    xmlns:models="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.ViewModels.Components;assembly=CTUScheduler"
+    xmlns:context="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.Models.Context;assembly=CTUScheduler"
+    xmlns:curriculumModel="clr-namespace:CTUScheduler.Core.Models.Academic.Curriculum.CourseData;assembly=CTUScheduler"
+    xmlns:qSelectCourse="clr-namespace:CTUScheduler.Infrastructure.Sites.CTU.Models.Curriculum;assembly=CTUScheduler"
+    x:Class="CTUScheduler.Desktop.UI.Views.Features.Scheduling.Steps.FindCourseView">
+
+    <rxui:ReactiveUserControl.KeyBindings>
+        <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}" />
+    </rxui:ReactiveUserControl.KeyBindings>
+
+    <rxui:ReactiveUserControl.Styles>
+        <StyleInclude Source="avares://CTUScheduler.Desktop.UI/Styles/Controls.axaml" />
+        <StyleInclude Source="avares://CTUScheduler.Desktop.UI/Styles/Scheduling/controls.axaml" />
+
+        <Style Selector="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource Text-Font}" />
+            <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+        </Style>
+        <Style Selector="TextBlock.Title">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.course-info">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0 5 0 10" />
+        </Style>
+        <Style Selector="TextBlock.section-info">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0 0 0 5" />
+            <Setter Property="TextWrapping" Value="WrapWithOverflow" />
+        </Style>
+
+        <Style Selector="Button.add-btn">
+            <Setter Property="Height" Value="35" />
+            <Setter Property="Margin" Value="0 15 8 0" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Background" Value="{DynamicResource BaseBackgroundColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.search-btn">
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="0 0 5 0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.trash-btn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="Foreground" Value="{DynamicResource RedColor}" />
+        </Style>
+
+        <Style Selector="Border.box-container">
+            <Setter Property="Padding" Value="0 5 0 5" />
+        </Style>
+        <Style Selector="Border.SelectedColumn">
+            <Setter Property="Background" Value="{DynamicResource SelectedColumnBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <Style Selector="Border.CourseCard">
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Margin" Value="0 0 0 10" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}" />
+        </Style>
+        <Style Selector="Border.schedule-badge">
+            <Setter Property="Background" Value="{DynamicResource SemiColorFill1}" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="8 4" />
+            <Setter Property="Margin" Value="0 0 0 4" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Separator.divider">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Background" Value="{DynamicResource BorderColor}" />
+        </Style>
+
+        <Style Selector="DataGrid.main-grid">
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+            <Setter Property="ColumnHeaderHeight" Value="40" />
+            <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}" />
+        </Style>
+        <Style Selector="DataGrid TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="TextWrapping" Value="WrapWithOverflow" />
+        </Style>
+
+        <Style Selector="Border.PopupCard">
+            <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Padding" Value="1" />
+            <Setter Property="BoxShadow" Value="0 4 10 0 #1A000000" />
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <Grid ColumnDefinitions="* 10 0.5*" Margin="10 0">
+
+        <Border Grid.Column="0" Classes="box-container">
+            <Border CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource BorderColor}" Background="{DynamicResource SemiColorBackground1}">
+                <Grid RowDefinitions="Auto, 1, Auto, Auto, Auto, *" ClipToBounds="True">
+
+                    <TextBlock Grid.Row="0"
+                               Classes="Title"
+                               MaxHeight="80"
+                               Text="Tạo thời khóa biểu thủ công"
+                               HorizontalAlignment="Left"
+                               Margin="10 10 0 10"
+                               TextWrapping="WrapWithOverflow" />
+
+                    <Border Grid.Row="1" Height="1" Padding="10 0 10 0">
+                        <Separator Classes="divider" />
+                    </Border>
+
+                    <Grid Grid.Row="2" ColumnDefinitions="Auto, Auto, *" Margin="10 10 10 5" ClipToBounds="True">
+                        <TextBox Grid.Column="0"
+                                 x:Name="TboxCourseKeyInput"
+                                 Width="250"
+                                 PlaceholderText="Mã học phần"
+                                 Text="{Binding TxtInputCourseKey, Mode=TwoWay}"
+                                 Classes="input floating">
+
+                            <TextBox.InnerRightContent>
+                                <Button x:Name="BtnSearchCourse"
+                                        Classes="search-btn"
+                                        VerticalAlignment="Center"
+                                        Content="{materialIcons:MaterialIconExt Kind=Search, IconSize=24}"
+                                        Command="{Binding SearchCommand}" />
+                            </TextBox.InnerRightContent>
+
+                            <Interaction.Behaviors>
+                                <behaviors:TextBoxClickBehavior ClickCommand="{Binding FocusTextBoxCommand}" />
+                                <EventTriggerBehavior EventName="GotFocus">
+                                    <InvokeCommandAction Command="{Binding FocusTextBoxCommand}" />
+                                </EventTriggerBehavior>
+                                <EventTriggerBehavior EventName="LostFocus">
+                                    <InvokeCommandAction Command="{Binding UnfocusTextBoxCommand}" />
+                                </EventTriggerBehavior>
+                            </Interaction.Behaviors>
+                        </TextBox>
+
+                        <Popup PlacementTarget="{Binding ElementName=TboxCourseKeyInput}"
+                               Placement="BottomEdgeAlignedLeft"
+                               IsOpen="{Binding IsOpenQuickSelectPopup, Mode=TwoWay}"
+                               MaxHeight="200" Width="250">
+                            <Border Classes="PopupCard" VerticalAlignment="Top" ClipToBounds="True" SlidingAnimation.Top="500">
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                                    <ListBox x:Name="LboxQuickSelect"
+                                             SelectedItem="{Binding SelectedQuickSelectDmhpCourse, Mode=TwoWay}"
+                                             ItemsSource="{Binding QuickSelectCourses, Mode=OneWay}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate x:DataType="{x:Type qSelectCourse:QuickSelectDmhpCourse}">
+                                                <Grid Background="Transparent">
+                                                    <TextBlock Text="{Binding Information, Mode=OneTime}" />
+                                                    <ToolTip.Tip>
+                                                        <TextBlock Text="{Binding Information, Mode=OneTime}" />
+                                                    </ToolTip.Tip>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+
+                        <CheckBox Grid.Column="1"
+                                  Margin="15 20 0 0"
+                                  VerticalAlignment="Center"
+                                  Content="Chọn hết nhóm"
+                                  IsChecked="{Binding IsSelectAllChecked, Mode=OneWay}"
+                                  Command="{Binding ToggleSelectAllCommand}"
+                                  CommandParameter="{Binding $self.IsChecked}" />
+
+                        <Button Grid.Column="2" HorizontalAlignment="Right" Classes="add-btn ripple"
+                                Command="{Binding AddCoursesCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialIcons:MaterialIcon Kind="Plus" Height="20" Width="20"
+                                                            Foreground="{DynamicResource PrimaryBrush}" />
+                                <TextBlock VerticalAlignment="Center" Text="Thêm học phần" Margin="2 0 0 0"
+                                           Foreground="{DynamicResource PrimaryBrush}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <ToggleSwitch Grid.Row="3" Margin="10 10 0 5" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                  OnContent="Ẩn nhóm đủ sĩ số" OffContent="Ẩn nhóm đủ sĩ số"
+                                  IsChecked="{Binding ShowOnlyAvailableSections, Mode=TwoWay}" />
+
+                    <TextBlock Grid.Row="4"
+                               Classes="course-info"
+                               IsVisible="{Binding SearchedCourse, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
+                        <Run Text="{Binding SearchedCourse.Code, Mode=OneWay}" />
+                        <Run Text=" - " />
+                        <Run Text="{Binding SearchedCourse.Name_VN, Mode=OneWay}" />
+                        <Run Text=" (Tín chỉ: " />
+                        <Run Text="{Binding SearchedCourse.Credits, Mode=OneWay}" />
+                        <Run Text=")" />
+                    </TextBlock>
+
+                    <Border Grid.Row="5" Padding="8">
+                        <DataGrid Classes="main-grid"
+                                  ClipboardCopyMode="IncludeHeader"
+                                  CanUserReorderColumns="False" CanUserSortColumns="False" CanUserResizeColumns="True"
+                                  IsReadOnly="False" SelectionMode="Single"
+                                  ItemsSource="{Binding FilteredCourseSections, Mode=OneWay}"
+                                  AutoGenerateColumns="False">
+
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Chọn" Width="69" CanUserResize="False">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate x:DataType="{x:Type models:SelectableCourseSection}">
+                                            <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTextColumn Binding="{Binding Item.Group, Mode=OneWay}" IsReadOnly="True"
+                                                    Header="Nhóm" MinWidth="60" />
+
+                                <DataGridTemplateColumn Header="Sĩ số" MinWidth="80" Width="auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate x:DataType="{x:Type models:SelectableCourseSection}">
+                                            <TextBlock>
+                                                <Run Text="{Binding Item.RemainingStudents, Mode=OneWay}" />
+                                                <Run Text="/" />
+                                                <Run Text="{Binding Item.TotalStudents, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Lịch học" Width="0.5*" MinWidth="260">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate x:DataType="{x:Type models:SelectableCourseSection}">
+                                            <ItemsRepeater VerticalAlignment="Center"
+                                                           ItemsSource="{Binding Item.ClassDays, Mode=OneTime}">
+                                                <ItemsRepeater.ItemTemplate>
+                                                    <DataTemplate DataType="{x:Type curriculumModel:ClassDay}">
+                                                        <TextBlock>
+                                                            <Run Text="Thứ " />
+                                                            <Run Text="{Binding AttendingDay, Mode=OneTime}" />
+                                                            <Run Text=", Tiết " />
+                                                            <Run Text="{Binding Period, Mode=OneTime}" FontFamily="Monospace" />
+                                                            <Run Text=", " />
+                                                            <Run Text="{Binding Room, Mode=OneTime}" />
+                                                        </TextBlock>
+                                                    </DataTemplate>
+                                                </ItemsRepeater.ItemTemplate>
+                                            </ItemsRepeater>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Giảng viên" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate x:DataType="{x:Type models:SelectableCourseSection}">
+                                            <Grid>
+                                                <TextBlock Text="{Binding Item.Lecturer, Mode=OneTime}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </Border>
+        </Border>
+
+        <Border Grid.Column="2" Classes="box-container">
+            <Border Classes="SelectedColumn">
+                <Grid RowDefinitions="auto 1 *">
+                    <TextBlock Grid.Row="0" Classes="Title" Text="Học phần đã chọn" HorizontalAlignment="Left"
+                               Margin="10 10 0 10" />
+
+                    <Border Grid.Row="1" Height="1" Padding="10 0 10 0">
+                        <Separator Classes="divider" />
+                    </Border>
+
+                    <Border Grid.Row="2" Padding="8">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Courses}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="{x:Type context:CourseBlueprint}">
+
+                                        <Border Classes="CourseCard">
+                                            <Expander HorizontalAlignment="Stretch"
+                                                      HorizontalContentAlignment="Stretch" Padding="0"
+                                                      Background="Transparent" BorderThickness="0" IsExpanded="True">
+
+                                                <Expander.Header>
+                                                    <Grid ColumnDefinitions="* auto" Margin="5 0">
+                                                        <TextBlock Grid.Column="0" VerticalAlignment="Center"
+                                                                   FontWeight="Bold" TextWrapping="WrapWithOverflow">
+                                                            <Run Text="{Binding CoreCourse.Code, Mode=OneTime}" />
+                                                            <Run Text=" - " />
+                                                            <Run Text="{Binding CoreCourse.Name_VN, Mode=OneTime}" />
+                                                        </TextBlock>
+
+                                                        <Button Grid.Column="1" Classes="trash-btn"
+                                                                Content="{materialIcons:MaterialIconExt Kind=TrashCanOutline, IconSize=20}"
+                                                                Command="{Binding ViewModel.TreeRemoveCourseCommand, RelativeSource={RelativeSource AncestorType=views1:FindCourseView}}"
+                                                                CommandParameter="{Binding .}" />
+                                                    </Grid>
+                                                </Expander.Header>
+
+                                                <StackPanel>
+                                                    <Separator Classes="divider" />
+
+                                                    <ItemsControl ItemsSource="{Binding Sections}" Margin="15 10 15 15">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate
+                                                                x:DataType="{x:Type curriculumModel:CourseSection}">
+                                                                <Grid ColumnDefinitions="* auto" Margin="0 5 0 10">
+
+                                                                    <StackPanel Grid.Column="0">
+                                                                        <TextBlock Classes="section-info">
+                                                                            <Run Text="Nhóm " FontWeight="SemiBold" />
+                                                                            <Run Text="{Binding Group, Mode=OneTime}"
+                                                                                    FontWeight="SemiBold" />
+                                                                            <Run Text=" - " />
+                                                                            <Run
+                                                                                Text="{Binding Lecturer, Mode=OneTime}" />
+                                                                        </TextBlock>
+
+                                                                        <ItemsRepeater
+                                                                            ItemsSource="{Binding ClassDays}">
+                                                                            <ItemsRepeater.ItemTemplate>
+                                                                                <DataTemplate
+                                                                                    x:DataType="{x:Type curriculumModel:ClassDay}">
+
+                                                                                    <Border Classes="schedule-badge">
+                                                                                        <TextBlock>
+                                                                                            <Run Text="Thứ " />
+                                                                                            <Run Text="{Binding AttendingDay, Mode=OneTime}" />
+                                                                                            <Run Text=", Tiết " />
+                                                                                            <Run Text="{Binding Period, Mode=OneTime}" FontFamily="Monospace" />
+                                                                                            <Run Text=", " />
+                                                                                            <Run Text="{Binding Room, Mode=OneTime}" />
+                                                                                        </TextBlock>
+                                                                                    </Border>
+
+                                                                                </DataTemplate>
+                                                                            </ItemsRepeater.ItemTemplate>
+                                                                        </ItemsRepeater>
+                                                                    </StackPanel>
+
+                                                                    <Button Grid.Column="1" Classes="trash-btn"
+                                                                            VerticalAlignment="Top"
+                                                                            Content="{materialIcons:MaterialIconExt Kind=TrashCanOutline, IconSize=20}"
+                                                                            Command="{Binding ViewModel.TreeRemoveSectionCommand, RelativeSource={RelativeSource AncestorType=views1:FindCourseView}}"
+                                                                            CommandParameter="{Binding .}" />
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+
+                                            </Expander>
+                                        </Border>
+
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Border>
+        </Border>
+    </Grid>
+</rxui:ReactiveUserControl>
