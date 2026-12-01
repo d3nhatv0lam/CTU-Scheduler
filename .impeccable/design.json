@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T21:41:00+07:00",
+  "title": "Design System: CTU Scheduler",
+  "extensions": {
+    "colorMeta": {
+      "ctu-navy": {
+        "role": "primary",
+        "displayName": "Xanh Học Thuật CTU (Light)",
+        "canonical": "#1f5ca9",
+        "tonalRamp": ["#0a1d37", "#112f58", "#17427b", "#1f5ca9", "#3c77c4", "#6698d8", "#9bc0ea", "#dce9f9"]
+      },
+      "ctu-cyan": {
+        "role": "secondary",
+        "displayName": "Xanh Thiên Thanh CTU (Light)",
+        "canonical": "#00afef",
+        "tonalRamp": ["#002c3d", "#004762", "#00698f", "#008ec2", "#00afef", "#46c7f6", "#93defa", "#d9f3fd"]
+      },
+      "ctu-hover-blue": {
+        "role": "primary",
+        "displayName": "Xanh Hover CTU (Light)",
+        "canonical": "#3a7bd5",
+        "tonalRamp": ["#102544", "#1b3d70", "#28579d", "#3a7bd5", "#5a93e0", "#82afe9", "#b2cdf3", "#e2edfb"]
+      },
+      "ctu-blue-dark": {
+        "role": "primary",
+        "displayName": "Xanh Học Thuật CTU (Dark)",
+        "canonical": "#3b82f6",
+        "tonalRamp": ["#0d2045", "#173773", "#2351a6", "#306cd9", "#3b82f6", "#669ef8", "#9bc1fb", "#dce9fe"]
+      },
+      "ctu-sky-dark": {
+        "role": "secondary",
+        "displayName": "Xanh Thiên Thanh CTU (Dark)",
+        "canonical": "#38bdf8",
+        "tonalRamp": ["#0a2a3b", "#114662", "#1a6890", "#248ec2", "#38bdf8", "#68cdfa", "#9ee0fc", "#dff4fe"]
+      },
+      "ctu-gradient-dark-start": {
+        "role": "primary",
+        "displayName": "Gradient Đầu (Dark)",
+        "canonical": "#152a4a",
+        "tonalRamp": ["#0a1526", "#10203a", "#152a4a", "#223f6b", "#355a91", "#5b7fb3", "#92add3", "#d5e0f0"]
+      },
+      "ctu-gradient-dark-end": {
+        "role": "primary",
+        "displayName": "Gradient Cuối (Dark)",
+        "canonical": "#1e3a8a",
+        "tonalRamp": ["#0c183b", "#14275e", "#1e3a8a", "#2d50b2", "#476cd1", "#708fe0", "#a2b7ec", "#dce4f8"]
+      },
+      "canvas-light": {
+        "role": "neutral",
+        "displayName": "Nền Căn Bản (Light)",
+        "canonical": "#F5F5F9",
+        "tonalRamp": ["#212128", "#3a3a45", "#585866", "#7a7a8a", "#9f9fae", "#c4c4d0", "#e2e2ea", "#F5F5F9"]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "Nền Căn Bản (Dark)",
+        "canonical": "#121212",
+        "tonalRamp": ["#121212", "#242424", "#3b3b3b", "#575757", "#787878", "#9e9e9e", "#c7c7c7", "#ededed"]
+      },
+      "surface-white": {
+        "role": "neutral",
+        "displayName": "Bề Mặt Thẻ Sáng",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["#222222", "#3d3d3d", "#5c5c5c", "#808080", "#a6a6a6", "#cccccc", "#ebebeb", "#FFFFFF"]
+      },
+      "ink-charcoal": {
+        "role": "neutral",
+        "displayName": "Mực Chính (Light)",
+        "canonical": "#343A40",
+        "tonalRamp": ["#181b1e", "#262b30", "#343A40", "#4b535b", "#6b747d", "#929aa3", "#bec4ca", "#e7eaec"]
+      },
+      "ink-snow": {
+        "role": "neutral",
+        "displayName": "Mực Chính (Dark)",
+        "canonical": "#F9F9F9",
+        "tonalRamp": ["#222222", "#3e3e3e", "#5d5d5d", "#808080", "#a6a6a6", "#cccccc", "#e8e8e8", "#F9F9F9"]
+      },
+      "subtext-slate": {
+        "role": "neutral",
+        "displayName": "Chữ Phụ Chuẩn WCAG AA (Light)",
+        "canonical": "#5C6470",
+        "tonalRamp": ["#1f2328", "#32373f", "#464d57", "#5C6470", "#77808d", "#99a1ad", "#c1c7d0", "#e8ebef"]
+      },
+      "subtext-mist": {
+        "role": "neutral",
+        "displayName": "Chữ Phụ (Dark)",
+        "canonical": "#A9AEB8",
+        "tonalRamp": ["#222428", "#393d44", "#535862", "#707683", "#8f95a2", "#A9AEB8", "#cdd1d8", "#eceef1"]
+      },
+      "hairline-light": {
+        "role": "neutral",
+        "displayName": "Viền & Đường Chia (Light)",
+        "canonical": "#E3E3E3",
+        "tonalRamp": ["#242424", "#3f3f3f", "#5e5e5e", "#818181", "#a6a6a6", "#c9c9c9", "#E3E3E3", "#f4f4f4"]
+      },
+      "hairline-dark": {
+        "role": "neutral",
+        "displayName": "Viền & Đường Chia (Dark)",
+        "canonical": "#2D2D2D",
+        "tonalRamp": ["#171717", "#2D2D2D", "#474747", "#656565", "#888888", "#adadad", "#d1d1d1", "#efefef"]
+      },
+      "disabled-ash": {
+        "role": "neutral",
+        "displayName": "Vô Hiệu (Light)",
+        "canonical": "#C2C2C2",
+        "tonalRamp": ["#222222", "#3c3c3c", "#595959", "#7b7b7b", "#9f9f9f", "#C2C2C2", "#dfdfdf", "#f3f3f3"]
+      },
+      "disabled-iron": {
+        "role": "neutral",
+        "displayName": "Vô Hiệu (Dark)",
+        "canonical": "#555555",
+        "tonalRamp": ["#1a1a1a", "#303030", "#464646", "#555555", "#767676", "#9c9c9c", "#c5c5c5", "#ececec"]
+      },
+      "selection-ice": {
+        "role": "neutral",
+        "displayName": "Nền Cột Chọn (Light)",
+        "canonical": "#F2FBFF",
+        "tonalRamp": ["#16272f", "#274350", "#3b6375", "#54879e", "#76abc2", "#a2cde0", "#cce8f4", "#F2FBFF"]
+      },
+      "selection-abyss": {
+        "role": "neutral",
+        "displayName": "Nền Cột Chọn (Dark)",
+        "canonical": "#0d1f2d",
+        "tonalRamp": ["#0d1f2d", "#16334a", "#214b6c", "#2f6792", "#4886b4", "#70a6cd", "#a1c8e3", "#d9ebf7"]
+      },
+      "danger-crimson": {
+        "role": "semantic",
+        "displayName": "Cảnh Báo Đỏ (Light)",
+        "canonical": "#D90429",
+        "tonalRamp": ["#42010c", "#6f0215", "#a3031f", "#D90429", "#f42a4b", "#f8657d", "#fba1b0", "#fddae0"]
+      },
+      "danger-coral": {
+        "role": "semantic",
+        "displayName": "Đỏ Nhạt (Light)",
+        "canonical": "#E63946",
+        "tonalRamp": ["#460b10", "#74131a", "#ab1d28", "#E63946", "#ee606b", "#f38c94", "#f8b9be", "#fce3e5"]
+      },
+      "danger-scarlet": {
+        "role": "semantic",
+        "displayName": "Cảnh Báo Đỏ (Dark)",
+        "canonical": "#F93920",
+        "tonalRamp": ["#4a0c04", "#7c1507", "#b4200c", "#eb2d14", "#F93920", "#fa6e5c", "#fca297", "#fedad5"]
+      },
+      "danger-rose": {
+        "role": "semantic",
+        "displayName": "Đỏ Nhạt (Dark)",
+        "canonical": "#FCA5A5",
+        "tonalRamp": ["#491212", "#781f1f", "#a83030", "#d44b4b", "#ed7373", "#FCA5A5", "#fdc7c7", "#feebeb"]
+      },
+      "success-emerald": {
+        "role": "semantic",
+        "displayName": "Xanh Xuất Excel",
+        "canonical": "#107c41",
+        "tonalRamp": ["#062a16", "#094725", "#0d6334", "#107c41", "#209c58", "#4bbc7e", "#8bd7ae", "#d3f1e0"]
+      },
+      "ripple-violet": {
+        "role": "semantic",
+        "displayName": "Ripple Mặc Định Kế Thừa",
+        "canonical": "#6200EE",
+        "tonalRamp": ["#1d0048", "#34007e", "#4b00b7", "#6200EE", "#8538f5", "#a973f8", "#ccb0fb", "#ebe0fe"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display (K2D Bold)", "purpose": "Tên ứng dụng CTU Scheduler và tiêu đề màn hình Đăng nhập." },
+      "headline": { "displayName": "Headline (K2D Bold/SemiBold)", "purpose": "Tiêu đề thanh header-bar (26px) và tiêu đề cấp trang (24px)." },
+      "title": { "displayName": "Title (K2D SemiBold)", "purpose": "Đầu mục thẻ chức năng HomeView (22px) và tên sinh viên trong sidebar." },
+      "body": { "displayName": "Body (Open Sans / Readex Pro)", "purpose": "Nội dung chính, mục điều hướng (14px) và giá trị nhập liệu (16px)." },
+      "label": { "displayName": "Label (Open Sans SemiBold)", "purpose": "Nhãn nút bấm, badge trạng thái, tiêu đề cột và app version (12–13px)." }
+    },
+    "shadows": [
+      { "name": "card-ambient", "value": "0 4px 15px 0 rgba(0, 0, 0, 0.051)", "purpose": "Bóng tĩnh nhẹ trên các thẻ HomeView (0 4 15 0 #0D000000)." },
+      { "name": "main-container", "value": "0 4px 16px 0 rgba(0, 0, 0, 0.031)", "purpose": "Bóng nền cho MainCard trong TimetableManagerView (0 4 16 0 #08000000)." },
+      { "name": "timetable-card-rest", "value": "0 2px 8px 0 rgba(0, 0, 0, 0.039)", "purpose": "Trạng thái nghỉ của TimetableCard (0 2 8 0 #0A000000)." },
+      { "name": "timetable-card-hover", "value": "0 4px 16px 0 rgba(0, 0, 0, 0.102)", "purpose": "Trạng thái hover của TimetableCard kèm scale(1.02) (0 4 16 0 #1A000000)." },
+      { "name": "dialog-overlay", "value": "0 0 1px rgba(0, 0, 0, 0.29), 0 4px 14px rgba(0, 0, 0, 0.102)", "purpose": "Bóng hộp thoại dialog-boxshadow trong Controls.axaml." },
+      { "name": "assist-depth-1", "value": "1px 1px 5px rgba(0, 0, 0, 0.298)", "purpose": "ShadowDepth.Depth1 trong ShadowAssist.cs cho Border.ShadowCard và Button.ripple." },
+      { "name": "assist-center-depth-3", "value": "0 4.5px 14px rgba(0, 0, 0, 0.298)", "purpose": "ShadowDepth.CenterDepth3 khi hover trên Button.ripple." }
+    ],
+    "motion": [
+      { "name": "button-shadow-snap", "value": "100ms cubic-bezier(0.25, 0.46, 0.45, 0.94)", "purpose": "Chuyển đổi BoxShadow trên Button.ripple (QuadraticEaseOut)." },
+      { "name": "pane-text-fade", "value": "150ms cubic-bezier(0.215, 0.61, 0.355, 1)", "purpose": "Ẩn/hiện chữ sidebar khi đóng mở SplitView và scale TimetableCard (CubicEaseOut)." },
+      { "name": "control-state-transition", "value": "200ms ease", "purpose": "Chuyển màu nút btn*, hover opacity Button.ripple và floating label TextBox." },
+      { "name": "input-underline-expand", "value": "250ms cubic-bezier(0.215, 0.61, 0.355, 1)", "purpose": "Thanh gạch chân PART_AnimatedUnderline scaleX(0 -> 1) khi focus (CubicEaseOut)." },
+      { "name": "cancelled-overlay-fade", "value": "200ms–250ms cubic-bezier(0.445, 0.05, 0.55, 0.95)", "purpose": "Làm mờ lớp phủ học phần bị hủy trên TimetableView (SineEaseInOut)." }
+    ],
+    "breakpoints": [
+      { "name": "mobile-compact-max", "value": "599px" },
+      { "name": "mobile-medium-min", "value": "600px" },
+      { "name": "mobile-expanded-min", "value": "840px" },
+      { "name": "desktop-sidebar-wide", "value": "850px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Nút hành động chính gọn gàng dùng sắc xanh CTU trên các màn hình quản lý lịch và biểu mẫu.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Tạo thời khóa biểu</button>",
+      "css": ".ds-btn-primary { background: #1f5ca9; color: #FFFFFF; font-family: 'Open Sans', sans-serif; font-size: 12px; font-weight: 600; padding: 6px 14px; border: none; border-radius: 6px; cursor: pointer; transition: background-color 0.2s ease, opacity 0.2s ease; } .ds-btn-primary:hover { background: #3a7bd5; } .ds-btn-primary:focus-visible { outline: 2px solid #00afef; outline-offset: 2px; } .ds-btn-primary:active { opacity: 0.8; }"
+    },
+    {
+      "name": "Outlined Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Nút viền đỏ dùng cho thao tác xóa phương án TKB hoặc xác nhận hành động phá hủy.",
+      "html": "<button class=\"ds-btn-danger\" type=\"button\">Xóa đã chọn</button>",
+      "css": ".ds-btn-danger { background: #FFFFFF; color: #D90429; font-family: 'Open Sans', sans-serif; font-size: 12px; font-weight: 600; padding: 6px 14px; border: 1px solid #D90429; border-radius: 6px; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease; } .ds-btn-danger:hover { background: #D90429; color: #FFFFFF; } .ds-btn-danger:focus-visible { outline: 2px solid #D90429; outline-offset: 2px; } .ds-btn-danger:active { opacity: 0.8; }"
+    },
+    {
+      "name": "Floating Underline Input",
+      "kind": "input",
+      "refersTo": "input-floating",
+      "description": "Trường nhập liệu gạch chân tối giản kèm nhãn nổi và nút hiện/ẩn mật khẩu ở LoginView.",
+      "html": "<div class=\"ds-field-wrap\"><label class=\"ds-field-label\" for=\"ds-pwd\">Mật khẩu</label><div class=\"ds-field-row\"><input id=\"ds-pwd\" class=\"ds-input-floating\" type=\"password\" placeholder=\"Mật khẩu\" value=\"ctu12345\" /><button class=\"ds-reveal-btn\" type=\"button\" aria-label=\"Hiện mật khẩu\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z\"/></svg></button></div><span class=\"ds-field-underline\"></span></div>",
+      "css": ".ds-field-wrap { position: relative; display: flex; flex-direction: column; width: 260px; font-family: 'Open Sans', sans-serif; } .ds-field-label { font-size: 14px; font-weight: 600; color: #1f5ca9; margin-bottom: 2px; } .ds-field-row { display: flex; align-items: center; min-height: 35px; border-bottom: 1px solid #C2C2C2; } .ds-input-floating { flex: 1; background: transparent; border: none; outline: none; padding: 8px 0; font-size: 16px; color: #343A40; } .ds-reveal-btn { background: transparent; border: none; padding: 4px; color: #1f5ca9; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; } .ds-reveal-btn:focus-visible { outline: 2px solid #00afef; border-radius: 4px; } .ds-field-underline { height: 1px; background: #1f5ca9; transform: scaleX(0); transform-origin: center; transition: transform 0.25s cubic-bezier(0.215, 0.61, 0.355, 1); margin-top: -1px; } .ds-field-wrap:focus-within .ds-field-underline { transform: scaleX(1); }"
+    },
+    {
+      "name": "Academic Surface Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Khối thẻ nội dung chính trên Trang chủ hiển thị học phí, đợt đăng ký và kế hoạch học tập.",
+      "html": "<section class=\"ds-card-surface\"><h3 class=\"ds-card-title\">Đợt đăng ký học phần</h3><p class=\"ds-card-meta\">Học kỳ 1 · Năm học 2026–2027 · Tối đa 24 tín chỉ</p></section>",
+      "css": ".ds-card-surface { background: #FFFFFF; border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.051); border: 1px solid #E3E3E3; transition: box-shadow 0.2s ease; } .ds-card-surface:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); } .ds-card-title { margin: 0 0 12px; font-family: 'K2D', sans-serif; font-size: 22px; font-weight: 600; color: #1f5ca9; } .ds-card-meta { margin: 0; font-family: 'Open Sans', sans-serif; font-size: 14px; color: #5C6470; }"
+    },
+    {
+      "name": "Timetable Preview Card",
+      "kind": "card",
+      "refersTo": "card-timetable",
+      "description": "Thẻ phương án thời khóa biểu với viền mảnh và hiệu ứng nhấc nhẹ khi tương tác.",
+      "html": "<article class=\"ds-timetable-card\" tabindex=\"0\"><div class=\"ds-timetable-title\">Phương án 1 · Sáng T2–T6</div><div class=\"ds-timetable-sub\">6 học phần · 18 tín chỉ</div></article>",
+      "css": ".ds-timetable-card { background: #F5F5F9; border: 1px solid #E3E3E3; border-radius: 10px; padding: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.039); cursor: pointer; transition: transform 0.15s cubic-bezier(0.215, 0.61, 0.355, 1), box-shadow 0.2s ease, border-color 0.2s ease; } .ds-timetable-card:hover { transform: scale(1.02); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.102); border-color: #1f5ca9; } .ds-timetable-card:focus-visible { outline: 2px solid #1f5ca9; outline-offset: 2px; } .ds-timetable-card:active { transform: scale(0.99); } .ds-timetable-title { font-family: 'Open Sans', sans-serif; font-size: 13px; font-weight: 600; color: #343A40; margin-bottom: 4px; } .ds-timetable-sub { font-family: 'Open Sans', sans-serif; font-size: 11px; color: #5C6470; }"
+    },
+    {
+      "name": "Sidebar Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Mục điều hướng trong thanh bên MainShellView với vạch nhấn trái khi được chọn.",
+      "html": "<nav class=\"ds-nav-list\"><a class=\"ds-nav-item ds-nav-item-selected\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 5v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2zm8 14H5v-6h6v6zm8 0h-6v-6h6v6zm0-8H5V5h14v6z\"/></svg><span>Học phần</span></a></nav>",
+      "css": ".ds-nav-list { display: flex; flex-direction: column; width: 220px; } .ds-nav-item { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-family: 'Open Sans', sans-serif; font-size: 14px; font-weight: 500; color: #343A40; border-left: 4px solid transparent; transition: background-color 0.15s ease, color 0.15s ease; } .ds-nav-item:hover { background: rgba(0, 0, 0, 0.04); } .ds-nav-item:focus-visible { outline: 2px solid #00afef; outline-offset: 2px; } .ds-nav-item-selected { background: #FFFFFF; color: #1f5ca9; border-left-color: #1f5ca9; }"
+    },
+    {
+      "name": "Grade Letter Chip",
+      "kind": "chip",
+      "refersTo": "chip-grade",
+      "description": "Huy hiệu hiển thị điểm chữ theo bảng màu ánh xạ cố định từ GradeVisualHelper.",
+      "html": "<span class=\"ds-chip-grade\">A · 4.0</span>",
+      "css": ".ds-chip-grade { display: inline-flex; align-items: center; justify-content: center; background: #2CAFFE; color: #FFFFFF; font-family: 'Open Sans', sans-serif; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.02em; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Trợ lý Học vụ Chính xác",
+    "overview": "CTU Scheduler được xây dựng cho bối cảnh sử dụng cường độ cao vào mùa đăng ký học phần của sinh viên Đại học Cần Thơ, nơi tốc độ quét thông tin, phát hiện trùng lịch và so sánh phương án thời khóa biểu quyết định trải nghiệm. Hệ thống thị giác đi theo hướng Operate (tiết chế, rõ cấu trúc, ưu tiên tác vụ) với nền trung tính sáng/tối tách bạch, sắc xanh học thuật CTU dẫn hướng điểm chạm và dữ liệu học tập được phân khối bằng card và lưới rõ ràng.\n\nThay vì trang trí nặng nề hay sao chép máy móc giao diện một nền tảng duy nhất, hệ thống giữ chung lõi token màu, kiểu chữ và trạng thái tương tác trong CTUScheduler/Presentation/Shared/Styles/, đồng thời cho phép lớp trình bày thích ứng tự nhiên giữa Desktop (CTUScheduler.Desktop.UI) và Mobile (CTUScheduler.Mobile.UI với Android Material 3 và iOS HIG). Mọi bề mặt giới thiệu hoặc đăng nhập luôn giữ rõ miễn trừ đây là dự án NCKH sinh viên mã nguồn mở, không phải sản phẩm chính thức của Đại học Cần Thơ.",
+    "keyCharacteristics": [
+      "Bảng màu tiết chế lấy xanh dương CTU làm màu nhấn chính trên nền xám lạnh (Light) và nền tối chuẩn (Dark).",
+      "Hệ chữ đôi gọn nhẹ: K2D cho tiêu đề thương hiệu/card và Open Sans / Readex Pro cho dữ liệu dày đặc.",
+      "Phân tầng thông tin rõ ràng bằng thẻ bo góc vừa phải (10px–12px), đường viền mảnh 1px và bảng màu pastel riêng cho các ô học phần trên thời khóa biểu.",
+      "Hỗ trợ đầy đủ cả Light và Dark mode như hai giao diện ngang hàng, cùng bộ trạng thái tương tác và tải/trống/lỗi nhất quán."
+    ],
+    "rules": [
+      {
+        "name": "The Restrained Accent Rule",
+        "body": "Màu nhấn PrimaryBrush chỉ dành cho hành động chính, mục điều hướng đang chọn, con trỏ và viền focus; không phủ màu bão hòa lên toàn bộ bề mặt thẻ hay các trạng thái tĩnh.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "Mọi văn bản phụ và nhãn biểu mẫu phải đạt tối thiểu 4.5:1 trên bề mặt nền chứa nó; chữ đặt trên ô học phần pastel của TKB luôn dùng mực tối cố định (#051c3b / #343A40) bất kể Light hay Dark mode.",
+        "section": "colors"
+      },
+      {
+        "name": "The Wrap-Before-Clip Rule",
+        "body": "Mọi tiêu đề môn học, tên giảng viên và nội dung thẻ trên Mobile phải bật xuống dòng (TextWrapping=\"Wrap\") thay vì khóa Height cứng, đảm bảo không cắt chữ ở font_scale 1.3x (Android) hoặc Large Dynamic Type (iOS).",
+        "section": "typography"
+      },
+      {
+        "name": "The System-Scale Compliance Rule",
+        "body": "Không dùng một font hiển thị (K2D) cho nhãn nút, ô nhập liệu hay dữ liệu bảng dày; mọi cỡ chữ Mobile phải scale theo cài đặt hệ thống thay vì pixel cứng.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Mobile Rule",
+        "body": "Trên CTUScheduler.Mobile.UI, thẻ danh sách giữ phẳng bằng nền phân lớp tonal và viền hairline 0.5–1px; chỉ dành bóng đổ rõ rệt cho lớp nổi thực sự như FAB Android và Bottom Sheet/Modal.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do giữ nguyên hệ token trong Colors.axaml và Fonts.axaml dưới URI avares://CTUScheduler/..., đồng thời vá SubTextColor Light từ #ababab lên #5C6470 (>= 4.5:1) trước khi xuất bản giao diện Mobile.",
+      "Do giữ rõ miễn trừ dự án NCKH sinh viên (\"không phải sản phẩm chính thức của ĐHCT\") trên màn hình Đăng nhập và Liên hệ theo PRODUCT.md.",
+      "Do thiết kế đầy đủ 4 trạng thái (Loading bằng Skeleton, Empty có giải thích + 1 CTA, Error có nút Thử lại, và Interactive pressed/focused/disabled/selected) trên mọi màn hình dữ liệu.",
+      "Do dùng ItemsRepeater dạng thẻ + RefreshContainer + AdaptiveSheet trên Mobile, đảm bảo mọi vùng chạm tối thiểu 48x48dp (Android) / 44x44pt (iOS) và mọi nút chỉ có icon đều gắn AutomationProperties.Name tiếng Việt.",
+      "Do giữ nguyên chế độ .preview của TimetableView để không làm gãy luồng render ảnh thumbnail của TimetablePreviewRenderer."
+    ],
+    "donts": [
+      "Don't đưa DataGrid, kích thước thẻ cứng (Width=\"260\" Height=\"248\"), hay tương tác chỉ phụ thuộc hover/ToolTip lên màn hình cảm ứng Mobile.",
+      "Don't mang FAB góc dưới-phải của Android sang iOS (iOS dùng nút + trên Top Bar) hoặc chặn cử chỉ edge-swipe back của iOS và nút Back hệ thống của Android.",
+      "Don't dùng màu chữ sáng cho nội dung bên trong ô học phần TKB ở Dark mode khi nền ô vẫn lấy từ bảng màu pastel sáng của CourseColorProvider.",
+      "Don't khóa Height cứng cho thẻ hoặc nhãn chứa văn bản có thể bị cắt khi bật font_scale 1.3x (Android) hoặc Large Dynamic Type (iOS).",
+      "Don't lạm dụng Button.ripple màu #6200EE cho các thành phần mới khi đã có PrimaryBrush (#1f5ca9 / #3b82f6)."
+    ]
+  }
+}
