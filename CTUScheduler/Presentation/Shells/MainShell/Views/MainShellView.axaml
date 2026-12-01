@@ -199,6 +199,8 @@
         <!-- // Left Drawer Pane // -->
         <SplitView.Pane>
             <Border Background="{DynamicResource SemiColorBackground1}"
+                    BorderThickness="0,0,1,0"
+                    BorderBrush="{DynamicResource BorderColor}"
                     ClipToBounds="True">
                 <DockPanel Background="Transparent">
 
@@ -210,7 +212,7 @@
                                 <Image Grid.Column="0"
                                        Height="40"
                                        Width="40"
-                                       Source="/Assets/Images/CTU Logo/CTU_logo_50x50.png" />
+                                       Source="avares://CTUScheduler/Assets/Images/CTU Logo/CTU_logo_50x50.png" />
                                 <TextBlock Grid.Column="1"
                                            Classes="pane-text"
                                            Text="Đại học Cần Thơ"
@@ -298,6 +300,8 @@
                                    FontWeight="Medium"
                                    Foreground="{DynamicResource Grey}"
                                    Opacity="0.72"
+                                   MaxWidth="60"
+                                   TextTrimming="CharacterEllipsis"
                                    HorizontalAlignment="Center"
                                    Margin="0,0,0,10" />
                     </StackPanel>
@@ -367,73 +371,36 @@
 
         <!-- // Right Content Area // -->
         <SplitView.Content>
-            <Panel>
-                <Border Background="{DynamicResource BaseBackgroundColor}">
-                    <Grid RowDefinitions="auto *">
-                        <Border Grid.Row="0" Classes="header-bar">
-                            <Grid RowDefinitions="* auto" ColumnDefinitions="50 *">
-                                <!-- <ToggleButton x:Name="ExpandToggleButton" -->
-                                <!--               Tag="Mở rộng thanh điều hướng" -->
-                                <!--               Grid.Row="0" -->
-                                <!--               Grid.Column="0" -->
-                                <!--               IsChecked="{Binding #NavSplitView.IsPaneOpen, Mode=TwoWay}"> -->
-                                <!--         <Panel Width="35" Height="35" VerticalAlignment="Center" HorizontalAlignment="Left"> -->
-                                <!--             <materialIcons:MaterialIcon Kind="MenuOpen" -->
-                                <!--                                         Width="20" -->
-                                <!--                                         Height="20" -->
-                                <!--                                         Foreground="{DynamicResource Grey}" -->
-                                <!--                                         IsVisible="{Binding #NavSplitView.IsPaneOpen}" /> -->
-                                <!--             <materialIcons:MaterialIcon Kind="Menu" -->
-                                <!--                                         Width="20" -->
-                                <!--                                         Height="20" -->
-                                <!--                                         Foreground="{DynamicResource Grey}" -->
-                                <!--                                         IsVisible="{Binding !#NavSplitView.IsPaneOpen}" /> -->
-                                <!--         </Panel> -->
-                                <!-- </ToggleButton> -->
+            <Border Background="{DynamicResource BaseBackgroundColor}">
+                <Grid RowDefinitions="auto *">
+                    <Border Grid.Row="0" Classes="header-bar">
+                        <TextBlock x:Name="txtTitle"
+                                   Text="{Binding Title}"
+                                   Margin="6,0,0,0"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Left"
+                                   FontWeight="Bold"
+                                   FontSize="26"
+                                   Foreground="White" />
+                    </Border>
 
-                                <TextBlock x:Name="txtTitle"
-                                           Text="{Binding Title}"
-                                           Grid.Row="0"
-                                           Grid.Column="1"
-                                           VerticalAlignment="Center"
-                                           HorizontalAlignment="Left"
-                                           FontWeight="Bold"
-                                           FontSize="26"
-                                           Foreground="White" />
-                            </Grid>
-                        </Border>
-
-                        <Border Grid.Row="1" Padding="16">
-                            <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                          HorizontalScrollBarVisibility="Disabled"
-                                          AllowAutoHide="True">
-                                <ScrollViewer.Styles>
-                                    <Style Selector="ScrollBar:vertical">
-                                        <Setter Property="Width" Value="8" />
-                                    </Style>
-                                    <Style Selector="ScrollBar:horizontal">
-                                        <Setter Property="Height" Value="8" />
-                                    </Style>
-                                </ScrollViewer.Styles>
-                                <rxui:RoutedViewHost x:Name="PageRounter" Router="{Binding Router}" />
-                            </ScrollViewer>
-                        </Border>
-                    </Grid>
-                </Border>
-
-                <!-- Elevation drop shadow cast by the elevated sidebar onto content -->
-                <Border Width="8"
-                        HorizontalAlignment="Left"
-                        IsHitTestVisible="False">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                            <GradientStop Color="#4C000000" Offset="0" />
-                            <GradientStop Color="#1A000000" Offset="0.4" />
-                            <GradientStop Color="#00000000" Offset="1" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                </Border>
-            </Panel>
+                    <Border Grid.Row="1" Padding="16">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      AllowAutoHide="True">
+                            <ScrollViewer.Styles>
+                                <Style Selector="ScrollBar:vertical">
+                                    <Setter Property="Width" Value="8" />
+                                </Style>
+                                <Style Selector="ScrollBar:horizontal">
+                                    <Setter Property="Height" Value="8" />
+                                </Style>
+                            </ScrollViewer.Styles>
+                            <rxui:RoutedViewHost x:Name="PageRounter" Router="{Binding Router}" />
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Border>
         </SplitView.Content>
 
     </SplitView>
