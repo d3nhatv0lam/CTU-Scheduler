@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:rxui="http://reactiveui.net"
+             xmlns:u="https://irihi.tech/ursa"
+             xmlns:ids="clr-namespace:CTUScheduler.Presentation.Shared.Models.Identifiers;assembly=CTUScheduler"
+             xmlns:vm="clr-namespace:CTUScheduler.Presentation.Shells.AppShell.ViewModels;assembly=CTUScheduler"
+             xmlns:behaviors="clr-namespace:CTUScheduler.Presentation.Services.UserInteractionService.Behaviors;assembly=CTUScheduler"
+             xmlns:vc="clr-namespace:CTUScheduler.Presentation.Services.ViewContext.Behaviors;assembly=CTUScheduler"
+             mc:Ignorable="d"
+             d:DesignWidth="412"
+             d:DesignHeight="915"
+             x:Class="CTUScheduler.Mobile.UI.Views.Shells.AppShell.SingleView"
+             x:DataType="vm:MainViewModel"
+             x:CompileBindings="True">
+    <Interaction.Behaviors>
+        <vc:ViewContextBehavior />
+    </Interaction.Behaviors>
+
+    <Panel>
+        <rxui:RoutedViewHost VerticalContentAlignment="Stretch"
+                             HorizontalContentAlignment="Stretch" />
+        <u:OverlayDialogHost HostId="{x:Static ids:DialogIds.Root}">
+            <Interaction.Behaviors>
+                <behaviors:RefreshOnResizeBehavior />
+            </Interaction.Behaviors>
+        </u:OverlayDialogHost>
+    </Panel>
+</UserControl>

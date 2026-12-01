@@ -32,6 +32,7 @@ using CTUScheduler.Presentation.Shared.Controls.Timeline;
 using CTUScheduler.Presentation.Shared.Dialogs.ViewModels;
 using CTUScheduler.Presentation.Shared.Interfaces;
 using CTUScheduler.Presentation.Shells.AppShell.ViewModels;
+using CTUScheduler.Presentation.Shells.MainShell.Models;
 using CTUScheduler.Presentation.Shells.MainShell.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI;
@@ -79,6 +80,8 @@ public static class SharedPresentationServiceExtensions
         // --- Navigation & Factories ---
         services.AddSingleton<IViewModelFactory, ViewModelFactory>();
         services.AddSingleton<INavigationRegionManager, NavigationRegionManager>();
+        services.AddSingleton<IBackNavigationCoordinator, BackNavigationCoordinator>();
+        services.AddSingleton(_ => MainShellNavigationOptions.CreateDesktopDefault());
         services.AddSingleton<IRootViewFactory, SingleViewRootFactory>();
         services.AddSingleton<ITimetableViewFactory, ViewLocatorTimetableViewFactory>();
         services.AddTransient<IViewFor<TimelineViewModel>, TimelineControl>();
