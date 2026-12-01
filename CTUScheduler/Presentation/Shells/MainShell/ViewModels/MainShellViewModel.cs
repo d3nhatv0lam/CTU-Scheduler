@@ -37,6 +37,7 @@ public partial class MainShellViewModel : SessionSyncViewModelBase, IScreen, IRo
     public string UrlPathSegment => nameof(MainShellViewModel);
     public RoutingState Router { get; } = new();
     public IScreen HostScreen { get; }
+    public string AppVersion { get; }
     public IReadOnlyList<NavigationItem> NavigationItems { get; }
     public ReactiveCommand<Unit, Unit> LogoutCommand { get; }
 
@@ -47,10 +48,13 @@ public partial class MainShellViewModel : SessionSyncViewModelBase, IScreen, IRo
         IUserInteractionService userInteractionService,
         ICtuSessionAccessor ctuSessionAccessor,
         IConnectivityService connectivityService,
+        IUpdateService updateService,
         ILogger<MainShellViewModel> logger) : base(userInteractionService,
         navigationRegionManager, connectivityService, logger)
     {
+        ArgumentNullException.ThrowIfNull(updateService);
         HostScreen = hostScreen;
+        AppVersion = $"v{updateService.CurrentVersion}";
 
         NavigationRegionManager.Register(RegionIds.Main, this)
             .DisposeWith(Disposables);
@@ -86,14 +90,13 @@ public partial class MainShellViewModel : SessionSyncViewModelBase, IScreen, IRo
             .DisposeWith(Disposables);
 
         this.WhenAnyValue(x => x.SelectedItem)
-            .Where(x => x.HasValue)
-            .Select(x => x!.Value)
+            .WhereNotNull()
             .Subscribe(OnNavigatePage)
             .DisposeWith(Disposables);
 
         _titleHelper = this.WhenAnyValue(x => x.SelectedItem)
-            .Where(x => x.HasValue)
-            .Select(x => x!.Value.Title)
+            .WhereNotNull()
+            .Select(x => x.Title)
             .ToProperty(this, nameof(Title))
             .DisposeWith(Disposables);
 

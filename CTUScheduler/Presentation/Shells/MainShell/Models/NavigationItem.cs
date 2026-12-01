@@ -3,7 +3,7 @@ using Material.Icons;
 
 namespace CTUScheduler.Presentation.Shells.MainShell.Models;
 
-public readonly record struct NavigationItem(
+public sealed record NavigationItem(
     string Title,
     MaterialIconKind Kind,
     Type ViewModelType);
