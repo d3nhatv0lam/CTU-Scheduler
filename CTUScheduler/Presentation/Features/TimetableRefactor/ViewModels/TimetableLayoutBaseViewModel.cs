@@ -16,12 +16,14 @@ using Avalonia.Threading;
 using Avalonia.Xaml.Interactions.DragAndDrop.Controls;
 using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Core.Models.Shared;
+using CTUScheduler.Core.Models.Shared.Results;
 using CTUScheduler.Infrastructure.Excel;
 using CTUScheduler.Presentation.Base;
 using CTUScheduler.Presentation.Features.TimetableRefactor.Interfaces;
 using CTUScheduler.Presentation.Features.TimetableRefactor.Models;
 using CTUScheduler.Presentation.Features.TimetableRefactor.Resources;
 using CTUScheduler.Presentation.Services.ControlRenderer;
+using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using ReactiveUI;
@@ -40,6 +42,7 @@ public abstract partial class TimetableLayoutBaseViewModel : ViewModelBase, IDis
     private readonly Dictionary<AppTheme, byte[]> _previewBytesCached = new();
     protected readonly CompositeDisposable Disposables = new();
     protected readonly IExcelExporterService ExcelExporter;
+    protected readonly IFileExportService FileExportService;
     protected readonly ITimetablePreviewRenderer TimetablePreviewRenderer;
     protected readonly IUserInteractionService UserInteractionService;
     protected readonly IThemeService ThemeService;
@@ -131,12 +134,14 @@ public abstract partial class TimetableLayoutBaseViewModel : ViewModelBase, IDis
 
     public TimetableLayoutBaseViewModel(
         IExcelExporterService excelExporter,
+        IFileExportService fileExportService,
         IControlRendererService controlRendererService,
         ITimetablePreviewRenderer timetablePreviewRenderer,
         IUserInteractionService userInteractionService,
         IThemeService themeService)
     {
         ExcelExporter = excelExporter;
+        FileExportService = fileExportService;
         ControlRendererService = controlRendererService;
         TimetablePreviewRenderer = timetablePreviewRenderer;
         UserInteractionService = userInteractionService;
@@ -163,10 +168,18 @@ public abstract partial class TimetableLayoutBaseViewModel : ViewModelBase, IDis
 
             var safeName = string.IsNullOrWhiteSpace(this.Name) ? "TKB" : this.Name.Trim();
             string fileName = $"{safeName}_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
-            string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            string fullPath = Path.Combine(desktopPath, fileName);
 
-            await ExcelExporter.ExportTimetableAsync(blueprint, fullPath);
+            var exportResult = await FileExportService.ExportExcelAsync(fileName, async stream =>
+            {
+                var result = await ExcelExporter.ExportTimetableToStreamAsync(blueprint, stream);
+                if (result.IsFailed)
+                    throw result.Exception ?? new InvalidOperationException(result.FormattedErrorMessage);
+            });
+
+            if (exportResult.IsFailed && exportResult.Kind != OperationFailureReason.UserAction)
+            {
+                UserInteractionService.Notification.Light.Error("Lỗi xuất Excel", exportResult.FormattedErrorMessage);
+            }
         }).DisposeWith(Disposables);
 
         StartEditCommand = ReactiveCommand.Create(() => { })

@@ -17,12 +17,14 @@ namespace CTUScheduler.Infrastructure.Services.Network;
 
 public class ConnectivityService : IConnectivityService, IDisposable
 {
-    private const string PRIMARY_URI = "http://connectivitycheck.gstatic.com/generate_204";
-    private const string BACKUP_URI = "http://www.msftconnecttest.com/connecttest.txt";
+    private const string PRIMARY_URI = "https://connectivitycheck.gstatic.com/generate_204";
+    // HTTPS endpoint required because Android/iOS block cleartext HTTP probes by default.
+    private const string BACKUP_URI = "https://captive.apple.com/hotspot-detect.html";
 
     private readonly CompositeDisposable _disposables = new();
     private readonly ILogger<ConnectivityService> _logger;
     private readonly BehaviorSubject<bool> _internetSubject;
+    private readonly BehaviorSubject<bool> _isPausedSubject;
     private readonly HttpClient _httpClient;
     private readonly TimeSpan _checkInterval = TimeSpan.FromSeconds(5);
 
@@ -47,6 +49,7 @@ public class ConnectivityService : IConnectivityService, IDisposable
 
         // trạng thái đầu tiên là hỏi hệ điều hành
         _internetSubject = new BehaviorSubject<bool>(NetworkInterface.GetIsNetworkAvailable());
+        _isPausedSubject = new BehaviorSubject<bool>(false);
         IsInternetAvailable = _internetSubject.AsObservable();
 
         var networkChangeStream = Observable
@@ -60,8 +63,14 @@ public class ConnectivityService : IConnectivityService, IDisposable
         var timerStream = Observable.Interval(_checkInterval, schedulerUsed)
             .Select(_ => Unit.Default);
 
-        networkChangeStream.Merge(timerStream)
-            .StartWith(Unit.Default)
+        _isPausedSubject
+            .DistinctUntilChanged()
+            .Select(isPaused => isPaused
+                ? Observable.Empty<Unit>()
+                : networkChangeStream
+                    .Merge(timerStream)
+                    .StartWith(Unit.Default))
+            .Switch()
             .ObserveOn(schedulerUsed)
             .Select(_ => Observable.FromAsync(ct => CheckInternetAccessAsync(ct))
                 .Catch((Exception ex) =>
@@ -82,8 +91,21 @@ public class ConnectivityService : IConnectivityService, IDisposable
             })
             .DisposeWith(_disposables);
 
+        _isPausedSubject.DisposeWith(_disposables);
         _internetSubject.DisposeWith(_disposables);
         _httpClient.DisposeWith(_disposables);
+    }
+
+    public void Pause()
+    {
+        if (_disposables.IsDisposed) return;
+        _isPausedSubject.OnNext(true);
+    }
+
+    public void Resume()
+    {
+        if (_disposables.IsDisposed) return;
+        _isPausedSubject.OnNext(false);
     }
 
     public Task<bool> CheckInternetAccessAsync()

@@ -6,7 +6,6 @@ using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using CTUScheduler.AppServices.Abstractions;
-using CTUScheduler.AppServices.Helpers;
 using CTUScheduler.AppServices.Services.CtuSessions;
 using CTUScheduler.AppServices.Services.UserSessionService;
 using CTUScheduler.AppServices.Services.UserSettingService;
@@ -15,6 +14,7 @@ using CTUScheduler.Core.Models.Shared.Results;
 using CTUScheduler.Core.Models.TeachingPlan;
 using CTUScheduler.Presentation.Base;
 using CTUScheduler.Presentation.Services.Navigation;
+using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using CTUScheduler.Presentation.Services.UserInteractionService.Models;
@@ -75,6 +75,7 @@ public partial class LoginViewModel : ViewModelBase, IDisposable, IRoutableViewM
         ITeachingPlanStore teachingPlanStore,
         ISessionCoordinator sessionCoordinator,
         IConnectivityService connectivityService,
+        IExternalLauncherService externalLauncherService,
         ILogger<LoginViewModel> logger)
     {
         HostScreen = hostScreen;
@@ -139,14 +140,17 @@ public partial class LoginViewModel : ViewModelBase, IDisposable, IRoutableViewM
             .DisposeWith(_disposables);
 
         var canOpenTeachingPlan = this.WhenAnyValue(x => x.IsLoadedTeachingPlan);
-        OpenTeachingPlanCommand = ReactiveCommand.Create(() =>
+        OpenTeachingPlanCommand = ReactiveCommand.CreateFromTask(async () =>
                 {
                     var pdfUrl = teachingPlanStore.Current?.PdfUrl;
                     if (string.IsNullOrEmpty(pdfUrl))
                         return;
 
                     var cachedPath = pdfService.GetCachedPdfPath(pdfUrl);
-                    ProcessHelper.OpenUrl(File.Exists(cachedPath) ? cachedPath : pdfUrl);
+                    if (File.Exists(cachedPath))
+                        await externalLauncherService.OpenFileAsync(cachedPath);
+                    else
+                        await externalLauncherService.OpenUrlAsync(pdfUrl);
                 },
                 canOpenTeachingPlan)
             .DisposeWith(_disposables);

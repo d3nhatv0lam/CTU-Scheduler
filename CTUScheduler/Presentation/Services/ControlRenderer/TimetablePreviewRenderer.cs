@@ -8,7 +8,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CTUScheduler.Core.Utils;
 using CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;
-using CTUScheduler.Presentation.Features.TimetableRefactor.Views;
+using CTUScheduler.Presentation.Services.Factories;
 using ReactiveUI;
 
 namespace CTUScheduler.Presentation.Services.ControlRenderer;
@@ -16,15 +16,19 @@ namespace CTUScheduler.Presentation.Services.ControlRenderer;
 public class TimetablePreviewRenderer : ITimetablePreviewRenderer
 {
     private readonly IControlRendererService _controlRendererService;
+    private readonly ITimetableViewFactory _timetableViewFactory;
     private readonly LifoSemaphore _semaphoreSlim = new(6);
 
     private const int CachedViewWidth = 600;
     private const int CachedViewHeight = 375;
     private const double CachedScale = 1.2D;
 
-    public TimetablePreviewRenderer(IControlRendererService controlRendererService)
+    public TimetablePreviewRenderer(
+        IControlRendererService controlRendererService,
+        ITimetableViewFactory timetableViewFactory)
     {
         _controlRendererService = controlRendererService;
+        _timetableViewFactory = timetableViewFactory;
     }
 
     public async Task<Bitmap> RenderPreviewAsync(TimetableViewModel visualizerVM,
@@ -53,12 +57,10 @@ public class TimetablePreviewRenderer : ITimetablePreviewRenderer
 
             return await Dispatcher.UIThread.InvokeAsync(async () =>
             {
-                var view = new TimetableView()
-                {
-                    VerticalAlignment = VerticalAlignment.Stretch,
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    DataContext = visualizerVM
-                };
+                var view = _timetableViewFactory.CreateTimetableView(visualizerVM);
+                view.VerticalAlignment = VerticalAlignment.Stretch;
+                view.HorizontalAlignment = HorizontalAlignment.Stretch;
+                view.DataContext = visualizerVM;
 
                 try
                 {

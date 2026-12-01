@@ -17,6 +17,7 @@ using CTUScheduler.Infrastructure.Excel;
 using CTUScheduler.Presentation.Features.TimetableRefactor.Adapters;
 using CTUScheduler.Presentation.Features.TimetableRefactor.Models;
 using CTUScheduler.Presentation.Services.ControlRenderer;
+using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using DynamicData;
@@ -154,11 +155,12 @@ public partial class TimetablePreviewViewModel : TimetableLayoutBaseViewModel,
     public TimetablePreviewViewModel(
         IEnumerable<SectionChoice> choices,
         IExcelExporterService excelExporter,
+        IFileExportService fileExportService,
         IControlRendererService controlRendererService,
         ITimetablePreviewRenderer timetablePreviewRenderer,
         IUserInteractionService userInteractionService,
         IThemeService themeService)
-        : base(excelExporter, controlRendererService, timetablePreviewRenderer, userInteractionService, themeService)
+        : base(excelExporter, fileExportService, controlRendererService, timetablePreviewRenderer, userInteractionService, themeService)
     {
         if (choices is null)
         {

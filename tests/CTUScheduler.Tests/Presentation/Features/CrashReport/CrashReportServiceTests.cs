@@ -1,7 +1,7 @@
 using System;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.CrashReport;
-using CTUScheduler.Presentation.Services.ViewContext.Interfaces;
+using CTUScheduler.Presentation.Services.Platform;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -13,8 +13,9 @@ public class CrashReportServiceTests
 {
     private readonly CrashReportService _service = new(
         NullLogger<CrashReportService>.Instance,
-        Substitute.For<IViewContextService>(),
-        Substitute.For<IAppLifecycleService>());
+        Substitute.For<ICrashReportPresenter>(),
+        Substitute.For<IAppLifecycleService>(),
+        Substitute.For<IExternalLauncherService>());
 
     [Fact]
     public void IsMuted_ReturnsFalse_Initially()

@@ -4,9 +4,12 @@ using System.Runtime.Versioning;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
+using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.AppServices.Extensions;
+using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Desktop.Configs;
 using CTUScheduler.Infrastructure.Extensions;
+using CTUScheduler.Infrastructure.Services.Update;
 using CTUScheduler.Presentation.Extensions;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.ApplicationStartup;
@@ -17,6 +20,7 @@ using ReactiveUI.Avalonia.Splat;
 using Serilog;
 using Splat.Microsoft.Extensions.DependencyInjection;
 using Velopack;
+using Velopack.Sources;
 
 namespace CTUScheduler.Desktop;
 
@@ -34,6 +38,7 @@ class Program
     public static void Main(string[] args)
     {
         LoggingConfig.Init();
+        CrashReporter.EmergencyPresenter = new DesktopCrashReportPresenter();
         VelopackApp.Build()
             .SetLogger(new VelopackSerilogAdapter())
             .Run();
@@ -108,6 +113,9 @@ class Program
                 var serviceProvider = _serviceProvider!;
 
                 app.Startup = serviceProvider.GetRequiredService<IAppStartup>();
+#if DEBUG
+                app.AttachDeveloperTools();
+#endif
             });
 
 
@@ -120,6 +128,11 @@ class Program
         services.AddInfrastructureServices();
         services.AddApplicationServices();
         services.AddPresentationServices();
+
+        // Phase 1A: Desktop continues using VelopackUpdateService until Phase 1B extracts it into CTUScheduler.Desktop.
+        services.AddSingleton<UpdateManager>(_ =>
+            new UpdateManager(new GithubSource(AppConstants.Urls.GithubRepo, string.Empty, false)));
+        services.AddSingleton<IUpdateService, VelopackUpdateService>();
     }
 
     private static void DisposeServices()

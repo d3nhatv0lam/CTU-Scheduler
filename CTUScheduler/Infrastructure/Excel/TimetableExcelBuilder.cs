@@ -229,9 +229,12 @@ public static class TimetableExcelBuilder
         footerCell.Style.Font.FontColor = XLColor.Gray;
         sheet.Range(footerRow, 7, footerRow, 8).Merge().Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 
-        sheet.Columns().AdjustToContents();
         sheet.Column(1).Width = 14;
         for (int i = 2; i <= DayHeaders.Length; i++) sheet.Column(i).Width = 20;
+        sheet.Column(listStartCol).Width = 28;
+        sheet.Column(listStartCol + 1).Width = 10;
+        sheet.Column(listStartCol + 2).Width = 24;
+        sheet.Column(listStartCol + 3).Width = 12;
     }
 
     private static string NormalizeWorksheetName(string? name, string fallback)

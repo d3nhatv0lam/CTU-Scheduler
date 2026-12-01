@@ -5,7 +5,6 @@ using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using CTUScheduler.AppServices.Abstractions;
-using CTUScheduler.AppServices.Helpers;
 using CTUScheduler.AppServices.Services.UserSettingService;
 using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Presentation.Base;
@@ -13,6 +12,7 @@ using CTUScheduler.Presentation.Features.Authentication.ViewModels;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Services.Navigation.Models;
+using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using CTUScheduler.Presentation.Services.UserInteractionService.Models;
@@ -61,6 +61,7 @@ public partial class MainViewModel : ViewModelBase, IScreen, IActivatableViewMod
         IUserInteractionService userInteractionService,
         IUserSettingService userSettingService,
         IAppLifecycleService appLifecycleService,
+        IExternalLauncherService externalLauncherService,
         // invoke theme service
         IThemeService themeService,
         ILogger<MainViewModel> logger)
@@ -74,7 +75,10 @@ public partial class MainViewModel : ViewModelBase, IScreen, IActivatableViewMod
         navigationRegionManager.Register(_regionId, this)
             .DisposeWith(_disposables);
 
-        OpenGithubRepoCommand = ReactiveCommand.Create(() => ProcessHelper.OpenUrl(AppConstants.Urls.GithubRepo))
+        OpenGithubRepoCommand = ReactiveCommand.CreateFromTask(async () =>
+            {
+                await externalLauncherService.OpenUrlAsync(AppConstants.Urls.GithubRepo);
+            })
             .DisposeWith(_disposables);
 
         navigationRegionManager.NavigateAndResetTo<LoginViewModel>(_regionId);

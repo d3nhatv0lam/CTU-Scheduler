@@ -20,4 +20,14 @@ public interface IConnectivityService
     /// </summary>
     /// <returns>Trả về true nếu có kết nối, false nếu không có kết nối.</returns>
     public Task<bool> CheckInternetAccessAsync();
+
+    /// <summary>
+    /// Tạm dừng kiểm tra kết nối định kỳ.
+    /// </summary>
+    void Pause();
+
+    /// <summary>
+    /// Tiếp tục kiểm tra kết nối định kỳ.
+    /// </summary>
+    void Resume();
 }

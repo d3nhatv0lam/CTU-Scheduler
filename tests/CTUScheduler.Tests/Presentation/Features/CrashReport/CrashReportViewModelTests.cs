@@ -102,4 +102,16 @@ public class CrashReportViewModelTests
         // Assert
         appLifecycle.Received(1).Shutdown();
     }
+
+    [Fact]
+    public void CanRestartApp_ReflectsDesktopPlatformCapability()
+    {
+        // Arrange
+        var vm = new CrashReportViewModel(new Exception("test"), isFatal: true);
+        var expected = !OperatingSystem.IsBrowser() &&
+                       (OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS());
+
+        // Assert
+        vm.CanRestartApp.Should().Be(expected);
+    }
 }

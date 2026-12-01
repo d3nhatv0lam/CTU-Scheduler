@@ -1,27 +1,44 @@
-using System.Reflection;
+using System;
 using CTUScheduler.Presentation.Features.Authentication.ViewModels;
 using CTUScheduler.Presentation.Features.Authentication.Views;
+using CTUScheduler.Presentation.Features.Contact.ViewModels;
+using CTUScheduler.Presentation.Features.Contact.Views;
 using CTUScheduler.Presentation.Features.CrashReport.ViewModels;
 using CTUScheduler.Presentation.Features.CrashReport.Views;
-using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
+using CTUScheduler.Presentation.Features.Grades.ViewModels;
+using CTUScheduler.Presentation.Features.Grades.ViewModels.Components;
+using CTUScheduler.Presentation.Features.Grades.Views;
+using CTUScheduler.Presentation.Features.Grades.Views.Components;
+using CTUScheduler.Presentation.Features.Home.ViewModels;
+using CTUScheduler.Presentation.Features.Home.Views;
+using CTUScheduler.Presentation.Features.Pagination.Interfaces;
+using CTUScheduler.Presentation.Features.Pagination.Views;
+using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Components;
+using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;
+using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;
+using CTUScheduler.Presentation.Features.Scheduling.Views.Components;
+using CTUScheduler.Presentation.Features.Scheduling.Views.Shells;
+using CTUScheduler.Presentation.Features.Scheduling.Views.Steps;
+using CTUScheduler.Presentation.Features.Setting.ViewModels;
+using CTUScheduler.Presentation.Features.Setting.Views;
+using CTUScheduler.Presentation.Features.SplashScreen.ViewModels;
 using CTUScheduler.Presentation.Features.SplashScreen.Views;
-using CTUScheduler.Presentation.Services.ApplicationLifetime;
+using CTUScheduler.Presentation.Features.TimetableManager.ViewModels;
+using CTUScheduler.Presentation.Features.TimetableManager.Views;
+using CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;
+using CTUScheduler.Presentation.Features.TimetableRefactor.Views;
+using CTUScheduler.Presentation.Features.Updater.ViewModels;
+using CTUScheduler.Presentation.Features.Updater.Views;
 using CTUScheduler.Presentation.Services.CrashReport;
 using CTUScheduler.Presentation.Services.Factories;
-using CTUScheduler.Presentation.Services.Navigation;
-using CTUScheduler.Presentation.Services.UserInteractionService;
-using CTUScheduler.Presentation.Services.UserInteractionService.Implementations.Ursa.Dialogs;
-using CTUScheduler.Presentation.Services.UserInteractionService.Implementations.Ursa.Notifications;
-using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
-using CTUScheduler.Presentation.Services.ViewContext;
-using CTUScheduler.Presentation.Services.ViewContext.Interfaces;
-using CTUScheduler.Presentation.Services.Viewport;
-using CTUScheduler.Presentation.Services.ControlRenderer;
-using CTUScheduler.Presentation.Services.ApplicationStartup;
-using CTUScheduler.Presentation.Services.Theme;
-using CTUScheduler.Presentation.Shared.Interfaces;
+using CTUScheduler.Presentation.Services.Platform;
+using CTUScheduler.Presentation.Shared.Controls.Timeline;
+using CTUScheduler.Presentation.Shared.Dialogs.ViewModels;
+using CTUScheduler.Presentation.Shared.Dialogs.Views;
 using CTUScheduler.Presentation.Shells.AppShell.ViewModels;
 using CTUScheduler.Presentation.Shells.AppShell.Views;
+using CTUScheduler.Presentation.Shells.MainShell.ViewModels;
+using CTUScheduler.Presentation.Shells.MainShell.Views;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI;
 
@@ -30,74 +47,50 @@ namespace CTUScheduler.Presentation.Extensions;
 public static class DesktopServiceExtensions
 {
     /// <summary>
-    /// Đăng ký các Service thuộc về UI, View, Window, Dialog (Chỉ dành cho Desktop/Avalonia)
+    /// Đăng ký Shared Presentation Services cùng các Desktop Views/Windows tương thích trong giai đoạn chuyển tiếp Phase 1A.
     /// </summary>
     public static IServiceCollection AddPresentationServices(this IServiceCollection services)
     {
-        // services.AddSingleton<IViewLocator, MsDiViewLocator>();
+        services.AddSharedPresentationServices();
 
-        // --- ViewModel Registration ---
-        services.Scan(scan => scan
-            .FromAssemblyOf<MainViewModel>()
-            .AddClasses(c => c.AssignableTo<ISingletonViewModel>())
-            .AsSelf()
-            .WithSingletonLifetime()
-            .AddClasses(c => c.AssignableTo<IViewModel>()
-                .Where(t => !typeof(ISingletonViewModel).IsAssignableFrom(t)))
-            .AsSelf()
-            .WithTransientLifetime()
-        );
+        // --- Phase 1A Desktop Platform & Presenter Compatibility ---
+        services.AddSingleton<IFileExportService, DesktopFileExportService>();
+        services.AddSingleton<ICrashReportPresenter, DesktopCrashReportPresenter>();
+        services.AddSingleton<IRootViewFactory, SingleViewRootFactory>();
 
-        // đăng ký ReactiveUI view
-        services.Scan(scan => scan
-            .FromAssemblyOf<LoginView>()
-            .AddClasses(c => c.AssignableTo(typeof(IViewFor<>)))
-            .AsImplementedInterfaces()
-            .WithTransientLifetime()
-        );
-
-        services.AddSingleton<IViewModelFactory, ViewModelFactory>();
-        services.AddSingleton<INavigationRegionManager, NavigationRegionManager>();
-
-        // --- UI Helper Services ---
-        services.AddSingleton<IViewContextService, ViewContextService>()
-            .AddSingleton<IViewportService, ViewportService>()
-            // Đăng ký Toast
-            .AddSingleton<UrsaToast>()
-            .AddSingleton<IToastService>(sp => sp.GetRequiredService<UrsaToast>())
-            .AddSingleton<IUiDisposable>(sp => sp.GetRequiredService<UrsaToast>())
-            // Đăng ký Notification
-            .AddSingleton<UrsaNotification>()
-            .AddSingleton<INotificationService>(sp => sp.GetRequiredService<UrsaNotification>())
-            .AddSingleton<IUiDisposable>(sp => sp.GetRequiredService<UrsaNotification>())
-            // Đăng ký Dialog
-            .AddSingleton<IDialogService, UrsaDialogService>()
-            .AddSingleton<IUserInteractionService, UserInteractionService>()
-            .AddSingleton<IControlRendererService, ControlRendererService>()
-            .AddSingleton<ITimetablePreviewRenderer, TimetablePreviewRenderer>();
-
-        // --- Window Registration ---
-        services.AddSingleton<IUiDisposable>(sp => sp.GetRequiredService<MainViewModel>());
-
-        // selection strategy
-        services.AddTransient<ManualSchedulingStrategy>();
-        services.AddTransient<QuickSchedulingStrategy>();
-
-        // startup window
-        services.AddSingleton<AppLifecycleManager>()
-            .AddSingleton<IAppLifecycleController>(sp => sp.GetRequiredService<AppLifecycleManager>())
-            .AddSingleton<IAppLifecycleService>(sp => sp.GetRequiredService<AppLifecycleManager>());
-        services.AddSingleton<IUiShutdownCoordinator, UiShutdownCoordinator>();
-        services.AddSingleton<IAppStartup, AppStartup>();
-        services.AddSingleton<IThemeService, ThemeService>();
-
+        // --- Desktop Windows & Typed Startup Factories ---
         services.AddTransient<SplashScreenWindow>();
         services.AddTransient<MainWindow>();
-
-        // crash report
-        services.AddSingleton<ICrashReportService, CrashReportService>();
         services.AddTransient<CrashReportWindow>();
-        services.AddTransient<CrashReportViewModel>();
+        services.AddSingleton<Func<SplashScreenViewModel>>(sp => () => sp.GetRequiredService<SplashScreenViewModel>());
+        services.AddSingleton<Func<SplashScreenWindow>>(sp => () => sp.GetRequiredService<SplashScreenWindow>());
+        services.AddSingleton<Func<MainWindow>>(sp => () => sp.GetRequiredService<MainWindow>());
+
+        // --- Explicit ReactiveUI Views (No Scrutor scanning) ---
+        services.AddTransient<IViewFor<LoginViewModel>, LoginView>();
+        services.AddTransient<IViewFor<ContactViewModel>, ContactView>();
+        services.AddTransient<IViewFor<CrashReportViewModel>, CrashReportWindow>();
+        services.AddTransient<IViewFor<GradeChartsViewModel>, GradeChartsView>();
+        services.AddTransient<IViewFor<GradeTranscriptListViewModel>, GradeTranscriptListView>();
+        services.AddTransient<IViewFor<GradesViewModel>, GradesView>();
+        services.AddTransient<IViewFor<HomeViewModel>, HomeView>();
+        services.AddTransient<IViewFor<IPaginationInteraction>, PaginationView>();
+        services.AddTransient<IViewFor<AvoidanceFilterViewModel>, AvoidanceFilterView>();
+        services.AddTransient<IViewFor<SchedulingDialogViewModel>, SchedulingDialogView>();
+        services.AddTransient<IViewFor<SchedulingWizardViewModel>, SchedulingWizardView>();
+        services.AddTransient<IViewFor<FindCourseViewModel>, FindCourseView>();
+        services.AddTransient<IViewFor<SelectionViewModel>, SelectionView>();
+        services.AddTransient<IViewFor<TimetableSchedulerViewModel>, TimetableSchedulerView>();
+        services.AddTransient<IViewFor<SettingViewModel>, SettingView>();
+        services.AddTransient<IViewFor<SplashScreenViewModel>, SplashScreenWindow>();
+        services.AddTransient<IViewFor<TimetableManagerViewModel>, TimetableManagerView>();
+        services.AddTransient<IViewFor<TimetableLayoutBaseViewModel>, TimetableLayoutView>();
+        services.AddTransient<IViewFor<TimetableViewModel>, TimetableView>();
+        services.AddTransient<IViewFor<UpdateViewModel>, UpdateView>();
+        services.AddTransient<IViewFor<TimelineViewModel>, TimelineControl>();
+        services.AddTransient<IViewFor<ConfirmDialogViewModel>, ConfirmDialogView>();
+        services.AddTransient<IViewFor<MainShellViewModel>, MainShellView>();
+        services.AddTransient<IViewFor<MainViewModel>, MainView>();
 
         return services;
     }
