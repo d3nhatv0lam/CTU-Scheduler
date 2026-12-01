@@ -1,0 +1,22 @@
+<u:ReactiveUrsaWindow
+    x:TypeArguments="vm:CrashReportViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:u="https://irihi.tech/ursa"
+    xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.CrashReport.ViewModels;assembly=CTUScheduler"
+    xmlns:crashViews="clr-namespace:CTUScheduler.Desktop.UI.Views.Features.CrashReport;assembly=CTUScheduler.Desktop.UI"
+    x:Class="CTUScheduler.Desktop.Views.CrashReportWindow"
+    x:DataType="vm:CrashReportViewModel"
+    x:CompileBindings="True"
+    Title="{Binding WindowTitle}"
+    Icon="avares://CTUScheduler/Assets/Logo/icon.ico"
+    Width="560" Height="450"
+    MinWidth="460" MinHeight="380"
+    MaxWidth="900" MaxHeight="700"
+    CanResize="True"
+    Topmost="True"
+    WindowStartupLocation="CenterScreen"
+    Background="{DynamicResource SemiColorBackground1}">
+
+    <crashViews:CrashReportView />
+</u:ReactiveUrsaWindow>

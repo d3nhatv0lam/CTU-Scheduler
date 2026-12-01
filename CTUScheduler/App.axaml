@@ -3,7 +3,6 @@
              x:Class="CTUScheduler.App"
              xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              xmlns:semi="https://irihi.tech/semi"
-             xmlns:timetableTemplates="clr-namespace:CTUScheduler.Presentation.Features.TimetableRefactor.Templates"
              RequestedThemeVariant="Light">
     <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
@@ -22,15 +21,7 @@
     <Application.Styles>
         <materialIcons:MaterialIconStyles />
         <semi:SemiTheme Locale="vi-VN" />
-        <semi:DataGridSemiTheme/>
         <semi:UrsaSemiTheme Locale="vi-VN" />
-        <StyleInclude Source="avares://CTUScheduler/Presentation/Shared/Styles/Controls.axaml" />
-        <StyleInclude Source="avares://CTUScheduler/Presentation/Shared/Styles/Controls.Textbox.axaml" />
         <StyleInclude Source="avares://CTUScheduler/Presentation/Shared/Styles/BoxShadow.axaml" />
-        <StyleInclude Source="avares://CTUScheduler/Presentation/Shared/Styles/Controls.Button.axaml" />
     </Application.Styles>
-
-    <Application.DataTemplates>
-        <timetableTemplates:LayoutTemplate />
-    </Application.DataTemplates>
 </Application>

@@ -4,23 +4,23 @@ using System.Runtime.Versioning;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
-using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.AppServices.Extensions;
-using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Desktop.Configs;
+using CTUScheduler.Desktop.Extensions;
+using CTUScheduler.Desktop.Services;
+using CTUScheduler.Desktop.UI.Extensions;
+using CTUScheduler.Desktop.UI.Styles;
+using CTUScheduler.Desktop.UI.Templates;
 using CTUScheduler.Infrastructure.Extensions;
-using CTUScheduler.Infrastructure.Services.Update;
 using CTUScheduler.Presentation.Extensions;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.ApplicationStartup;
 using CTUScheduler.Presentation.Services.CrashReport;
-using CTUScheduler.Presentation.Shared.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI.Avalonia.Splat;
 using Serilog;
 using Splat.Microsoft.Extensions.DependencyInjection;
 using Velopack;
-using Velopack.Sources;
 
 namespace CTUScheduler.Desktop;
 
@@ -112,6 +112,8 @@ class Program
 
                 var serviceProvider = _serviceProvider!;
 
+                app.Styles.Add(new DesktopStyles());
+                app.DataTemplates.Add(serviceProvider.GetRequiredService<DesktopLayoutTemplate>());
                 app.Startup = serviceProvider.GetRequiredService<IAppStartup>();
 #if DEBUG
                 app.AttachDeveloperTools();
@@ -127,12 +129,9 @@ class Program
 
         services.AddInfrastructureServices();
         services.AddApplicationServices();
-        services.AddPresentationServices();
-
-        // Phase 1A: Desktop continues using VelopackUpdateService until Phase 1B extracts it into CTUScheduler.Desktop.
-        services.AddSingleton<UpdateManager>(_ =>
-            new UpdateManager(new GithubSource(AppConstants.Urls.GithubRepo, string.Empty, false)));
-        services.AddSingleton<IUpdateService, VelopackUpdateService>();
+        services.AddSharedPresentationServices();
+        services.AddDesktopUiViews();
+        services.AddDesktopHeadServices();
     }
 
     private static void DisposeServices()

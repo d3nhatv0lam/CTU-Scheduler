@@ -127,7 +127,7 @@ Mỗi subagent tạo file trong thư mục feature riêng của `CTUScheduler.Mo
 ## 5. Checklist Tiến độ
 
 - [x] **Phase 0:** `DESIGN.md` & `.impeccable/surfaces/mobile-adaptive.md`
-- [ ] **Phase 1A & 1B:** Tách contracts, `CTUScheduler.Desktop.UI`, `CTUScheduler.Desktop` + Gate 1
+- [x] **Phase 1A & 1B:** Tách contracts, `CTUScheduler.Desktop.UI`, `CTUScheduler.Desktop` + Gate 1
 - [ ] **Phase 2:** Pre-flight + tạo `CTUScheduler.Mobile.UI`, `CTUScheduler.Android`, `CTUScheduler.iOS` + Gate 2
 - [ ] **Phase 3:** 4 Adaptive Controls, M3/HIG Themes & Mobile Shells + Gate 3
 - [ ] **Phase 4:** 4 subagent song song hoàn thiện Mobile Feature Views + Gate 4

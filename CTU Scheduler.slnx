@@ -5,6 +5,7 @@
   <Folder Name="/Tests/">
     <Project Path="tests/CTUScheduler.Tests/CTUScheduler.Tests.csproj" />
   </Folder>
+  <Project Path="CTUScheduler.Desktop.UI/CTUScheduler.Desktop.UI.csproj" />
   <Project Path="CTUScheduler.Desktop/CTUScheduler.Desktop.csproj" />
   <Project Path="CTUScheduler/CTUScheduler.csproj" />
 </Solution>

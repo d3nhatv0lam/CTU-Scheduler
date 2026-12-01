@@ -26,6 +26,7 @@
 
     <ItemGroup>
         <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+        <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" Condition="'$(Configuration)' == 'Debug'" />
         <PackageReference Include="ReactiveUI.Avalonia.Microsoft.Extensions.DependencyInjection" Version="12.0.3"/>
         <PackageReference Include="Serilog.Enrichers.ShortTypeName" Version="1.1.0"/>
         <PackageReference Include="Serilog.Extensions.Logging" Version="10.0.0"/>
@@ -37,6 +38,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\CTUScheduler\CTUScheduler.csproj"/>
+        <ProjectReference Include="..\CTUScheduler.Desktop.UI\CTUScheduler.Desktop.UI.csproj"/>
     </ItemGroup>
 
 </Project>

@@ -1,23 +1,29 @@
+using System;
 using Avalonia.Controls;
 using CTUScheduler.Presentation.Shells.AppShell.ViewModels;
-using CTUScheduler.Presentation.Shells.AppShell.Views;
+using ReactiveUI;
 
 namespace CTUScheduler.Presentation.Services.Factories;
 
 public sealed class SingleViewRootFactory : IRootViewFactory
 {
+    private readonly IViewLocator _viewLocator;
     private readonly MainViewModel _mainViewModel;
 
-    public SingleViewRootFactory(MainViewModel mainViewModel)
+    public SingleViewRootFactory(IViewLocator viewLocator, MainViewModel mainViewModel)
     {
+        _viewLocator = viewLocator;
         _mainViewModel = mainViewModel;
     }
 
     public Control CreateRootView()
     {
-        return new SingleView
+        if (_viewLocator.ResolveView(_mainViewModel) is not Control control)
         {
-            DataContext = _mainViewModel
-        };
+            throw new InvalidOperationException($"No view registered for {nameof(MainViewModel)}.");
+        }
+
+        control.DataContext = _mainViewModel;
+        return control;
     }
 }

@@ -1,0 +1,83 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="viewModels:SchedulingDialogViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" d:DesignWidth="850" d:DesignHeight="500"
+    xmlns:rxui="http://reactiveui.net"
+    x:DataType="viewModels:SchedulingDialogViewModel"
+    x:CompileBindings="True"
+    xmlns:u="https://irihi.tech/ursa"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:viewModels="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;assembly=CTUScheduler"
+    x:Class="CTUScheduler.Desktop.UI.Views.Features.Scheduling.Shells.SchedulingDialogView">
+
+    <!-- <Design.DataContext> -->
+    <!--     <viewModels:SchedulingDialogViewModel /> -->
+    <!-- </Design.DataContext> -->
+
+    <rxui:ReactiveUserControl.Styles>
+        <Style Selector="Border.based-view">
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{DynamicResource BaseBackgroundColor}"></Setter>
+            <Setter Property="Padding" Value="14"></Setter>
+            <Setter Property="BoxShadow" Value="0 4 15 0 #1A000000"></Setter>
+        </Style>
+        <Style Selector="Border.selection-view">
+            <Setter Property="Width" Value="760"></Setter>
+            <Setter Property="Height" Value="480"></Setter>
+        </Style>
+        <Style Selector="Border.wizard-view">
+
+        </Style>
+        <Style Selector="Button.CloseBtn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource DisableColor}" />
+            <Setter Property="Padding" Value="6" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.CloseBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BaseBackgroundColor}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource Grey}" />
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <Panel>
+        <Border Classes="based-view selection-view dialog-boxshadow"
+                IsVisible="{Binding IsSelectionMode}">
+            <Grid RowDefinitions="auto *">
+                <Button
+                    Grid.Row="0"
+                    Classes="CloseBtn"
+                    HorizontalAlignment="Right"
+                    Command="{Binding CloseDialogCommand}">
+                    <materialIcons:MaterialIcon Kind="Close" Width="20" Height="20" />
+                </Button>
+
+                <rxui:RoutedViewHost
+                    Router="{Binding Router}"
+                    Grid.Row="1" />
+            </Grid>
+        </Border>
+
+        <Border Classes="based-view wizard-view dialog-boxshadow"
+                IsVisible="{Binding !IsSelectionMode}">
+            <Grid RowDefinitions="auto *">
+                <Button
+                    Grid.Row="0"
+                    Classes="CloseBtn"
+                    HorizontalAlignment="Right"
+                    Command="{Binding CloseDialogCommand}">
+                    <materialIcons:MaterialIcon Kind="Close" Width="20" Height="20" />
+                </Button>
+
+                <rxui:RoutedViewHost
+                    Router="{Binding Router}"
+                    Grid.Row="1" />
+            </Grid>
+        </Border>
+    </Panel>
+
+</rxui:ReactiveUserControl>
