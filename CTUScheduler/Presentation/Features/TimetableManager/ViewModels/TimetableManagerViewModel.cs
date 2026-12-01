@@ -1,6 +1,7 @@
 using System;
 using CTUScheduler.Core.Models.Shared.Results;
 using CTUScheduler.Presentation.Services.Navigation;
+using CTUScheduler.Presentation.Services.Platform;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -39,6 +40,7 @@ namespace CTUScheduler.Presentation.Features.TimetableManager.ViewModels
         private readonly IScheduleSyncService _scheduleSyncService;
         private readonly IScheduleRegistrationService _scheduleRegistrationService;
         private readonly IExcelExporterService _excelExporterService;
+        private readonly IFileExportService _fileExportService;
         private readonly IUserSessionService _userSessionService;
         private readonly IWorkspaceStore _workspaceStore;
         private readonly IViewModelFactory _viewModelFactory;
@@ -77,6 +79,7 @@ namespace CTUScheduler.Presentation.Features.TimetableManager.ViewModels
             IScheduleSyncService scheduleSyncService,
             IScheduleRegistrationService scheduleRegistrationService,
             IExcelExporterService excelExporterService,
+            IFileExportService fileExportService,
             IViewModelFactory viewModelFactory,
             IUserInteractionService userInteractionService,
             INavigationRegionManager navigationRegionManager,
@@ -91,6 +94,7 @@ namespace CTUScheduler.Presentation.Features.TimetableManager.ViewModels
             _scheduleSyncService = scheduleSyncService;
             _scheduleRegistrationService = scheduleRegistrationService;
             _excelExporterService = excelExporterService;
+            _fileExportService = fileExportService;
             _viewModelFactory = viewModelFactory;
 
             var sharedViewModelsStream = _profileQueryService.ConnectProfiles()
@@ -208,9 +212,7 @@ namespace CTUScheduler.Presentation.Features.TimetableManager.ViewModels
                     var selectedTimetables = TimetableLayouts.Where(x => x.IsSelected).ToList();
                     if (selectedTimetables.Count == 0) return;
 
-                    string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
                     string fileName = $"CTU_Scheduler_TKB_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
-                    string fullPath = System.IO.Path.Combine(desktopPath, fileName);
 
                     var blueprints = selectedTimetables
                         .Select((layout, index) =>
@@ -222,7 +224,17 @@ namespace CTUScheduler.Presentation.Features.TimetableManager.ViewModels
                         })
                         .ToList();
 
-                    await _excelExporterService.ExportTimetablesAsync(blueprints, fullPath);
+                    var exportResult = await _fileExportService.ExportExcelAsync(fileName, async stream =>
+                    {
+                        var result = await _excelExporterService.ExportTimetablesToStreamAsync(blueprints, stream);
+                        if (result.IsFailed)
+                            throw result.Exception ?? new InvalidOperationException(result.FormattedErrorMessage);
+                    });
+
+                    if (exportResult.IsFailed && exportResult.Kind != OperationFailureReason.UserAction)
+                    {
+                        UserInteractionService.Notification.Light.Error("Lỗi xuất Excel", exportResult.FormattedErrorMessage);
+                    }
                 }, this.WhenAnyValue(x => x.HasSelectedTimetable))
                 .DisposeWith(Disposables);
 

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Layout;
@@ -81,6 +82,29 @@ public class UrsaDialogService : IDialogService
 
     public Task<TResult?> ShowWindowDialog<TViewModel, TResult>(TViewModel viewModel, in WindowDialogOptions options = default) where TViewModel : class
     {
+        var owner = _viewContextService.CurrentTopLevel as Window;
+        var isDesktopLifetime = Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime;
+        var hasNonWindowTopLevel = _viewContextService.CurrentTopLevel is not null && owner is null;
+
+        if (hasNonWindowTopLevel || (owner is null && !isDesktopLifetime))
+        {
+            var fallbackOptions = new DialogOptions
+            {
+                Title = options.Title,
+                StyleClass = options.StyleClass,
+                OnClosed = options.OnClosed,
+                SizeMode = options.SizeMode,
+                Width = options.Width,
+                Height = options.Height,
+                Buttons = options.Buttons,
+                IsCloseButtonVisible = options.IsCloseButtonVisible,
+                CanDragMove = options.CanDragMove,
+                CanResize = options.CanResize
+            };
+
+            return ShowModal<TViewModel, TResult>(viewModel, in fallbackOptions);
+        }
+
         var control = GetControl(viewModel, options);
     
         if (control is null)
@@ -93,7 +117,6 @@ public class UrsaDialogService : IDialogService
             control.Unloaded += (_, _) => action();
         }
     
-        var owner = _viewContextService.CurrentTopLevel as Window;
         var windowOptions = MapWindowDialogOptions(in options);
         return Dialog.ShowCustomAsync<TResult>(control, viewModel, owner: owner, options: windowOptions);
     }

@@ -10,6 +10,7 @@ using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Services.Navigation.Models;
+using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using CTUScheduler.Presentation.Services.UserInteractionService.Models.Dialogs;
@@ -33,6 +34,7 @@ public class MainViewModelExitTests
     private readonly IDialogService _dialogService;
     private readonly IUserSettingService _userSettingService;
     private readonly IAppLifecycleService _appLifecycleService;
+    private readonly IExternalLauncherService _externalLauncherService;
     private readonly IThemeService _themeService;
     private readonly ILogger<MainViewModel> _logger;
 
@@ -62,6 +64,7 @@ public class MainViewModelExitTests
         _appLifecycleService = Substitute.For<IAppLifecycleService>();
         _appLifecycleService.ApplicationStopping.Returns(CancellationToken.None);
 
+        _externalLauncherService = Substitute.For<IExternalLauncherService>();
         _themeService = Substitute.For<IThemeService>();
         _logger = Substitute.For<ILogger<MainViewModel>>();
     }
@@ -75,6 +78,7 @@ public class MainViewModelExitTests
             _userInteractionService,
             _userSettingService,
             _appLifecycleService,
+            _externalLauncherService,
             _themeService,
             _logger);
     }

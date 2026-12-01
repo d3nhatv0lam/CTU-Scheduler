@@ -5,6 +5,7 @@ using CTUScheduler.Core.Models.Shared;
 using CTUScheduler.Infrastructure.Excel;
 using CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;
 using CTUScheduler.Presentation.Services.ControlRenderer;
+using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using FluentAssertions;
@@ -16,6 +17,7 @@ namespace CTUScheduler.Tests.Presentation.Features.TimetableRefactor;
 public class TimetablePreviewViewModelTests
 {
     private readonly IExcelExporterService _excelExporter = Substitute.For<IExcelExporterService>();
+    private readonly IFileExportService _fileExportService = Substitute.For<IFileExportService>();
     private readonly IControlRendererService _controlRendererService = Substitute.For<IControlRendererService>();
     private readonly ITimetablePreviewRenderer _timetablePreviewRenderer = Substitute.For<ITimetablePreviewRenderer>();
     private readonly IUserInteractionService _userInteractionService = Substitute.For<IUserInteractionService>();
@@ -67,6 +69,7 @@ public class TimetablePreviewViewModelTests
         var vm = new TimetablePreviewViewModel(
             choices,
             _excelExporter,
+            _fileExportService,
             _controlRendererService,
             _timetablePreviewRenderer,
             _userInteractionService,
@@ -91,6 +94,7 @@ public class TimetablePreviewViewModelTests
         var vm = new TimetablePreviewViewModel(
             choices,
             _excelExporter,
+            _fileExportService,
             _controlRendererService,
             _timetablePreviewRenderer,
             _userInteractionService,
@@ -119,6 +123,7 @@ public class TimetablePreviewViewModelTests
         var vm = new TimetablePreviewViewModel(
             choices,
             _excelExporter,
+            _fileExportService,
             _controlRendererService,
             _timetablePreviewRenderer,
             _userInteractionService,

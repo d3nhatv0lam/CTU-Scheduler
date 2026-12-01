@@ -8,9 +8,11 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input.Platform;
+using CTUScheduler.AppServices.Helpers;
 using CTUScheduler.Core.Helpers;
 using CTUScheduler.Presentation.Base;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
+using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Shared.Interfaces;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -20,10 +22,13 @@ namespace CTUScheduler.Presentation.Features.CrashReport.ViewModels;
 public partial class CrashReportViewModel : ViewModelBase, IRequestClose
 {
     private readonly IAppLifecycleService? _appLifecycleService;
+    private readonly IExternalLauncherService? _externalLauncherService;
 
     public event Action<object?>? RequestClose;
 
     public bool IsFatal { get; }
+    public bool CanRestartApp => !OperatingSystem.IsBrowser() &&
+                                 (OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS());
     public string WindowTitle { get; }
     public string HeaderTitle { get; }
     public string HeaderSubtitle { get; }
@@ -40,9 +45,11 @@ public partial class CrashReportViewModel : ViewModelBase, IRequestClose
     public CrashReportViewModel(
         Exception? exception,
         bool isFatal,
-        IAppLifecycleService appLifecycleService)
+        IAppLifecycleService? appLifecycleService,
+        IExternalLauncherService? externalLauncherService = null)
     {
         _appLifecycleService = appLifecycleService;
+        _externalLauncherService = externalLauncherService;
         IsFatal = isFatal;
 
         WindowTitle = isFatal
@@ -60,13 +67,13 @@ public partial class CrashReportViewModel : ViewModelBase, IRequestClose
         ErrorDetailsText = BuildErrorDetails(exception);
 
         CopyErrorCommand = ReactiveCommand.CreateFromTask(CopyErrorAsync);
-        OpenLogFolderCommand = ReactiveCommand.Create(OpenLogFolder);
+        OpenLogFolderCommand = ReactiveCommand.CreateFromTask(OpenLogFolderAsync);
         RestartAppCommand = ReactiveCommand.Create(RestartApp);
         CloseCommand = ReactiveCommand.Create(() => Close());
     }
 
     public CrashReportViewModel(Exception? exception = null, bool isFatal = false)
-        : this(exception, isFatal, null!)
+        : this(exception, isFatal, null, null)
     {
     }
 
@@ -116,18 +123,20 @@ public partial class CrashReportViewModel : ViewModelBase, IRequestClose
         }
     }
 
-    private static void OpenLogFolder()
+    private async Task OpenLogFolderAsync()
     {
         try
         {
             var logFolder = PathProvider.GetLogFolder();
-            if (Directory.Exists(logFolder))
+            if (!Directory.Exists(logFolder)) return;
+
+            if (_externalLauncherService is not null)
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = logFolder,
-                    UseShellExecute = true
-                });
+                await _externalLauncherService.OpenFileAsync(logFolder);
+            }
+            else if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+            {
+                ProcessHelper.OpenUrl(logFolder);
             }
         }
         catch
