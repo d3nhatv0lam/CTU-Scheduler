@@ -115,33 +115,21 @@ public partial class TimetableManagerView : ReactiveUserControl<TimetableManager
         if (ViewModel is not { } vm)
             return;
 
-        IStorageProvider? storage = TopLevel.GetTopLevel(this)?.StorageProvider;
-        if (storage is null)
-            return;
-
         try
         {
-            IStorageFile? file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
-            {
-                Title = "Lưu dữ liệu thời khóa biểu",
-                SuggestedFileName = "Thời khóa biểu - CTU Scheduler",
-                DefaultExtension = "json",
-                FileTypeChoices = [CreateJsonFileType()]
-            });
-
-            if (file is not null && await vm.SaveScheduleCommand.CanExecute.Take(1))
-                await vm.SaveScheduleCommand.Execute(file);
+            if (await vm.ExportScheduleJsonCommand.CanExecute.Take(1))
+                await vm.ExportScheduleJsonCommand.Execute();
         }
         catch (Exception ex)
         {
-            _logger?.LogWarning(ex, "SaveScheduleCommand picker flow failed from mobile action sheet");
+            _logger?.LogWarning(ex, "ExportScheduleJsonCommand failed from mobile action sheet");
         }
     }
 
     private static FilePickerFileType CreateJsonFileType() => new("JSON Files")
     {
         Patterns = ["*.json"],
-        MimeTypes = ["application/json"]
+        MimeTypes = ["application/json", "text/plain"]
     };
 
     // Async void is required by Avalonia RefreshContainer.RefreshRequested event signature.

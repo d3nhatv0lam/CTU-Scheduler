@@ -64,6 +64,7 @@ public class TimetableManagerViewModel : SessionSyncViewModelBase, IRoutableView
     public ReactiveCommand<Unit, Unit> ShowAddCourseDialogCommand { get; }
     public ReactiveCommand<IReadOnlyList<IStorageFile>, Unit> LoadScheduleCommand { get; }
     public ReactiveCommand<IStorageFile, Unit> SaveScheduleCommand { get; }
+    public ReactiveCommand<Unit, Unit> ExportScheduleJsonCommand { get; }
     public ReactiveCommand<Unit, Unit> ReloadAllTimetableCommand { get; }
     public ReactiveCommand<Unit, Unit> ExportSelectedTimetablesCommand { get; }
     public ReactiveCommand<Unit, bool> DeleteSelectedTimetablesCommand { get; }
@@ -275,6 +276,31 @@ public class TimetableManagerViewModel : SessionSyncViewModelBase, IRoutableView
                 },
                 onFailure: (_, _) =>
                     UserInteractionService.Notification.Light.Error("Lỗi lưu file", result.FormattedErrorMessage));
+        }).DisposeWith(Disposables);
+
+        ExportScheduleJsonCommand = ReactiveCommand.CreateFromTask(async () =>
+        {
+            string fileName = $"CTU_Scheduler_TKB_{DateTime.Now:yyyyMMdd_HHmmss}.json";
+            var exportResult = await _fileExportService.ExportJsonAsync(fileName, async stream =>
+            {
+                var result = await Task.Run(() => workspaceStore.SaveAsync(stream));
+                if (result.IsFailed)
+                    throw result.Exception ?? new InvalidOperationException(result.FormattedErrorMessage);
+            });
+
+            exportResult.Match(
+                onSuccess: () =>
+                {
+                    Logger.LogInformation("Xuất tệp JSON thời khóa biểu thành công: {FileName}", fileName);
+                    UserInteractionService.Toast.Light.Success("Đã tạo tệp sao lưu JSON!");
+                },
+                onFailure: (_, _) =>
+                {
+                    if (exportResult.Kind != OperationFailureReason.UserAction)
+                    {
+                        UserInteractionService.Notification.Light.Error("Lỗi lưu file", exportResult.FormattedErrorMessage);
+                    }
+                });
         }).DisposeWith(Disposables);
 
         LoadScheduleCommand = ReactiveCommand.CreateFromTask<IReadOnlyList<IStorageFile>>(async files =>

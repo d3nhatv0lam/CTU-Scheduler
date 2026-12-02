@@ -84,6 +84,43 @@ public sealed class DesktopFileExportService : IFileExportService
         }
     }
 
+    public async Task<OperationResult> ExportJsonAsync(
+        string suggestedFileName,
+        Func<Stream, Task> writeJsonAsync,
+        CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(suggestedFileName);
+        ArgumentNullException.ThrowIfNull(writeJsonAsync);
+
+        try
+        {
+            using var buffer = new MemoryStream();
+            await writeJsonAsync(buffer);
+            ct.ThrowIfCancellationRequested();
+
+            var fullPath = BuildDesktopOutputPath(suggestedFileName);
+            EnsureDirectoryExists(fullPath);
+
+            buffer.Position = 0;
+            await using (var fileStream = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                await buffer.CopyToAsync(fileStream, ct);
+            }
+
+            RevealInFileExplorer(fullPath);
+            return OperationResult.Success();
+        }
+        catch (OperationCanceledException)
+        {
+            return OperationResult.Failed("Xuất tệp JSON đã bị hủy.", kind: OperationFailureReason.UserAction);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to export JSON file {FileName}", suggestedFileName);
+            return OperationResult.FromException(ex);
+        }
+    }
+
     private static string BuildDesktopOutputPath(string suggestedFileName)
     {
         var desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);

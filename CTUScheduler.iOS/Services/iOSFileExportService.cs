@@ -91,6 +91,47 @@ public sealed class iOSFileExportService : IFileExportService
         }
     }
 
+    public async Task<OperationResult> ExportJsonAsync(
+        string suggestedFileName,
+        Func<Stream, Task> writeJsonAsync,
+        CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(suggestedFileName);
+        ArgumentNullException.ThrowIfNull(writeJsonAsync);
+
+        try
+        {
+            using var buffer = new MemoryStream();
+            await writeJsonAsync(buffer);
+            ct.ThrowIfCancellationRequested();
+
+            var fullPath = BuildTempExportPath(suggestedFileName);
+            EnsureDirectoryExists(fullPath);
+
+            buffer.Position = 0;
+            await using (var fileStream = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                await buffer.CopyToAsync(fileStream, ct);
+            }
+
+            if (!await iOSActivityShareHelper.ShareFileAsync(fullPath, _logger, ct))
+            {
+                return OperationResult.Failed("Không thể mở hộp thoại chia sẻ tệp trên thiết bị.");
+            }
+
+            return OperationResult.Success();
+        }
+        catch (OperationCanceledException)
+        {
+            return OperationResult.Failed("Xuất tệp JSON đã bị hủy.", kind: OperationFailureReason.UserAction);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to export JSON file {FileName}", suggestedFileName);
+            return OperationResult.FromException(ex);
+        }
+    }
+
     private static string BuildTempExportPath(string suggestedFileName)
     {
         var safeFileName = Path.GetFileName(suggestedFileName.Trim());

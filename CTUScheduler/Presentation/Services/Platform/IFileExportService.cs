@@ -17,4 +17,9 @@ public interface IFileExportService
         string suggestedFileName,
         byte[] pngBytes,
         CancellationToken ct = default);
+
+    Task<OperationResult> ExportJsonAsync(
+        string suggestedFileName,
+        Func<Stream, Task> writeJsonAsync,
+        CancellationToken ct = default);
 }

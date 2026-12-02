@@ -18,6 +18,7 @@ public sealed class AndroidFileExportService : IFileExportService
 {
     private const string ExcelMimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     private const string ImageMimeType = "image/png";
+    private const string JsonMimeType = "application/json";
     private readonly ILogger<AndroidFileExportService> _logger;
 
     public AndroidFileExportService(ILogger<AndroidFileExportService> logger)
@@ -83,6 +84,41 @@ public sealed class AndroidFileExportService : IFileExportService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to export image file {FileName}", suggestedFileName);
+            return OperationResult.FromException(ex);
+        }
+    }
+
+    public async Task<OperationResult> ExportJsonAsync(
+        string suggestedFileName,
+        Func<Stream, Task> writeJsonAsync,
+        CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(suggestedFileName);
+        ArgumentNullException.ThrowIfNull(writeJsonAsync);
+
+        try
+        {
+            using var buffer = new MemoryStream();
+            await writeJsonAsync(buffer);
+            ct.ThrowIfCancellationRequested();
+
+            var filePath = BuildCacheExportPath(suggestedFileName);
+            buffer.Position = 0;
+            await using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                await buffer.CopyToAsync(fileStream, ct);
+            }
+
+            ShareExportedFile(filePath, JsonMimeType, "Chia sẻ tệp sao lưu JSON");
+            return OperationResult.Success();
+        }
+        catch (OperationCanceledException)
+        {
+            return OperationResult.Failed("Xuất tệp JSON đã bị hủy.", kind: OperationFailureReason.UserAction);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to export JSON file {FileName}", suggestedFileName);
             return OperationResult.FromException(ex);
         }
     }
