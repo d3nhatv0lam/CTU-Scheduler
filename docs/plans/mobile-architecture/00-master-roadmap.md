@@ -131,4 +131,4 @@ Mỗi subagent tạo file trong thư mục feature riêng của `CTUScheduler.Mo
 - [x] **Phase 2:** Pre-flight + tạo `CTUScheduler.Mobile.UI`, `CTUScheduler.Android`, `CTUScheduler.iOS` + Gate 2
 - [x] **Phase 3:** 4 Adaptive Controls, M3/HIG Themes & Mobile Shells + Gate 3
 - [x] **Phase 4:** 4 subagent song song hoàn thiện Mobile Feature Views + Gate 4
-- [ ] **Phase 5:** Impeccable Native Audit (cô lập ảnh) + Polish + CI + Gate 5
+- [x] **Phase 5:** Impeccable Native Audit (cô lập ảnh) + Polish + CI + Gate 5

@@ -54,7 +54,7 @@
         </Style>
 
         <!-- Rotating spinner icon for inline sign-in loading state -->
-        <Style Selector="materialIcons|MaterialIcon.spin-icon">
+        <Style Selector="Grid#RootLayout:not(.reduce-motion) materialIcons|MaterialIcon.spin-icon">
             <Style.Animations>
                 <Animation Duration="0:0:0.9" IterationCount="INFINITE">
                     <KeyFrame Cue="0%">
@@ -331,7 +331,6 @@
 
                                 <Button x:Name="ReloadTeachingPlanButton"
                                         Classes="mobile-secondary-btn"
-                                        MinHeight="44"
                                         HorizontalAlignment="Center"
                                         Padding="14,6"
                                         Command="{Binding LoadTeachingPlanCommand}"

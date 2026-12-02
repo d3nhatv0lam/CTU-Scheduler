@@ -25,6 +25,7 @@ public static class WindowSizeClassHelper
     public const string LandscapeClass = "landscape";
     public const string AndroidPlatformClass = "platform-android";
     public const string IosPlatformClass = "platform-ios";
+    public const string ReduceMotionClass = "reduce-motion";
 
     public static WindowSizeClass GetSizeClass(double width)
     {

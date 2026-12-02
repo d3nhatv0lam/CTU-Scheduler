@@ -37,7 +37,6 @@
             ClipToBounds="True">
         <Interaction.Behaviors>
             <sharedBehaviors:WindowSizeClassBehavior />
-            <sharedBehaviors:SafeAreaPaddingBehavior />
         </Interaction.Behaviors>
 
         <Grid RowDefinitions="Auto, *">

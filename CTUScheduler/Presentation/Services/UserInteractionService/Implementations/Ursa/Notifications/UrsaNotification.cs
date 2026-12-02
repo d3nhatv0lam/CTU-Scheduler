@@ -1,9 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
+using Avalonia.Xaml.Interactivity;
 using CTUScheduler.Presentation.Services.UserInteractionService.Implementations.Ursa.Notifications.Base;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using CTUScheduler.Presentation.Services.UserInteractionService.Models;
 using CTUScheduler.Presentation.Services.ViewContext.Interfaces;
+using CTUScheduler.Presentation.Shared.Behaviors;
 using CTUScheduler.Presentation.Shared.Models;
 using Microsoft.Extensions.Logging;
 using Notification = Ursa.Controls.Notification;
@@ -16,8 +18,12 @@ public class UrsaNotification(
     ILogger<UrsaNotification> logger)
     : UrsaInteractionManagerBase<WindowNotificationManager>(viewContextService, logger), INotificationService
 {
-    protected override WindowNotificationManager CreateManager(TopLevel context) =>
-        new(context) { MaxItems = 5, Position = NotificationPosition.BottomRight };
+    protected override WindowNotificationManager CreateManager(TopLevel context)
+    {
+        var manager = new WindowNotificationManager(context) { MaxItems = 5, Position = NotificationPosition.BottomRight };
+        Interaction.GetBehaviors(manager).Add(new SafeAreaPaddingBehavior { UseMargin = true });
+        return manager;
+    }
 
     protected override void UninstallManager(WindowNotificationManager manager) => manager.Uninstall();
 

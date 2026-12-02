@@ -64,7 +64,7 @@
             <Border Classes="SurfaceCard" Padding="14">
                 <StackPanel Spacing="12">
                     <!-- Search Box -->
-                    <TextBox MinHeight="44"
+                    <TextBox Classes="mobile-touch-input"
                              PlaceholderText="Tìm mã HP hoặc tên học phần..."
                              Text="{Binding SearchText, Mode=TwoWay}"
                              HorizontalAlignment="Stretch"

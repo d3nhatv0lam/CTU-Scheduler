@@ -9,6 +9,7 @@
     d:DesignHeight="760"
     xmlns:rxui="http://reactiveui.net"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
     xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.Setting.ViewModels;assembly=CTUScheduler"
     x:DataType="vm:SettingViewModel"
     x:CompileBindings="True"
@@ -38,35 +39,29 @@
 
                 <Border Classes="SurfaceCard" Padding="0" ClipToBounds="True">
                     <StackPanel>
-                        <Grid ColumnDefinitions="Auto, *, Auto"
-                              ColumnSpacing="12"
-                              MinHeight="56"
-                              Margin="16,10">
-                            <materialIcons:MaterialIcon Grid.Column="0"
-                                                        Kind="ThemeLightDark"
-                                                        Width="22"
-                                                        Height="22"
-                                                        Foreground="{DynamicResource PrimaryBrush}"
-                                                        VerticalAlignment="Center" />
+                        <StackPanel Spacing="10" Margin="16,12">
+                            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
+                                <materialIcons:MaterialIcon Grid.Column="0"
+                                                            Kind="ThemeLightDark"
+                                                            Width="22"
+                                                            Height="22"
+                                                            Foreground="{DynamicResource PrimaryBrush}"
+                                                            VerticalAlignment="Center" />
 
-                            <StackPanel Grid.Column="1"
-                                        Spacing="2"
-                                        VerticalAlignment="Center">
-                                <TextBlock Text="Giao diện tối"
-                                           Classes="mobile-label" />
-                                <TextBlock Text="Chuyển đổi giữa chế độ Sáng và Tối"
-                                           Classes="mobile-caption" />
-                            </StackPanel>
+                                <StackPanel Grid.Column="1"
+                                            Spacing="2"
+                                            VerticalAlignment="Center">
+                                    <TextBlock Text="Giao diện"
+                                               Classes="mobile-label" />
+                                    <TextBlock Text="Theo hệ thống hoặc chọn cố định Sáng / Tối"
+                                               Classes="mobile-caption" />
+                                </StackPanel>
+                            </Grid>
 
-                            <ToggleSwitch x:Name="ThemeToggleSwitch"
-                                          Grid.Column="2"
-                                          MinHeight="48"
-                                          VerticalAlignment="Center"
-                                          OnContent="Tối"
-                                          OffContent="Sáng"
-                                          AutomationProperties.Name="Bật hoặc tắt giao diện tối"
-                                          IsCheckedChanged="OnThemeToggleChanged" />
-                        </Grid>
+                            <controls:SegmentedBar x:Name="ThemeSegmentedBar"
+                                                   UseEqualSegments="True"
+                                                   AutomationProperties.Name="Chọn chế độ giao diện Hệ thống, Sáng hoặc Tối" />
+                        </StackPanel>
 
                         <Border Classes="DividerHairline" Margin="16,0" />
 

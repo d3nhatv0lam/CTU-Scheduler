@@ -55,14 +55,12 @@
                     <StackPanel Orientation="Horizontal"
                                 Spacing="14"
                                 IsEnabled="{Binding !IsLocked, Mode=OneWay}">
-                        <RadioButton MinHeight="44"
-                                     IsChecked="{Binding IsMainCourse, Mode=TwoWay}">
+                        <RadioButton IsChecked="{Binding IsMainCourse, Mode=TwoWay}">
                             <TextBlock Text="Môn chính"
                                        TextWrapping="Wrap"
                                        VerticalAlignment="Center" />
                         </RadioButton>
-                        <RadioButton MinHeight="44"
-                                     IsChecked="{Binding IsMainCourse, Mode=TwoWay, Converter={x:Static BoolConverters.Not}}">
+                        <RadioButton IsChecked="{Binding IsMainCourse, Mode=TwoWay, Converter={x:Static BoolConverters.Not}}">
                             <TextBlock Text="Môn thay thế"
                                        TextWrapping="Wrap"
                                        VerticalAlignment="Center" />
@@ -75,7 +73,6 @@
                                IsVisible="{Binding IsLocked, Mode=OneWay}" />
 
                     <ComboBox HorizontalAlignment="Stretch"
-                              MinHeight="44"
                               IsVisible="{Binding !IsMainCourse, Mode=OneWay}"
                               PlaceholderText="Chọn môn chính cần thay thế..."
                               ItemsSource="{Binding ReplacementOptions, Mode=OneWay}"
@@ -158,7 +155,6 @@
                                 <TextBlock Text="Tiêu chí ưu tiên"
                                            Classes="mobile-caption" />
                                 <ComboBox HorizontalAlignment="Stretch"
-                                          MinHeight="44"
                                           ItemsSource="{Binding Presets, Mode=OneWay}"
                                           SelectedItem="{Binding SelectedPreset, Mode=TwoWay}">
                                     <ComboBox.ItemTemplate>

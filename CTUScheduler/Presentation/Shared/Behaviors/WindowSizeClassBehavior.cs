@@ -17,11 +17,13 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
 
         AssociatedObject.AttachedToVisualTree += OnAttachedToVisualTree;
         AssociatedObject.DetachedFromVisualTree += OnDetachedFromVisualTree;
+        AccessibilityPreferences.ReduceMotionChanged += OnReduceMotionChanged;
         _boundsSubscription = AssociatedObject
             .GetObservable(Visual.BoundsProperty)
             .Subscribe(_ => UpdateClasses());
 
         ApplyPlatformClasses(isAttached: true);
+        UpdateAccessibilityClasses(isAttached: true);
         UpdateClasses();
     }
 
@@ -29,6 +31,7 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
     {
         _boundsSubscription?.Dispose();
         _boundsSubscription = null;
+        AccessibilityPreferences.ReduceMotionChanged -= OnReduceMotionChanged;
 
         if (AssociatedObject is not null)
         {
@@ -43,7 +46,13 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
     private void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
         ApplyPlatformClasses(isAttached: true);
+        UpdateAccessibilityClasses(isAttached: true);
         UpdateClasses();
+    }
+
+    private void OnReduceMotionChanged(object? sender, EventArgs e)
+    {
+        UpdateAccessibilityClasses(isAttached: AssociatedObject is not null);
     }
 
     private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
@@ -61,6 +70,16 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
 
         AssociatedObject.Classes.Set(WindowSizeClassHelper.AndroidPlatformClass, isAttached && OperatingSystem.IsAndroid());
         AssociatedObject.Classes.Set(WindowSizeClassHelper.IosPlatformClass, isAttached && OperatingSystem.IsIOS());
+    }
+
+    private void UpdateAccessibilityClasses(bool isAttached)
+    {
+        if (AssociatedObject is null)
+            return;
+
+        AssociatedObject.Classes.Set(
+            WindowSizeClassHelper.ReduceMotionClass,
+            isAttached && AccessibilityPreferences.IsReduceMotionEnabled);
     }
 
     private void UpdateClasses()
@@ -97,5 +116,6 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
         target.Classes.Remove(WindowSizeClassHelper.LandscapeClass);
         target.Classes.Remove(WindowSizeClassHelper.AndroidPlatformClass);
         target.Classes.Remove(WindowSizeClassHelper.IosPlatformClass);
+        target.Classes.Remove(WindowSizeClassHelper.ReduceMotionClass);
     }
 }

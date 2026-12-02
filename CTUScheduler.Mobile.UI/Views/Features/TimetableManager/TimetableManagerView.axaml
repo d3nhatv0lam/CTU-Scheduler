@@ -235,7 +235,7 @@
                             <icon:MaterialIcon Kind="FileExcelOutline"
                                                Width="18"
                                                Height="18"
-                                               Foreground="#107c41" />
+                                               Foreground="{DynamicResource ExcelAccentBrush}" />
                             <TextBlock Text="Xuất Excel"
                                        TextWrapping="Wrap"
                                        VerticalAlignment="Center" />
@@ -280,7 +280,8 @@
                                                     <CheckBox Grid.Column="0"
                                                               MinHeight="48"
                                                               IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                              Content="Chọn" />
+                                                              Content="Chọn"
+                                                              AutomationProperties.Name="{Binding Name, Mode=OneWay, StringFormat='Chọn thời khóa biểu {0}'}" />
 
                                                     <Border Grid.Column="1"
                                                             CornerRadius="8"

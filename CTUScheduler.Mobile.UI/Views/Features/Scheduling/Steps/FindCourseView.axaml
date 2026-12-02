@@ -286,7 +286,6 @@
                                        Classes="mobile-label"
                                        VerticalAlignment="Center" />
                             <ToggleSwitch Grid.Column="1"
-                                          MinHeight="44"
                                           OnContent="Bật"
                                           OffContent="Tắt"
                                           IsChecked="{Binding ShowOnlyAvailableSections, Mode=TwoWay}"
