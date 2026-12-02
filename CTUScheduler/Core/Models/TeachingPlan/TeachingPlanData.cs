@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using CTUScheduler.Presentation.Shared.Controls.Timeline;
 
 namespace CTUScheduler.Core.Models.TeachingPlan;
 

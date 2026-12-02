@@ -6,6 +6,7 @@ using System.Reactive;
 using System.Reflection;
 using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input.Platform;
 using CTUScheduler.AppServices.Helpers;
@@ -13,6 +14,7 @@ using CTUScheduler.Core.Helpers;
 using CTUScheduler.Presentation.Base;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.Platform;
+using CTUScheduler.Presentation.Services.ViewContext.Interfaces;
 using CTUScheduler.Presentation.Shared.Interfaces;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -23,12 +25,16 @@ public partial class CrashReportViewModel : ViewModelBase, IRequestClose
 {
     private readonly IAppLifecycleService? _appLifecycleService;
     private readonly IExternalLauncherService? _externalLauncherService;
+    private readonly IViewContextService? _viewContextService;
 
     public event Action<object?>? RequestClose;
 
     public bool IsFatal { get; }
-    public bool CanRestartApp => !OperatingSystem.IsBrowser() &&
-                                 (OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS());
+    public bool CanRestartApp => _appLifecycleService?.CanRestart
+                                 ?? (!OperatingSystem.IsBrowser() &&
+                                     !OperatingSystem.IsAndroid() &&
+                                     !OperatingSystem.IsIOS() &&
+                                     (OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()));
     public string WindowTitle { get; }
     public string HeaderTitle { get; }
     public string HeaderSubtitle { get; }
@@ -46,10 +52,12 @@ public partial class CrashReportViewModel : ViewModelBase, IRequestClose
         Exception? exception,
         bool isFatal,
         IAppLifecycleService? appLifecycleService,
-        IExternalLauncherService? externalLauncherService = null)
+        IExternalLauncherService? externalLauncherService = null,
+        IViewContextService? viewContextService = null)
     {
         _appLifecycleService = appLifecycleService;
         _externalLauncherService = externalLauncherService;
+        _viewContextService = viewContextService;
         IsFatal = isFatal;
 
         WindowTitle = isFatal
@@ -73,7 +81,7 @@ public partial class CrashReportViewModel : ViewModelBase, IRequestClose
     }
 
     public CrashReportViewModel(Exception? exception = null, bool isFatal = false)
-        : this(exception, isFatal, null, null)
+        : this(exception, isFatal, null, null, null)
     {
     }
 
@@ -103,18 +111,14 @@ public partial class CrashReportViewModel : ViewModelBase, IRequestClose
     {
         try
         {
-            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            var clipboard = ResolveClipboard();
+            if (clipboard is not null)
             {
-                var topLevel = desktop.Windows.FirstOrDefault(w => w.IsActive) ?? desktop.MainWindow;
-                var clipboard = topLevel?.Clipboard;
-                if (clipboard != null)
-                {
-                    await clipboard.SetTextAsync(ErrorDetailsText);
-                    await clipboard.FlushAsync();
-                    CopyButtonText = "Đã chép!";
-                    await Task.Delay(2000);
-                    CopyButtonText = "Sao chép lỗi";
-                }
+                await clipboard.SetTextAsync(ErrorDetailsText);
+                await clipboard.FlushAsync();
+                CopyButtonText = "Đã chép!";
+                await Task.Delay(2000);
+                CopyButtonText = "Sao chép lỗi";
             }
         }
         catch
@@ -123,25 +127,50 @@ public partial class CrashReportViewModel : ViewModelBase, IRequestClose
         }
     }
 
+    private IClipboard? ResolveClipboard()
+    {
+        if (_viewContextService?.CurrentTopLevel?.Clipboard is { } contextClipboard)
+        {
+            return contextClipboard;
+        }
+
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            var topLevel = desktop.Windows.FirstOrDefault(w => w.IsActive) ?? desktop.MainWindow;
+            return topLevel?.Clipboard;
+        }
+
+        if (Application.Current?.ApplicationLifetime is ISingleViewApplicationLifetime { MainView: { } mainView })
+        {
+            return TopLevel.GetTopLevel(mainView)?.Clipboard;
+        }
+
+        return null;
+    }
+
     private async Task OpenLogFolderAsync()
     {
         try
         {
-            var logFolder = PathProvider.GetLogFolder();
-            if (!Directory.Exists(logFolder)) return;
+            string? targetPath = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()
+                ? PathProvider.GetLatestLogFile()
+                : PathProvider.GetLogFolder();
+
+            if (string.IsNullOrWhiteSpace(targetPath)) return;
+            if (!File.Exists(targetPath) && !Directory.Exists(targetPath)) return;
 
             if (_externalLauncherService is not null)
             {
-                await _externalLauncherService.OpenFileAsync(logFolder);
+                await _externalLauncherService.OpenFileAsync(targetPath);
             }
             else if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
             {
-                ProcessHelper.OpenUrl(logFolder);
+                ProcessHelper.OpenUrl(targetPath);
             }
         }
         catch
         {
-            // Bỏ qua nếu không thể mở Explorer
+            // Bỏ qua nếu không thể mở trình quản lý tệp
         }
     }
 
@@ -151,7 +180,7 @@ public partial class CrashReportViewModel : ViewModelBase, IRequestClose
         {
             _appLifecycleService.Restart();
         }
-        else
+        else if (CanRestartApp)
         {
             FallbackRestart();
         }
@@ -201,7 +230,7 @@ public partial class CrashReportViewModel : ViewModelBase, IRequestClose
         {
             desktop.Shutdown(1);
         }
-        else
+        else if (!OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS() && !OperatingSystem.IsBrowser())
         {
             Environment.Exit(1);
         }

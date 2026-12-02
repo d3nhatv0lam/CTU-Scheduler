@@ -5,6 +5,7 @@ using CTUScheduler.Desktop.Services;
 using CTUScheduler.Desktop.Views;
 using CTUScheduler.Presentation.Features.SplashScreen.ViewModels;
 using CTUScheduler.Presentation.Features.Updater.ViewModels;
+using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.ApplicationStartup;
 using CTUScheduler.Presentation.Services.CrashReport;
 using CTUScheduler.Presentation.Services.Platform;
@@ -20,6 +21,10 @@ public static class DesktopServiceExtensions
     public static IServiceCollection AddDesktopHeadServices(this IServiceCollection services)
     {
         // --- Desktop OS Platform & Lifecycle Adapters ---
+        services.AddSingleton<DesktopAppLifecycleManager>()
+            .AddSingleton<AppLifecycleManager>(sp => sp.GetRequiredService<DesktopAppLifecycleManager>())
+            .AddSingleton<IAppLifecycleController>(sp => sp.GetRequiredService<DesktopAppLifecycleManager>())
+            .AddSingleton<IAppLifecycleService>(sp => sp.GetRequiredService<DesktopAppLifecycleManager>());
         services.AddSingleton<IExternalLauncherService, DesktopExternalLauncherService>();
         services.AddSingleton<IFileExportService, DesktopFileExportService>();
         services.AddSingleton<ICrashReportPresenter, DesktopCrashReportPresenter>();

@@ -1,5 +1,6 @@
 using System;
 using System.Reactive;
+using System.Threading.Tasks;
 using Android.Runtime;
 using Avalonia;
 using Avalonia.Android;
@@ -30,6 +31,7 @@ namespace CTUScheduler.Android;
 public sealed class MainApplication : AvaloniaAndroidApplication<App>
 {
     private IServiceProvider? _serviceProvider;
+    private static bool _globalHandlersAttached;
 
     public MainApplication(IntPtr javaReference, JniHandleOwnership transfer)
         : base(javaReference, transfer)
@@ -40,6 +42,7 @@ public sealed class MainApplication : AvaloniaAndroidApplication<App>
     {
         AndroidLoggingConfig.Init();
         CrashReporter.EmergencyPresenter = new AndroidCrashReportPresenter();
+        AttachGlobalExceptionHandlers();
 
         base.OnCreate();
     }
@@ -107,6 +110,37 @@ public sealed class MainApplication : AvaloniaAndroidApplication<App>
         services.AddSharedPresentationServices();
         services.AddMobileUiViews();
         services.AddAndroidHeadServices();
+    }
+
+    private static void AttachGlobalExceptionHandlers()
+    {
+        if (_globalHandlersAttached)
+            return;
+
+        _globalHandlersAttached = true;
+
+        AppDomain.CurrentDomain.UnhandledException += (_, appDomainArgs) =>
+        {
+            var ex = appDomainArgs.ExceptionObject as Exception;
+            var logger = Log.ForContext("ShortTypeName", "Application");
+            logger.Fatal(ex, "APP CRASH: Unhandled Exception on Non-UI Thread {IsTerminating}",
+                appDomainArgs.IsTerminating);
+            CrashReporter.Show(ex, isFatal: true);
+        };
+
+        TaskScheduler.UnobservedTaskException += (_, taskSchedulerArgs) =>
+        {
+            var logger = Log.ForContext("ShortTypeName", "Application");
+            logger.Error(taskSchedulerArgs.Exception, "Background Task Error (Unobserved)");
+            taskSchedulerArgs.SetObserved();
+        };
+
+        AndroidEnvironment.UnhandledExceptionRaiser += (_, args) =>
+        {
+            var logger = Log.ForContext("ShortTypeName", "Application");
+            logger.Fatal(args.Exception, "APP CRASH: Unhandled Android Runtime Exception");
+            CrashReporter.Show(args.Exception, isFatal: true);
+        };
     }
 
     private static void HookSingleViewBackNavigation(

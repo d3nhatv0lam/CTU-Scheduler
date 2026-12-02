@@ -255,13 +255,22 @@ public class TimetableManagerViewModel : SessionSyncViewModelBase, IRoutableView
 
         SaveScheduleCommand = ReactiveCommand.CreateFromTask<IStorageFile>(async file =>
         {
-            var filePath = file.Path.LocalPath;
-            var result = await Task.Run(() => workspaceStore.SaveAsync(filePath));
+            OperationResult result;
+            try
+            {
+                await using var stream = await file.OpenWriteAsync();
+                result = await Task.Run(() => workspaceStore.SaveAsync(stream));
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Không thể mở luồng ghi cho file {FileName}", file.Name);
+                result = OperationResult.FromException(ex, "Không thể ghi vào tệp đã chọn.");
+            }
 
             result.Match(
                 onSuccess: () =>
                 {
-                    Logger.LogInformation("Lưu thời khóa biểu thành công vào {Path}", filePath);
+                    Logger.LogInformation("Lưu thời khóa biểu thành công vào {FileName}", file.Name);
                     UserInteractionService.Toast.Light.Success("Lưu dữ liệu thành công!");
                 },
                 onFailure: (_, _) =>
@@ -273,14 +282,22 @@ public class TimetableManagerViewModel : SessionSyncViewModelBase, IRoutableView
                 var file = files.FirstOrDefault();
                 if (file is null) return;
 
-                var filePath = file.Path.LocalPath;
-
-                var result = await Task.Run(() => workspaceStore.LoadAsync(filePath));
+                OperationResult result;
+                try
+                {
+                    await using var stream = await file.OpenReadAsync();
+                    result = await Task.Run(() => workspaceStore.LoadAsync(stream));
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogError(ex, "Không thể mở luồng đọc cho file {FileName}", file.Name);
+                    result = OperationResult.FromException(ex, "Không thể đọc tệp đã chọn.");
+                }
 
                 result.Match(
                     onSuccess: () =>
                     {
-                        Logger.LogInformation("Nạp thời khóa biểu thành công từ {Path}", filePath);
+                        Logger.LogInformation("Nạp thời khóa biểu thành công từ {FileName}", file.Name);
                         UserInteractionService.Toast.Light.Success("Nạp dữ liệu thành công!");
                     },
                     onFailure: (_, _) =>

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 
 namespace CTUScheduler.Core.Helpers;
 
@@ -25,6 +26,18 @@ public static class PathProvider
     }
 
     public static string GetLogPath() => Path.Combine(GetLogFolder(), "log-.txt");
+
+    public static string? GetLatestLogFile()
+    {
+        var logFolder = GetLogFolder();
+        if (!Directory.Exists(logFolder)) return null;
+
+        return Directory.EnumerateFiles(logFolder, "*.txt")
+            .Select(path => new FileInfo(path))
+            .OrderByDescending(info => info.LastWriteTimeUtc)
+            .FirstOrDefault()
+            ?.FullName;
+    }
     
     /// <summary>
     /// Tạo file shortcut "Open Logs" ngay cạnh file .exe của App

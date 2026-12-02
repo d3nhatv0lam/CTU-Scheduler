@@ -4,9 +4,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media;
+using Avalonia.Threading;
 using CTUScheduler.Presentation.Features.CrashReport.ViewModels;
 using CTUScheduler.Presentation.Services.CrashReport;
 using CTUScheduler.Presentation.Shared.Models.Identifiers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ReactiveUI;
 using Serilog;
@@ -23,9 +25,10 @@ public sealed class AndroidCrashReportPresenter : ICrashReportPresenter
     {
     }
 
+    [ActivatorUtilitiesConstructor]
     public AndroidCrashReportPresenter(
-        IViewLocator? viewLocator,
-        ILogger<AndroidCrashReportPresenter>? logger)
+        IViewLocator? viewLocator = null,
+        ILogger<AndroidCrashReportPresenter>? logger = null)
     {
         _viewLocator = viewLocator;
         _logger = logger;
@@ -35,6 +38,17 @@ public sealed class AndroidCrashReportPresenter : ICrashReportPresenter
     {
         ArgumentNullException.ThrowIfNull(viewModel);
 
+        if (!Dispatcher.UIThread.CheckAccess())
+        {
+            await Dispatcher.UIThread.InvokeAsync(() => ShowCrashCoreAsync(viewModel, isFatal));
+            return;
+        }
+
+        await ShowCrashCoreAsync(viewModel, isFatal);
+    }
+
+    private async Task ShowCrashCoreAsync(CrashReportViewModel viewModel, bool isFatal)
+    {
         if (Application.Current?.ApplicationLifetime is not ISingleViewApplicationLifetime { MainView: { } mainView }
             || TopLevel.GetTopLevel(mainView) is null)
         {

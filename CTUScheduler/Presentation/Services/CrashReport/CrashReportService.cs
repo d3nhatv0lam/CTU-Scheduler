@@ -5,6 +5,7 @@ using Avalonia.Threading;
 using CTUScheduler.Presentation.Features.CrashReport.ViewModels;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.Platform;
+using CTUScheduler.Presentation.Services.ViewContext.Interfaces;
 using Microsoft.Extensions.Logging;
 
 namespace CTUScheduler.Presentation.Services.CrashReport;
@@ -15,6 +16,7 @@ public class CrashReportService : ICrashReportService
     private readonly ICrashReportPresenter _presenter;
     private readonly IAppLifecycleService _appLifecycleService;
     private readonly IExternalLauncherService _externalLauncherService;
+    private readonly IViewContextService? _viewContextService;
     private readonly HashSet<string> _mutedSignatures = [];
     private readonly Lock _lock = new();
     private bool _isWindowOpen;
@@ -23,12 +25,14 @@ public class CrashReportService : ICrashReportService
         ILogger<CrashReportService> logger,
         ICrashReportPresenter presenter,
         IAppLifecycleService appLifecycleService,
-        IExternalLauncherService externalLauncherService)
+        IExternalLauncherService externalLauncherService,
+        IViewContextService? viewContextService = null)
     {
         _logger = logger;
         _presenter = presenter;
         _appLifecycleService = appLifecycleService;
         _externalLauncherService = externalLauncherService;
+        _viewContextService = viewContextService;
     }
 
     public bool IsMuted(Exception exception)
@@ -72,7 +76,7 @@ public class CrashReportService : ICrashReportService
 
         Dispatcher.UIThread.Post(async () =>
         {
-            var vm = new CrashReportViewModel(exception, isFatal, _appLifecycleService, _externalLauncherService);
+            var vm = new CrashReportViewModel(exception, isFatal, _appLifecycleService, _externalLauncherService, _viewContextService);
             try
             {
                 await _presenter.ShowCrashAsync(vm, isFatal);

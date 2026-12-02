@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
@@ -36,6 +37,16 @@ public static class JsonHelper
         };
 
         await using var stream = new FileStream(filePath, fileOptions);
+        await JsonSerializer.SerializeAsync(stream, obj, options, token).ConfigureAwait(false);
+    }
+
+    public static async Task SerializeToStreamAsync<T>(
+        Stream stream,
+        T obj,
+        JsonSerializerOptions? options = null,
+        CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
         await JsonSerializer.SerializeAsync(stream, obj, options, token).ConfigureAwait(false);
     }
 
@@ -118,6 +129,15 @@ public static class JsonHelper
         };
 
         await using var stream = new FileStream(filePath, fileOptions);
+        return await JsonSerializer.DeserializeAsync<T>(stream, options, token).ConfigureAwait(false);
+    }
+
+    public static async Task<T?> DeserializeFromStreamAsync<T>(
+        Stream stream,
+        JsonSerializerOptions? options = null,
+        CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
         return await JsonSerializer.DeserializeAsync<T>(stream, options, token).ConfigureAwait(false);
     }
     #endregion

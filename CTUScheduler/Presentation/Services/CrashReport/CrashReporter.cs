@@ -83,7 +83,7 @@ public static class CrashReporter
                 {
                     desktop.Shutdown(1);
                 }
-                else
+                else if (!OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS() && !OperatingSystem.IsBrowser())
                 {
                     Environment.Exit(1);
                 }

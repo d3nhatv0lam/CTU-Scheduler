@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -35,20 +36,21 @@ public class WorkspaceStore : IWorkspaceStore
 
     public async Task<OperationResult> SaveAsync(string filePath, CancellationToken ct = default)
     {
-        var courseSnapshot = _scheduleManager.GetCoursesSnapshot().ToList();
-        var profileSnapshot = _scheduleManager.GetProfileSnapshot().ToList();
-        
-        // Prune returns a new list
-        var prunedCourses = ScheduleDataPruner.Prune(courseSnapshot, profileSnapshot);
-        
-        var workspace = new WorkspaceSnapshot(
-            _userSessionService.CurrentContext,
-            prunedCourses,
-            profileSnapshot,
-            DateTimeOffset.Now
-        );
-
+        var workspace = BuildSnapshot();
         var result = await _workspaceRepository.SaveAsync(workspace, filePath, ct);
+
+        if (result.IsSuccess)
+        {
+            _userSessionService.NotifyModified();
+        }
+
+        return result;
+    }
+
+    public async Task<OperationResult> SaveAsync(Stream stream, CancellationToken ct = default)
+    {
+        var workspace = BuildSnapshot();
+        var result = await _workspaceRepository.SaveAsync(workspace, stream, ct);
 
         if (result.IsSuccess)
         {
@@ -61,7 +63,33 @@ public class WorkspaceStore : IWorkspaceStore
     public async Task<OperationResult> LoadAsync(string filePath, CancellationToken ct = default)
     {
         var loadResult = await _workspaceRepository.LoadAsync(filePath, ct).ConfigureAwait(false);
+        return ApplyLoadedWorkspace(loadResult);
+    }
 
+    public async Task<OperationResult> LoadAsync(Stream stream, CancellationToken ct = default)
+    {
+        var loadResult = await _workspaceRepository.LoadAsync(stream, ct).ConfigureAwait(false);
+        return ApplyLoadedWorkspace(loadResult);
+    }
+
+    private WorkspaceSnapshot BuildSnapshot()
+    {
+        var courseSnapshot = _scheduleManager.GetCoursesSnapshot().ToList();
+        var profileSnapshot = _scheduleManager.GetProfileSnapshot().ToList();
+
+        // Prune returns a new list
+        var prunedCourses = ScheduleDataPruner.Prune(courseSnapshot, profileSnapshot);
+
+        return new WorkspaceSnapshot(
+            _userSessionService.CurrentContext,
+            prunedCourses,
+            profileSnapshot,
+            DateTimeOffset.Now
+        );
+    }
+
+    private OperationResult ApplyLoadedWorkspace(OperationResult<WorkspaceSnapshot> loadResult)
+    {
         if (loadResult.IsFailed)
         {
             return OperationResult.FailureFrom(loadResult);
@@ -78,7 +106,7 @@ public class WorkspaceStore : IWorkspaceStore
 
         // validate & sanitize
         var sanitizedWorkspace = SanitizeAndRepair(newWorkspace, out var warnings);
-        
+
         if (warnings.Count > 0)
         {
             _logger.LogWarning("Found broken references in Saved: {Warnings}", string.Join(", ", warnings));
