@@ -1,0 +1,18 @@
+using CTUScheduler.Android.Services;
+using CTUScheduler.Presentation.Services.CrashReport;
+using CTUScheduler.Presentation.Services.Platform;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CTUScheduler.Android.Extensions;
+
+public static class AndroidServiceExtensions
+{
+    public static IServiceCollection AddAndroidHeadServices(this IServiceCollection services)
+    {
+        services.AddSingleton<IExternalLauncherService, AndroidExternalLauncherService>();
+        services.AddSingleton<IFileExportService, AndroidFileExportService>();
+        services.AddSingleton<ICrashReportPresenter, AndroidCrashReportPresenter>();
+
+        return services;
+    }
+}
