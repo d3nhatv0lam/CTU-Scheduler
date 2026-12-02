@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using System.Reactive.Threading.Tasks;
 using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.AppServices.Abstractions;
@@ -206,13 +207,23 @@ public class MainViewModelExitTests
     }
 
     [Fact]
-    public void Activation_DoesNotEmitStartupInternetNotificationWhenInitiallyOnline_AndNotifiesOnDropAndRecovery()
+    public async Task Activation_DoesNotEmitStartupInternetNotificationWhenInitiallyOnline_AndNotifiesOnDropAndRecovery()
     {
         // Arrange
         using var connectivitySubject = new BehaviorSubject<bool>(true);
         _connectivityService.IsInternetAvailable.Returns(connectivitySubject);
 
+        var warningReceived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var recoveryReceived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
         var notificationProxy = Substitute.For<INotificationTypeAccessor>();
+        notificationProxy
+            .When(x => x.Warning("Mất kết nối internet!", Arg.Any<NotificationOptions>()))
+            .Do(_ => warningReceived.TrySetResult());
+        notificationProxy
+            .When(x => x.Success("Kết nối internet đã sẵn sàng!", Arg.Any<NotificationOptions>()))
+            .Do(_ => recoveryReceived.TrySetResult());
+
         var notificationService = Substitute.For<INotificationService>();
         notificationService.Light.Returns(notificationProxy);
         _userInteractionService.Notification.Returns(notificationService);
@@ -221,6 +232,7 @@ public class MainViewModelExitTests
 
         // Act 1: Activate while online
         using var activation = vm.Activator.Activate();
+        await Observable.Return(System.Reactive.Unit.Default).ObserveOn(RxSchedulers.MainThreadScheduler).ToTask();
 
         // Assert 1: No startup spam
         notificationProxy.DidNotReceiveWithAnyArgs().Success(default!, default(NotificationOptions));
@@ -228,10 +240,12 @@ public class MainViewModelExitTests
 
         // Act 2: Drop connection
         connectivitySubject.OnNext(false);
+        await warningReceived.Task.WaitAsync(TimeSpan.FromSeconds(2));
         notificationProxy.Received(1).Warning("Mất kết nối internet!", Arg.Any<NotificationOptions>());
 
         // Act 3: Recover connection
         connectivitySubject.OnNext(true);
+        await recoveryReceived.Task.WaitAsync(TimeSpan.FromSeconds(2));
         notificationProxy.Received(1).Success("Kết nối internet đã sẵn sàng!", Arg.Any<NotificationOptions>());
     }
 }
