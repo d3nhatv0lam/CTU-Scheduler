@@ -246,69 +246,82 @@
                     BorderThickness="0,0,0,0.75"
                     Padding="12,8">
                 <StackPanel Spacing="8">
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                                  VerticalScrollBarVisibility="Disabled">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Classes="filter-chip active"
-                                    Click="OnOpenPresetSheetClick"
-                                    AutomationProperties.Name="Chọn tiêu chí ưu tiên xếp lịch">
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <materialIcons:MaterialIcon Kind="TuneVariant"
-                                                                Width="16"
-                                                                Height="16"
-                                                                Foreground="{DynamicResource OnPrimaryContainerBrush}" />
-                                    <TextBlock Text="{Binding SelectedPreset.Name, Mode=OneWay, FallbackValue='Ưu tiên'}"
-                                               FontSize="12.5"
-                                               FontWeight="SemiBold"
-                                               VerticalAlignment="Center" />
-                                    <materialIcons:MaterialIcon Kind="ChevronDown"
-                                                                Width="16"
-                                                                Height="16"
-                                                                Foreground="{DynamicResource OnPrimaryContainerBrush}" />
-                                </StackPanel>
-                            </Button>
+                    <Grid ColumnDefinitions="*, Auto, Auto"
+                          ColumnSpacing="6">
+                        <Button Grid.Column="0"
+                                Classes="filter-chip active"
+                                Padding="10,6"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                Click="OnOpenPresetSheetClick"
+                                AutomationProperties.Name="Chọn tiêu chí ưu tiên xếp lịch">
+                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="5">
+                                <materialIcons:MaterialIcon Grid.Column="0"
+                                                            Kind="TuneVariant"
+                                                            Width="16"
+                                                            Height="16"
+                                                            Foreground="{DynamicResource OnPrimaryContainerBrush}"
+                                                            VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding SelectedPreset.Name, Mode=OneWay, FallbackValue='Ưu tiên'}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           MaxLines="1"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                                <materialIcons:MaterialIcon Grid.Column="2"
+                                                            Kind="ChevronDown"
+                                                            Width="16"
+                                                            Height="16"
+                                                            Foreground="{DynamicResource OnPrimaryContainerBrush}"
+                                                            VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
 
-                            <Button Classes="filter-chip"
-                                    Classes.active="{Binding AvoidanceFilterVM.HasActiveFilters, Mode=OneWay}"
-                                    Click="OnOpenAvoidanceSheetClick"
-                                    AutomationProperties.Name="Bộ lọc tránh ngày và buổi học">
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <materialIcons:MaterialIcon Kind="CalendarRemoveOutline"
-                                                                Width="16"
-                                                                Height="16"
-                                                                Foreground="{DynamicResource PrimaryBrush}" />
-                                    <TextBlock Text="Tránh buổi"
-                                               FontSize="12.5"
-                                               FontWeight="SemiBold"
-                                               VerticalAlignment="Center" />
-                                    <Border Background="{DynamicResource DangerSurfaceBrush}"
-                                            CornerRadius="8"
-                                            Padding="5,1"
-                                            IsVisible="{Binding AvoidanceFilterVM.HasActiveFilters, Mode=OneWay}">
-                                        <TextBlock Text="{Binding AvoidanceFilterVM.ActiveSlotsCount, Mode=OneWay}"
-                                                   FontSize="11"
-                                                   FontWeight="Bold"
-                                                   Foreground="{DynamicResource RedColor}" />
-                                    </Border>
-                                </StackPanel>
-                            </Button>
+                        <Button Grid.Column="1"
+                                Classes="filter-chip"
+                                Classes.active="{Binding AvoidanceFilterVM.HasActiveFilters, Mode=OneWay}"
+                                Padding="10,6"
+                                Click="OnOpenAvoidanceSheetClick"
+                                AutomationProperties.Name="Bộ lọc tránh ngày và buổi học">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <materialIcons:MaterialIcon Kind="CalendarRemoveOutline"
+                                                            Width="16"
+                                                            Height="16"
+                                                            Foreground="{DynamicResource PrimaryBrush}" />
+                                <TextBlock Text="Tránh buổi"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                                <Border Background="{DynamicResource DangerSurfaceBrush}"
+                                        CornerRadius="8"
+                                        Padding="5,1"
+                                        IsVisible="{Binding AvoidanceFilterVM.HasActiveFilters, Mode=OneWay}">
+                                    <TextBlock Text="{Binding AvoidanceFilterVM.ActiveSlotsCount, Mode=OneWay}"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource RedColor}" />
+                                </Border>
+                            </StackPanel>
+                        </Button>
 
-                            <Button Classes="filter-chip"
-                                    Click="OnOpenCoursesConfigSheetClick"
-                                    AutomationProperties.Name="Cấu hình môn chính và môn thay thế">
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <materialIcons:MaterialIcon Kind="BookCogOutline"
-                                                                Width="16"
-                                                                Height="16"
-                                                                Foreground="{DynamicResource PrimaryBrush}" />
-                                    <TextBlock Text="{Binding SchedulingCourseCoordinatorVM.SchedulingCourses.Count, Mode=OneWay, StringFormat={}{0} môn}"
-                                               FontSize="12.5"
-                                               FontWeight="SemiBold"
-                                               VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </ScrollViewer>
+                        <Button Grid.Column="2"
+                                Classes="filter-chip"
+                                Padding="10,6"
+                                Click="OnOpenCoursesConfigSheetClick"
+                                AutomationProperties.Name="Cấu hình môn chính và môn thay thế">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <materialIcons:MaterialIcon Kind="BookCogOutline"
+                                                            Width="16"
+                                                            Height="16"
+                                                            Foreground="{DynamicResource PrimaryBrush}" />
+                                <TextBlock Text="{Binding SchedulingCourseCoordinatorVM.SchedulingCourses.Count, Mode=OneWay, StringFormat={}{0} môn}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
 
                     <Button Classes="mobile-primary-btn"
                             MinHeight="44"
