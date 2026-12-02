@@ -31,8 +31,8 @@ public sealed class MainShellNavigationOptions
 
     public static MainShellNavigationOptions CreateMobileDefault() => new(
     [
-        new NavigationItem("Lịch học", MaterialIconKind.CalendarClockOutline, typeof(TimetableManagerViewModel)),
         new NavigationItem("Tổng quan", MaterialIconKind.ViewDashboardOutline, typeof(HomeViewModel)),
+        new NavigationItem("Lịch học", MaterialIconKind.CalendarClockOutline, typeof(TimetableManagerViewModel)),
         new NavigationItem("Điểm số", MaterialIconKind.ChartBoxOutline, typeof(GradesViewModel)),
         new NavigationItem("Thông tin", MaterialIconKind.InformationOutline, typeof(ContactViewModel))
     ]);

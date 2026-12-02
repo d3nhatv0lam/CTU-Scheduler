@@ -26,15 +26,15 @@ public class MainShellNavigationOptionsTests
     }
 
     [Fact]
-    public void CreateMobileDefault_StartsWithTimetableManagerViewModelAndContainsFourPrimaryTabs()
+    public void CreateMobileDefault_StartsWithHomeViewModelAndContainsFourPrimaryTabs()
     {
         var options = MainShellNavigationOptions.CreateMobileDefault();
 
         options.Items.Should().HaveCount(4);
-        options.Items.First().ViewModelType.Should().Be(typeof(TimetableManagerViewModel));
+        options.Items.First().ViewModelType.Should().Be(typeof(HomeViewModel));
         options.Items.Select(x => x.ViewModelType).Should().Equal(
-            typeof(TimetableManagerViewModel),
             typeof(HomeViewModel),
+            typeof(TimetableManagerViewModel),
             typeof(GradesViewModel),
             typeof(ContactViewModel));
     }
