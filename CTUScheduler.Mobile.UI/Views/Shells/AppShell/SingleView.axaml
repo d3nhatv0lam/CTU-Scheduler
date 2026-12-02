@@ -99,7 +99,7 @@
                                     Click="OnRetryBootstrapClick" />
                         </StackPanel>
 
-                        <TextBlock Text="Dự án NCKH sinh viên — không phải sản phẩm chính thức của Trường Đại học Cần Thơ"
+                        <TextBlock Text="Dự án NCKH sinh viên – không phải sản phẩm chính thức của Đại học Cần Thơ"
                                    Classes="mobile-caption"
                                    HorizontalAlignment="Center"
                                    TextAlignment="Center"

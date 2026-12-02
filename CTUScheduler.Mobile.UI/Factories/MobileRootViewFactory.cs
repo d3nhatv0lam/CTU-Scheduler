@@ -25,11 +25,17 @@ public sealed class MobileRootViewFactory : IRootViewFactory
         IUserSettingService userSettingService,
         IThemeService themeService)
     {
-        _mainViewModel = mainViewModel ?? throw new ArgumentNullException(nameof(mainViewModel));
-        _bootstrapService = bootstrapService ?? throw new ArgumentNullException(nameof(bootstrapService));
-        _viewLocator = viewLocator ?? throw new ArgumentNullException(nameof(viewLocator));
-        _userSettingService = userSettingService ?? throw new ArgumentNullException(nameof(userSettingService));
-        _themeService = themeService ?? throw new ArgumentNullException(nameof(themeService));
+        ArgumentNullException.ThrowIfNull(mainViewModel);
+        ArgumentNullException.ThrowIfNull(bootstrapService);
+        ArgumentNullException.ThrowIfNull(viewLocator);
+        ArgumentNullException.ThrowIfNull(userSettingService);
+        ArgumentNullException.ThrowIfNull(themeService);
+
+        _mainViewModel = mainViewModel;
+        _bootstrapService = bootstrapService;
+        _viewLocator = viewLocator;
+        _userSettingService = userSettingService;
+        _themeService = themeService;
     }
 
     public Control CreateRootView()
