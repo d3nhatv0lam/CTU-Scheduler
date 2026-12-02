@@ -66,12 +66,12 @@
         <Style Selector="Grid#HomeGrid > Border.card-registration">
             <Setter Property="Grid.Row" Value="0" />
         </Style>
-        <Style Selector="Grid#HomeGrid > Border.card-tuition">
+        <Style Selector="Grid#HomeGrid > Border.card-timeline">
             <Setter Property="Grid.Row" Value="1" />
             <Setter Property="Grid.Column" Value="0" />
             <Setter Property="Grid.ColumnSpan" Value="2" />
         </Style>
-        <Style Selector="Grid#HomeGrid > Border.card-timeline">
+        <Style Selector="Grid#HomeGrid > Border.card-tuition">
             <Setter Property="Grid.Row" Value="2" />
             <Setter Property="Grid.Column" Value="0" />
             <Setter Property="Grid.ColumnSpan" Value="2" />
@@ -178,11 +178,6 @@
                                                            Foreground="{DynamicResource OnPrimaryContainerBrush}" />
                                             </Border>
                                         </WrapPanel>
-
-                                        <!-- Chuỗi định dạng đầy đủ tương đương Desktop -->
-                                        <TextBlock x:Name="RegistrationInfoSummaryText"
-                                                   Classes="mobile-body"
-                                                   LineHeight="22" />
 
                                         <Border Classes="DividerHairline" />
 

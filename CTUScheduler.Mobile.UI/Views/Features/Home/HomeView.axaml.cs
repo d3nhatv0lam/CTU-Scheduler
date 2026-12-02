@@ -128,7 +128,6 @@ public partial class HomeView : ReactiveUserControl<HomeViewModel>
             SemesterBadgeText.Text = "HK: ---";
             AcademicYearBadgeText.Text = $"NH: {UiText.Unknown}";
             MaxCreditsBadgeText.Text = $"Tối đa: {UiText.Unknown} TC";
-            RegistrationInfoSummaryText.Text = UiText.FetchFailed;
             return;
         }
 
@@ -142,9 +141,6 @@ public partial class HomeView : ReactiveUserControl<HomeViewModel>
         SemesterBadgeText.Text = $"Học kỳ {semester}";
         AcademicYearBadgeText.Text = $"Năm học {startYear}-{endYear}";
         MaxCreditsBadgeText.Text = $"Tối đa {maxCredits} TC";
-
-        RegistrationInfoSummaryText.Text =
-            $"Học kỳ: {semester}\nNăm học: {startYear}-{endYear}\nSố tín chỉ tối đa: {maxCredits}";
     }
 
     private void UpdateTimelineStates(HomeViewModel vm)
