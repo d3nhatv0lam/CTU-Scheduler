@@ -10,7 +10,6 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Metadata;
-using Avalonia.Xaml.Interactivity;
 using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Shared.Behaviors;
 using CTUScheduler.Presentation.Shared.Models.Identifiers;
@@ -432,19 +431,15 @@ public class AdaptiveSheet : Control
         if (OperatingSystem.IsIOS())
             surface.Classes.Add(WindowSizeClassHelper.IosPlatformClass);
 
-        if (!isCompact)
+        if (isCompact)
+        {
+            surface.Padding = new Thickness(0, 0, 0, 12);
+        }
+        else
         {
             surface.MinWidth = 360d;
             surface.MaxWidth = maxContentWidth;
         }
-
-        Interaction.GetBehaviors(surface).Add(new SafeAreaPaddingBehavior
-        {
-            ApplyTop = false,
-            ApplyBottom = true,
-            ApplyLeft = true,
-            ApplyRight = true
-        });
 
         var layoutGrid = new Grid
         {
@@ -496,10 +491,10 @@ public class AdaptiveSheet : Control
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             Padding = new Thickness(0, 10, 0, 6),
-            MinHeight = 28d,
             Content = pill
         };
         handleButton.Classes.Add("adaptive-sheet-handle");
+        handleButton.Classes.Add("adaptive-sheet-handle-btn");
         AutomationProperties.SetName(handleButton, "Đóng bảng tùy chọn");
 
         double? dragStartY = null;

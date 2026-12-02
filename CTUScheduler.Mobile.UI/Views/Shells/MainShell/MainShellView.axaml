@@ -59,7 +59,8 @@
                     <TextBlock Text="{Binding AppVersion, Mode=OneTime}"
                                Classes="mobile-caption"
                                HorizontalAlignment="Center"
-                               TextAlignment="Center" />
+                               TextAlignment="Center"
+                               IsVisible="{Binding #NavShell.IsPaneOpen}" />
                 </StackPanel>
             </controls:AdaptiveNavigationShell.FooterContent>
 
@@ -124,26 +125,19 @@
                     </Grid>
                 </Border>
 
-                <!-- Giao diện Sáng / Tối -->
+                <!-- Giao diện (Hệ thống / Sáng / Tối) -->
                 <Border Classes="SurfaceCard" Padding="16,12">
-                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
-                        <StackPanel Grid.Column="0"
-                                    Spacing="2"
-                                    VerticalAlignment="Center">
-                            <TextBlock Text="Giao diện tối"
+                    <StackPanel Spacing="10">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Giao diện"
                                        Classes="mobile-label" />
-                            <TextBlock Text="Chuyển đổi giữa chế độ Sáng và Tối"
+                            <TextBlock Text="Theo hệ thống hoặc chọn cố định Sáng / Tối"
                                        Classes="mobile-caption" />
                         </StackPanel>
-                        <ToggleSwitch x:Name="ThemeToggleSwitch"
-                                      Grid.Column="1"
-                                      MinHeight="48"
-                                      VerticalAlignment="Center"
-                                      OnContent="Tối"
-                                      OffContent="Sáng"
-                                      AutomationProperties.Name="Chuyển giao diện Sáng hoặc Tối"
-                                      IsCheckedChanged="OnThemeToggleChanged" />
-                    </Grid>
+                        <controls:SegmentedBar x:Name="ThemeSegmentedBar"
+                                               UseEqualSegments="True"
+                                               AutomationProperties.Name="Chọn chế độ giao diện Hệ thống, Sáng hoặc Tối" />
+                    </StackPanel>
                 </Border>
 
                 <!-- Thông tin ứng dụng & miễn trừ -->

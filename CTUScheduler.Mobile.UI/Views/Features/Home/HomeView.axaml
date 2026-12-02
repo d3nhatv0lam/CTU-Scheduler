@@ -243,7 +243,6 @@
                                                            Foreground="{DynamicResource RedColor}" />
                                             </StackPanel>
                                             <Button Classes="mobile-secondary-btn"
-                                                    MinHeight="44"
                                                     HorizontalAlignment="Left"
                                                     Command="{Binding SyncSessionCommand}"
                                                     Content="Thử lại" />
@@ -373,8 +372,6 @@
                                                                Classes="FeeLabel" />
                                                     <Button x:Name="CreditFeeInfoButton"
                                                             Classes="touch-icon-btn"
-                                                            MinWidth="44"
-                                                            MinHeight="44"
                                                             Click="OnOpenCreditFeeSheetClick"
                                                             AutomationProperties.Name="Xem thông tin đơn giá tín chỉ">
                                                         <materialIcons:MaterialIcon Kind="InformationOutline"
@@ -502,7 +499,6 @@
                                                            Foreground="{DynamicResource RedColor}" />
                                             </StackPanel>
                                             <Button Classes="mobile-secondary-btn"
-                                                    MinHeight="44"
                                                     HorizontalAlignment="Left"
                                                     Command="{Binding LoadTuitionFeeCommand}"
                                                     Content="Thử lại" />
@@ -539,7 +535,6 @@
                                             <TextBlock Text="Chưa có dữ liệu lộ trình đăng ký học phần."
                                                        Classes="mobile-subtitle" />
                                             <Button Classes="mobile-secondary-btn"
-                                                    MinHeight="44"
                                                     HorizontalAlignment="Left"
                                                     Command="{Binding SyncSessionCommand}"
                                                     Content="Tải lại lộ trình" />
@@ -693,7 +688,6 @@
                                                    Classes="mobile-caption"
                                                    TextAlignment="Center" />
                                         <Button Classes="mobile-secondary-btn"
-                                                MinHeight="44"
                                                 HorizontalAlignment="Center"
                                                 Command="{Binding LoadPlannedCoursesCommand}"
                                                 Content="Tải lại" />
@@ -718,7 +712,6 @@
                                                        Foreground="{DynamicResource RedColor}" />
                                         </StackPanel>
                                         <Button Classes="mobile-secondary-btn"
-                                                MinHeight="44"
                                                 HorizontalAlignment="Left"
                                                 Command="{Binding LoadPlannedCoursesCommand}"
                                                 Content="Thử lại" />

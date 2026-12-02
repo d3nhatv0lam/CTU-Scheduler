@@ -118,7 +118,9 @@ public partial class LoginViewModel : ViewModelBase, IDisposable, IRoutableViewM
             .Subscribe(teachingPlanStore.Update)
             .DisposeWith(_disposables);
 
-        LoadTeachingPlanCommand.WhenFailed()
+        LoadTeachingPlanCommand
+            .Where(x => x.IsFailed && x.Kind != OperationFailureReason.UserAction)
+            .Select(x => x.Errors)
             .Subscribe(errors =>
             {
                 var options = new NotificationOptions()
@@ -157,9 +159,12 @@ public partial class LoginViewModel : ViewModelBase, IDisposable, IRoutableViewM
 
         this.WhenActivated(disposable =>
         {
-            LoadTeachingPlanCommand.Execute()
-                .Subscribe()
-                .DisposeWith(disposable);
+            if (!IsLoadedTeachingPlan)
+            {
+                LoadTeachingPlanCommand.Execute()
+                    .Subscribe()
+                    .DisposeWith(disposable);
+            }
         });
     }
 

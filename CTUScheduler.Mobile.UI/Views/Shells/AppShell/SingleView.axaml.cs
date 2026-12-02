@@ -122,7 +122,7 @@ public partial class SingleView : UserControl
         {
             AppTheme.Dark => ThemeVariant.Dark,
             AppTheme.Light => ThemeVariant.Light,
-            _ => ThemeVariant.Light
+            _ => ThemeVariant.Default
         };
     }
 

@@ -13,7 +13,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <TrimmerRootAssembly Include="CTUScheduler" />
+        <TrimmerRootAssembly Include="CTUScheduler" RootMode="All" />
+        <TrimmerRootAssembly Include="CTUScheduler.Mobile.UI" RootMode="All" />
     </ItemGroup>
 
     <ItemGroup>

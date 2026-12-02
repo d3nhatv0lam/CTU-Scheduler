@@ -15,6 +15,7 @@ using CTUScheduler.Presentation.Extensions;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.ApplicationStartup;
 using CTUScheduler.Presentation.Services.CrashReport;
+using CTUScheduler.Presentation.Shared.Behaviors;
 using Foundation;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI.Avalonia.Splat;
@@ -35,6 +36,10 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
         iOSLoggingConfig.Init();
         CrashReporter.EmergencyPresenter = new iOSCrashReportPresenter();
         AttachGlobalExceptionHandlers();
+        AccessibilityPreferences.IsReduceMotionEnabled = UIAccessibility.IsReduceMotionEnabled;
+        NSNotificationCenter.DefaultCenter.AddObserver(
+            UIApplication.DidBecomeActiveNotification,
+            _ => AccessibilityPreferences.IsReduceMotionEnabled = UIAccessibility.IsReduceMotionEnabled);
 
         return base.CustomizeAppBuilder(builder)
             .WithInterFont()

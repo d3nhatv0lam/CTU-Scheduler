@@ -28,8 +28,11 @@ public class ThemeService : IThemeService, IDisposable
             .Publish()
             .RefCount();
 
-        _disposable = ThemeChanged
+        _disposable = Application.Current
+            .GetObservable(Application.RequestedThemeVariantProperty)
+            .Select(variant => MapToAppTheme(variant ?? ThemeVariant.Default))
             .DistinctUntilChanged()
+            .Where(newTheme => userSettingService.CurrentAppearanceSettings.Theme != newTheme)
             .Subscribe(newTheme =>
                 userSettingService.UpdateSettings(settings =>
                     settings with
@@ -50,10 +53,10 @@ public class ThemeService : IThemeService, IDisposable
     {
         return theme switch
         {
-            AppTheme.System => ThemeVariant.Light,
+            AppTheme.System => ThemeVariant.Default,
             AppTheme.Light => ThemeVariant.Light,
             AppTheme.Dark => ThemeVariant.Dark,
-            _ => ThemeVariant.Light
+            _ => ThemeVariant.Default
         };
     }
 

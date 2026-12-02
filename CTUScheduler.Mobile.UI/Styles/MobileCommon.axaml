@@ -713,4 +713,28 @@
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="TextAlignment" Value="Center" />
     </Style>
+
+    <!-- ================= ADAPTIVE INPUT & SHEET HANDLE TOUCH FLOOR ================= -->
+    <Style Selector="Button.adaptive-sheet-handle-btn, ToggleSwitch, RadioButton, ComboBox, TextBox.mobile-touch-input">
+        <Setter Property="MinHeight" Value="44" />
+    </Style>
+
+    <!-- ================= ACCESSIBILITY: REDUCE MOTION ================= -->
+    <Style Selector=":is(Control).reduce-motion Button.touch-icon-btn,
+                     :is(Control).reduce-motion Button.mobile-primary-btn,
+                     :is(Control).reduce-motion Button.mobile-secondary-btn,
+                     :is(Control).reduce-motion Button.mobile-danger-btn,
+                     :is(Control).reduce-motion Button.SocialTouchButton,
+                     :is(Control).reduce-motion Button.selection-card,
+                     :is(Control).reduce-motion Button.timetable-card-tap,
+                     :is(Control).reduce-motion Border.card-content.cancelled,
+                     :is(Control).reduce-motion Border.cancelled-overlay">
+        <Setter Property="Transitions">
+            <Transitions />
+        </Setter>
+    </Style>
+    <Style Selector=":is(Control).reduce-motion Button.touch-icon-btn:pressed,
+                     :is(Control).reduce-motion Button.selection-card:pressed">
+        <Setter Property="RenderTransform" Value="none" />
+    </Style>
 </Styles>

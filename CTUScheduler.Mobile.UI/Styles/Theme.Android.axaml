@@ -16,6 +16,10 @@
         <Setter Property="CornerRadius" Value="12" />
     </Style>
 
+    <Style Selector="Button.adaptive-sheet-handle-btn, ToggleSwitch, RadioButton, ComboBox, TextBox.mobile-touch-input">
+        <Setter Property="MinHeight" Value="48" />
+    </Style>
+
     <!-- Material 3 FAB -->
     <Style Selector="Button.fab-primary">
         <Setter Property="MinWidth" Value="56" />
@@ -142,7 +146,11 @@
         <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
     </Style>
 
-    <!-- ================= M3 SNACKBAR ABOVE BOTTOM NAV BAR ================= -->
+    <!-- ================= M3 SNACKBAR & NOTIFICATIONS ABOVE BOTTOM NAV BAR ================= -->
+    <Style Selector="u|WindowNotificationManager">
+        <Setter Property="Margin" Value="12,8,12,96" />
+    </Style>
+
     <Style Selector="u|WindowToastManager">
         <Setter Property="Margin" Value="16,0,16,96" />
         <Setter Property="VerticalAlignment" Value="Bottom" />

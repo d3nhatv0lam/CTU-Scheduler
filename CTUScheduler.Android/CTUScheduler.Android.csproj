@@ -10,6 +10,7 @@
         <ApplicationVersion>130</ApplicationVersion>
         <AndroidPackageFormat>apk</AndroidPackageFormat>
         <AndroidManifest>AndroidManifest.xml</AndroidManifest>
+        <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
         <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>
         <AssemblyTitle>CTU Scheduler Android</AssemblyTitle>
@@ -17,7 +18,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <TrimmerRootAssembly Include="CTUScheduler" />
+        <TrimmerRootAssembly Include="CTUScheduler" RootMode="All" />
+        <TrimmerRootAssembly Include="CTUScheduler.Mobile.UI" RootMode="All" />
     </ItemGroup>
 
     <ItemGroup>

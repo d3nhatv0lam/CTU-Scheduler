@@ -199,10 +199,10 @@
                               ColumnSpacing="6"
                               IsVisible="{Binding IsEditing}">
                             <TextBox Grid.Column="0"
+                                     Classes="mobile-touch-input"
                                      Text="{Binding TempName, Mode=TwoWay}"
                                      FontSize="16"
                                      FontWeight="SemiBold"
-                                     MinHeight="44"
                                      Padding="10,8"
                                      TextWrapping="Wrap"
                                      PlaceholderText="Nhập tên thời khóa biểu"
@@ -220,7 +220,7 @@
                                 <icon:MaterialIcon Kind="Check"
                                                    Width="22"
                                                    Height="22"
-                                                   Foreground="#107c41" />
+                                                   Foreground="{DynamicResource ExcelAccentBrush}" />
                             </Button>
 
                             <Button Grid.Column="2"

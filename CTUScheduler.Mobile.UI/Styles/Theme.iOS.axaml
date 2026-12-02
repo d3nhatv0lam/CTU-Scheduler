@@ -17,6 +17,10 @@
         <Setter Property="CornerRadius" Value="10" />
     </Style>
 
+    <Style Selector="Button.adaptive-sheet-handle-btn, ToggleSwitch, RadioButton, ComboBox, TextBox.mobile-touch-input">
+        <Setter Property="MinHeight" Value="44" />
+    </Style>
+
     <!-- On iOS, primary create slots avoid heavy Material FAB shadows and adopt clean inline tint -->
     <Style Selector="Button.fab-primary">
         <Setter Property="MinWidth" Value="44" />
@@ -113,7 +117,7 @@
         <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
     </Style>
     <Style Selector="ListBox.adaptive-bottom-nav TextBlock.bottom-nav-label">
-        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontSize" Value="11" />
     </Style>
     <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem:selected TextBlock.bottom-nav-label">
         <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
@@ -169,9 +173,13 @@
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <!-- ================= HIG TOP BANNER SAFE POSITIONING ================= -->
+    <!-- ================= HIG TOP BANNER & NOTIFICATION SAFE POSITIONING ================= -->
+    <Style Selector="u|WindowNotificationManager">
+        <Setter Property="Margin" Value="12,12,12,68" />
+    </Style>
+
     <Style Selector="u|WindowToastManager">
-        <Setter Property="Margin" Value="16,12,16,16" />
+        <Setter Property="Margin" Value="16,12,16,0" />
         <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
 </Styles>
