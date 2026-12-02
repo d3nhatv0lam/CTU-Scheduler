@@ -356,6 +356,23 @@
                 </ScrollViewer>
             </RefreshContainer>
 
+            <!-- Android Material 3 Floating Action Button (Pinned inside Row 2 so it lifts above the batch bar) -->
+            <Panel x:Name="FabHost"
+                   Grid.Row="2"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Bottom"
+                   Margin="16">
+                <Button x:Name="AddTimetableFab"
+                        Classes="fab-primary"
+                        IsVisible="{Binding !IsEmptyTimetableLayouts, Mode=OneWay}"
+                        Command="{Binding ShowAddCourseDialogCommand}"
+                        AutomationProperties.Name="Tạo thời khóa biểu mới">
+                    <icon:MaterialIcon Kind="Plus"
+                                       Width="24"
+                                       Height="24" />
+                </Button>
+            </Panel>
+
             <!-- Contextual Batch Action Bar (Shown only when items selected) -->
             <Border Grid.Row="3"
                     Background="{DynamicResource SurfacePrimaryBrush}"
@@ -398,22 +415,6 @@
                 </Grid>
             </Border>
         </Grid>
-
-        <!-- Android Material 3 Floating Action Button -->
-        <Panel x:Name="FabHost"
-               HorizontalAlignment="Right"
-               VerticalAlignment="Bottom"
-               Margin="16">
-            <Button x:Name="AddTimetableFab"
-                    Classes="fab-primary"
-                    IsVisible="{Binding !IsEmptyTimetableLayouts, Mode=OneWay}"
-                    Command="{Binding ShowAddCourseDialogCommand}"
-                    AutomationProperties.Name="Tạo thời khóa biểu mới">
-                <icon:MaterialIcon Kind="Plus"
-                                   Width="24"
-                                   Height="24" />
-            </Button>
-        </Panel>
 
         <!-- Secondary Utilities AdaptiveSheet (Sync + JSON Import/Export) -->
         <controls:AdaptiveSheet x:Name="ActionsSheet"

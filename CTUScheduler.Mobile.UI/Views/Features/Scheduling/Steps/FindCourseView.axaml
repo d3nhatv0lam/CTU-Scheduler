@@ -59,7 +59,7 @@
                                 VerticalAlignment="Top"
                                 Command="{Binding Path=((stepVms:FindCourseViewModel)DataContext).TreeRemoveCourseCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ScrollViewer}}"
                                 CommandParameter="{Binding .}"
-                                AutomationProperties.Name="Xóa học phần khỏi giỏ">
+                                AutomationProperties.Name="Xóa học phần khỏi danh sách đã chọn">
                             <materialIcons:MaterialIcon Kind="TrashCanOutline"
                                                         Width="20"
                                                         Height="20"
@@ -117,7 +117,7 @@
                                                 VerticalAlignment="Center"
                                                 Command="{Binding Path=((stepVms:FindCourseViewModel)DataContext).TreeRemoveSectionCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ScrollViewer}}"
                                                 CommandParameter="{Binding .}"
-                                                AutomationProperties.Name="Xóa nhóm học phần khỏi giỏ">
+                                                AutomationProperties.Name="Xóa nhóm học phần khỏi danh sách đã chọn">
                                             <materialIcons:MaterialIcon Kind="CloseCircleOutline"
                                                                         Width="20"
                                                                         Height="20"
@@ -231,43 +231,6 @@
                                                             Foreground="White" />
                             </Button>
                         </Grid>
-
-                        <!-- Gợi ý từ KHHT / danh mục học phần -->
-                        <Border Classes="SurfaceCard"
-                                Padding="4"
-                                MaxHeight="200"
-                                IsVisible="{Binding IsOpenQuickSelectPopup, Mode=OneWay}">
-                            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
-                                          VerticalScrollBarVisibility="Auto">
-                                <ListBox ItemsSource="{Binding QuickSelectCourses, Mode=OneWay}"
-                                         SelectedItem="{Binding SelectedQuickSelectDmhpCourse, Mode=TwoWay}"
-                                         Background="Transparent"
-                                         BorderThickness="0">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate x:DataType="qSelectCourse:QuickSelectDmhpCourse">
-                                            <Grid ColumnDefinitions="Auto, *"
-                                                  ColumnSpacing="10"
-                                                  MinHeight="42">
-                                                <Border Grid.Column="0"
-                                                        Background="{DynamicResource PrimaryContainerBrush}"
-                                                        CornerRadius="6"
-                                                        Padding="8,3"
-                                                        VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding CourseCode, Mode=OneTime}"
-                                                               FontSize="12"
-                                                               FontWeight="Bold"
-                                                               Foreground="{DynamicResource OnPrimaryContainerBrush}" />
-                                                </Border>
-                                                <TextBlock Grid.Column="1"
-                                                           Text="{Binding CourseNameVn, Mode=OneTime}"
-                                                           Classes="mobile-body"
-                                                           VerticalAlignment="Center" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
-                            </ScrollViewer>
-                        </Border>
 
                         <!-- Single Compact Action Row -->
                         <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
@@ -498,6 +461,52 @@
                         </ItemsRepeater>
                     </StackPanel>
                 </ScrollViewer>
+
+                <!-- Gợi ý chọn nhanh nổi đè phía dưới ô tìm kiếm (không đẩy layout bên dưới) -->
+                <Border Grid.Row="0"
+                        Grid.RowSpan="2"
+                        ZIndex="20"
+                        VerticalAlignment="Top"
+                        Margin="12,58,12,0"
+                        Padding="4"
+                        MaxHeight="220"
+                        CornerRadius="14"
+                        Background="{DynamicResource SurfacePrimaryBrush}"
+                        BorderBrush="{DynamicResource DividerHairlineBrush}"
+                        BorderThickness="1"
+                        BoxShadow="0 8 24 0 #38000000"
+                        IsVisible="{Binding IsOpenQuickSelectPopup, Mode=OneWay}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ListBox ItemsSource="{Binding QuickSelectCourses, Mode=OneWay}"
+                                 SelectedItem="{Binding SelectedQuickSelectDmhpCourse, Mode=TwoWay}"
+                                 Background="Transparent"
+                                 BorderThickness="0">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="qSelectCourse:QuickSelectDmhpCourse">
+                                    <Grid ColumnDefinitions="Auto, *"
+                                          ColumnSpacing="10"
+                                          MinHeight="42">
+                                        <Border Grid.Column="0"
+                                                Background="{DynamicResource PrimaryContainerBrush}"
+                                                CornerRadius="6"
+                                                Padding="8,3"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding CourseCode, Mode=OneTime}"
+                                                       FontSize="12"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding CourseNameVn, Mode=OneTime}"
+                                                   Classes="mobile-body"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </ScrollViewer>
+                </Border>
             </Grid>
 
             <!-- Thanh tóm tắt giỏ học phần dính đáy (Compact / Medium) -->
@@ -516,7 +525,7 @@
                         Click="OnOpenCartSheetClick">
                     <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
                         <materialIcons:MaterialIcon Grid.Column="0"
-                                                    Kind="CartOutline"
+                                                    Kind="FormatListChecks"
                                                     Width="20"
                                                     Height="20"
                                                     Foreground="{DynamicResource OnPrimaryContainerBrush}"
@@ -524,7 +533,7 @@
 
                         <TextBlock x:Name="CartSummaryText"
                                    Grid.Column="1"
-                                   Text="Giỏ học phần: Chưa có môn"
+                                   Text="Chưa có học phần nào"
                                    FontSize="13"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource OnPrimaryContainerBrush}"
@@ -591,7 +600,7 @@
                             <Border Classes="SurfaceCard"
                                     Padding="18"
                                     IsVisible="{Binding Courses.Count, Mode=OneWay, Converter={x:Static local:SchedulingConverters.IntIsZero}}">
-                                <TextBlock Text="Chưa có học phần nào trong giỏ. Chọn nhóm lớp ở cột bên trái để thêm."
+                                <TextBlock Text="Chưa có học phần nào được chọn. Chọn nhóm lớp ở cột bên trái để thêm."
                                            Classes="mobile-subtitle"
                                            TextAlignment="Center" />
                             </Border>
@@ -616,12 +625,12 @@
                         Padding="18"
                         IsVisible="{Binding Courses.Count, Mode=OneWay, Converter={x:Static local:SchedulingConverters.IntIsZero}}">
                     <StackPanel Spacing="6" HorizontalAlignment="Center">
-                        <materialIcons:MaterialIcon Kind="CartOff"
+                        <materialIcons:MaterialIcon Kind="BookOpenOutline"
                                                     Width="28"
                                                     Height="28"
                                                     Foreground="{DynamicResource SubTextColor}"
                                                     HorizontalAlignment="Center" />
-                        <TextBlock Text="Giỏ học phần đang trống"
+                        <TextBlock Text="Chưa chọn học phần nào"
                                    Classes="mobile-title"
                                    TextAlignment="Center"
                                    HorizontalAlignment="Center" />
