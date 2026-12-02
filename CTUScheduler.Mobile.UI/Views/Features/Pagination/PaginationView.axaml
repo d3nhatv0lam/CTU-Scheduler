@@ -1,0 +1,68 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="viewModels:IPaginationInteraction"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="260"
+    d:DesignHeight="64"
+    xmlns:viewModels="clr-namespace:CTUScheduler.Presentation.Features.Pagination.Interfaces;assembly=CTUScheduler"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    x:DataType="viewModels:IPaginationInteraction"
+    x:CompileBindings="True"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.Pagination.PaginationView"
+    Background="Transparent">
+
+    <Border Classes="SurfaceCard"
+            Padding="6,4"
+            CornerRadius="14"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="8">
+            <Button Classes="touch-icon-btn"
+                    Command="{Binding PreviousPageCommand}"
+                    AutomationProperties.Name="Trang trước">
+                <materialIcons:MaterialIcon Kind="ChevronLeft"
+                                            Width="22"
+                                            Height="22"
+                                            Foreground="{DynamicResource PrimaryBrush}" />
+            </Button>
+
+            <StackPanel Orientation="Horizontal"
+                        Margin="8,0"
+                        VerticalAlignment="Center"
+                        Spacing="4">
+                <TextBlock Text="Trang"
+                           Classes="mobile-caption"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="{Binding CurrentPage, Mode=OneWay}"
+                           FontSize="15"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource PrimaryBrush}"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="/"
+                           Classes="mobile-caption"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="{Binding TotalPages, Mode=OneWay}"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource Grey}"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Button Classes="touch-icon-btn"
+                    Command="{Binding NextPageCommand}"
+                    AutomationProperties.Name="Trang sau">
+                <materialIcons:MaterialIcon Kind="ChevronRight"
+                                            Width="22"
+                                            Height="22"
+                                            Foreground="{DynamicResource PrimaryBrush}" />
+            </Button>
+        </StackPanel>
+    </Border>
+</rxui:ReactiveUserControl>

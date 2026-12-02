@@ -1,4 +1,177 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Phase 2 scaffold: populated with Apple HIG overlay tokens & styles in Phase 3 -->
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+        xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+        xmlns:u="https://irihi.tech/ursa">
+
+    <!-- ================= APPLE HIG TOUCH TARGET FLOOR (44pt) ================= -->
+    <Style Selector="Button.touch-icon-btn">
+        <Setter Property="MinWidth" Value="44" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+
+    <Style Selector="Button.mobile-primary-btn, Button.mobile-secondary-btn, Button.mobile-danger-btn, Button.mobile-danger-tonal-btn">
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+
+    <!-- On iOS, primary create slots avoid heavy Material FAB shadows and adopt clean inline tint -->
+    <Style Selector="Button.fab-primary">
+        <Setter Property="MinWidth" Value="44" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="10" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+        <Setter Property="BorderThickness" Value="0.5" />
+    </Style>
+    <Style Selector="Button.fab-primary /template/ Border#PART_FabBorder">
+        <Setter Property="BoxShadow" Value="0 2 8 0 #18000000" />
+    </Style>
+
+    <!-- ================= HIG GROUPED INSET CARDS & HAIRLINE DIVIDERS ================= -->
+    <Style Selector="Border.SurfaceCard">
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+        <Setter Property="BorderThickness" Value="0.5" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BoxShadow" Value="none" />
+    </Style>
+
+    <Style Selector="Border.DividerHairline">
+        <Setter Property="Height" Value="0.5" />
+    </Style>
+
+    <!-- ================= HIG NAVIGATION BAR (44pt INLINE / LARGE TITLE) ================= -->
+    <Style Selector="controls|AdaptiveTopBar">
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,0.5" />
+    </Style>
+    <Style Selector="controls|AdaptiveTopBar /template/ materialIcons|MaterialIcon#PART_BackIcon">
+        <Setter Property="Kind" Value="ChevronLeft" />
+        <Setter Property="Width" Value="26" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+    <Style Selector="controls|AdaptiveTopBar /template/ TextBlock#PART_InlineTitle">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="controls|AdaptiveTopBar /template/ TextBlock#PART_InlineSubtitle">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="controls|AdaptiveTopBar:large-title /template/ StackPanel#PART_InlineTitleBlock">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="controls|AdaptiveTopBar:large-title /template/ StackPanel#PART_LargeTitleBlock">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="controls|AdaptiveTopBar:large-title /template/ TextBlock#PART_LargeTitle">
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <!-- ================= HIG TAB BAR (49pt + HAIRLINE + TINTED ICON/LABEL) ================= -->
+    <Style Selector="controls|AdaptiveNavigationShell /template/ Border#PART_BottomBar">
+        <Setter Property="MinHeight" Value="49" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+        <Setter Property="BorderThickness" Value="0,0.5,0,0" />
+        <Setter Property="Padding" Value="4,4,4,4" />
+    </Style>
+    <Style Selector="controls|AdaptiveNavigationShell /template/ ContentPresenter#PART_PrimaryActionHost">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="0,8,12,0" />
+    </Style>
+
+    <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem">
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="MinWidth" Value="44" />
+        <Setter Property="Padding" Value="2,2" />
+    </Style>
+    <Style Selector="ListBox.adaptive-bottom-nav Border.bottom-nav-pill">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem:selected Border.bottom-nav-pill">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem:selected materialIcons|MaterialIcon.nav-item-icon">
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+    <Style Selector="ListBox.adaptive-bottom-nav TextBlock.bottom-nav-label">
+        <Setter Property="FontSize" Value="10.5" />
+    </Style>
+    <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem:selected TextBlock.bottom-nav-label">
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- iPad / Medium Sidebar & Rail highlight uses subtle primary tint instead of M3 pill -->
+    <Style Selector="ListBox.adaptive-side-nav ListBoxItem:selected">
+        <Setter Property="Background" Value="{DynamicResource SurfaceTonalBrush}" />
+    </Style>
+    <Style Selector="ListBox.adaptive-side-nav ListBoxItem:selected materialIcons|MaterialIcon.nav-item-icon">
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+    <Style Selector="ListBox.adaptive-side-nav ListBoxItem:selected TextBlock.side-nav-label">
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+
+    <!-- ================= HIG SHEET (14pt TOP CORNERS + GRABBER) ================= -->
+    <Style Selector="Border.adaptive-sheet-surface.compact">
+        <Setter Property="CornerRadius" Value="14,14,0,0" />
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+        <Setter Property="BorderThickness" Value="0,0.5,0,0" />
+        <Setter Property="BoxShadow" Value="0 -2 14 0 #1A000000" />
+    </Style>
+    <Style Selector="Border.adaptive-sheet-handle-pill">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="5" />
+        <Setter Property="CornerRadius" Value="2.5" />
+        <Setter Property="Opacity" Value="0.35" />
+    </Style>
+
+    <!-- ================= HIG SEGMENTED CONTROL TRACK ================= -->
+    <Style Selector="controls|SegmentedBar /template/ Border#PART_Track">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="3" />
+    </Style>
+    <Style Selector="ListBox.segmented-list ListBoxItem">
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="MinWidth" Value="44" />
+        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource SubTextColor}" />
+    </Style>
+    <Style Selector="ListBox.segmented-list ListBoxItem:selected">
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource Grey}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- ================= HIG TOP BANNER SAFE POSITIONING ================= -->
+    <Style Selector="u|WindowToastManager">
+        <Setter Property="Margin" Value="16,12,16,16" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
 </Styles>

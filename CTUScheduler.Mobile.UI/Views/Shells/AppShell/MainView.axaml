@@ -1,0 +1,39 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="vm:MainViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="915"
+    x:DataType="vm:MainViewModel"
+    x:CompileBindings="True"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:u="https://irihi.tech/ursa"
+    xmlns:ids="clr-namespace:CTUScheduler.Presentation.Shared.Models.Identifiers;assembly=CTUScheduler"
+    xmlns:vm="clr-namespace:CTUScheduler.Presentation.Shells.AppShell.ViewModels;assembly=CTUScheduler"
+    xmlns:behaviors="clr-namespace:CTUScheduler.Presentation.Services.UserInteractionService.Behaviors;assembly=CTUScheduler"
+    x:Class="CTUScheduler.Mobile.UI.Views.Shells.AppShell.MainView">
+
+    <Panel>
+        <rxui:RoutedViewHost x:Name="RoutedViewHost"
+                             VerticalContentAlignment="Stretch"
+                             HorizontalContentAlignment="Stretch" />
+
+        <u:OverlayDialogHost x:Name="RootDialogHost"
+                             HostId="{x:Static ids:DialogIds.Root}">
+            <u:OverlayDialogHost.Styles>
+                <Style Selector="u|CustomDialogControl.background-transparent /template/ Border#PART_Border">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="BoxShadow" Value="none" />
+                </Style>
+            </u:OverlayDialogHost.Styles>
+            <Interaction.Behaviors>
+                <behaviors:RefreshOnResizeBehavior />
+            </Interaction.Behaviors>
+        </u:OverlayDialogHost>
+    </Panel>
+
+</rxui:ReactiveUserControl>

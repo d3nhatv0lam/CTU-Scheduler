@@ -1,4 +1,150 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Phase 2 scaffold: populated with Material Design 3 overlay tokens & styles in Phase 3 -->
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+        xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+        xmlns:u="https://irihi.tech/ursa">
+
+    <!-- ================= MATERIAL DESIGN 3 TOUCH TARGET FLOOR (48dp) ================= -->
+    <Style Selector="Button.touch-icon-btn">
+        <Setter Property="MinWidth" Value="48" />
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="CornerRadius" Value="24" />
+    </Style>
+
+    <Style Selector="Button.mobile-primary-btn, Button.mobile-secondary-btn, Button.mobile-danger-btn, Button.mobile-danger-tonal-btn">
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="CornerRadius" Value="12" />
+    </Style>
+
+    <!-- Material 3 FAB -->
+    <Style Selector="Button.fab-primary">
+        <Setter Property="MinWidth" Value="56" />
+        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+    </Style>
+    <Style Selector="Button.fab-primary /template/ Border#PART_FabBorder">
+        <Setter Property="BoxShadow" Value="0 4 12 0 #28000000" />
+    </Style>
+    <Style Selector="Button.fab-primary /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+    </Style>
+
+    <!-- ================= M3 TONAL ELEVATION CARDS ================= -->
+    <Style Selector="Border.SurfaceCard">
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="BoxShadow" Value="none" />
+    </Style>
+
+    <!-- ================= M3 TOP APP BAR (64dp LEFT-ALIGNED) ================= -->
+    <Style Selector="controls|AdaptiveTopBar">
+        <Setter Property="MinHeight" Value="64" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="controls|AdaptiveTopBar /template/ materialIcons|MaterialIcon#PART_BackIcon">
+        <Setter Property="Kind" Value="ArrowLeft" />
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Foreground" Value="{DynamicResource Grey}" />
+    </Style>
+    <Style Selector="controls|AdaptiveTopBar /template/ StackPanel#PART_InlineTitleBlock">
+        <Setter Property="IsVisible" Value="True" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="controls|AdaptiveTopBar /template/ StackPanel#PART_LargeTitleBlock">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="controls|AdaptiveTopBar /template/ TextBlock#PART_InlineTitle">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextAlignment" Value="Left" />
+    </Style>
+
+    <!-- ================= M3 NAVIGATION BAR (80dp + 16dp PILL) ================= -->
+    <Style Selector="controls|AdaptiveNavigationShell /template/ Border#PART_BottomBar">
+        <Setter Property="MinHeight" Value="80" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="6,8" />
+    </Style>
+    <Style Selector="controls|AdaptiveNavigationShell /template/ ContentPresenter#PART_PrimaryActionHost">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Margin" Value="16" />
+    </Style>
+
+    <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem">
+        <Setter Property="MinHeight" Value="64" />
+        <Setter Property="MinWidth" Value="48" />
+    </Style>
+    <Style Selector="ListBox.adaptive-bottom-nav Border.bottom-nav-pill">
+        <Setter Property="Width" Value="64" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem:selected Border.bottom-nav-pill">
+        <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+    </Style>
+    <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem:selected materialIcons|MaterialIcon.nav-item-icon">
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+    </Style>
+    <Style Selector="ListBox.adaptive-bottom-nav TextBlock.bottom-nav-label">
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem:selected TextBlock.bottom-nav-label">
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- ================= M3 BOTTOM SHEET (28dp TOP CORNERS + DRAG HANDLE) ================= -->
+    <Style Selector="Border.adaptive-sheet-surface.compact">
+        <Setter Property="CornerRadius" Value="28,28,0,0" />
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BoxShadow" Value="0 -6 24 0 #26000000" />
+    </Style>
+    <Style Selector="Border.adaptive-sheet-handle-pill">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="4" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
+    <!-- ================= M3 FILTER CHIPS / SEGMENTED PILLS ================= -->
+    <Style Selector="controls|SegmentedBar /template/ Border#PART_Track">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.segmented-list ListBoxItem">
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="MinWidth" Value="48" />
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="controls|SegmentedBar:equal ListBox.segmented-list ListBoxItem">
+        <Setter Property="Margin" Value="3,0" />
+    </Style>
+    <Style Selector="ListBox.segmented-list ListBoxItem:selected">
+        <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+    </Style>
+
+    <!-- ================= M3 SNACKBAR ABOVE BOTTOM NAV BAR ================= -->
+    <Style Selector="u|WindowToastManager">
+        <Setter Property="Margin" Value="16,0,16,96" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
 </Styles>

@@ -1,0 +1,139 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="vm:ConfirmDialogViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    xmlns:rxui="http://reactiveui.net"
+    x:DataType="vm:ConfirmDialogViewModel"
+    x:CompileBindings="True"
+    Background="Transparent"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:vm="clr-namespace:CTUScheduler.Presentation.Shared.Dialogs.ViewModels;assembly=CTUScheduler"
+    x:Class="CTUScheduler.Mobile.UI.Views.Shared.Dialogs.ConfirmDialogView">
+
+    <rxui:ReactiveUserControl.Styles>
+        <Style Selector="Border.ConfirmCard">
+            <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="MinWidth" Value="280" />
+            <Setter Property="MaxWidth" Value="420" />
+            <Setter Property="Margin" Value="16" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="BoxShadow" Value="0 8 28 0 #26000000" />
+        </Style>
+
+        <Style Selector="Border.ConfirmIconBg">
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+        </Style>
+
+        <Style Selector="materialIcons|MaterialIcon.ConfirmIcon">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+        </Style>
+
+        <Style Selector="TextBlock.ConfirmTitle">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource Grey}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style Selector="TextBlock.ConfirmMessage">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource SubTextColor}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style Selector="Border.ConfirmCard.Warning Border.ConfirmIconBg">
+            <Setter Property="Background" Value="{DynamicResource DangerSurfaceBrush}" />
+        </Style>
+        <Style Selector="Border.ConfirmCard.Warning materialIcons|MaterialIcon.ConfirmIcon">
+            <Setter Property="Foreground" Value="{DynamicResource RedColor}" />
+        </Style>
+        <Style Selector="Border.ConfirmCard.Warning TextBlock.ConfirmTitle">
+            <Setter Property="Foreground" Value="{DynamicResource RedColor}" />
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <Border Classes="ConfirmCard"
+            Classes.Warning="{Binding IsDestructive}"
+            HorizontalAlignment="Stretch">
+        <StackPanel>
+            <Grid ColumnDefinitions="Auto, *"
+                  ColumnSpacing="14"
+                  Margin="20,20,20,16">
+                <Border Grid.Column="0"
+                        Width="44"
+                        Height="44"
+                        VerticalAlignment="Top"
+                        Classes="ConfirmIconBg">
+                    <Panel>
+                        <materialIcons:MaterialIcon Kind="HelpCircleOutline"
+                                                    Classes="ConfirmIcon"
+                                                    IsVisible="{Binding !IsDestructive}" />
+                        <materialIcons:MaterialIcon Kind="AlertOutline"
+                                                    Classes="ConfirmIcon"
+                                                    IsVisible="{Binding IsDestructive}" />
+                    </Panel>
+                </Border>
+
+                <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Top">
+                    <TextBlock Classes="ConfirmTitle"
+                               Text="{Binding Title}" />
+                    <TextBlock Classes="ConfirmMessage"
+                               Text="{Binding Message}" />
+                </StackPanel>
+            </Grid>
+
+            <CheckBox IsVisible="{Binding ShowDoNotAskAgain}"
+                      IsChecked="{Binding DoNotAskAgain, Mode=TwoWay}"
+                      MinHeight="48"
+                      Margin="20,0,20,12">
+                <TextBlock Text="Không hỏi lại lần sau"
+                           Classes="mobile-caption" />
+            </CheckBox>
+
+            <Border Classes="DividerHairline" />
+
+            <Grid ColumnDefinitions="*, *"
+                  ColumnSpacing="12"
+                  Margin="16,12,16,16">
+                <Button Grid.Column="0"
+                        Classes="mobile-secondary-btn"
+                        HorizontalAlignment="Stretch"
+                        Command="{Binding CancelCommand}">
+                    <TextBlock Text="{Binding CancelText}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center" />
+                </Button>
+
+                <Button Grid.Column="1"
+                        Classes="mobile-primary-btn"
+                        IsVisible="{Binding !IsDestructive}"
+                        HorizontalAlignment="Stretch"
+                        Command="{Binding AcceptCommand}">
+                    <TextBlock Text="{Binding ConfirmText}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center" />
+                </Button>
+
+                <Button Grid.Column="1"
+                        Classes="mobile-danger-btn"
+                        IsVisible="{Binding IsDestructive}"
+                        HorizontalAlignment="Stretch"
+                        Command="{Binding AcceptCommand}">
+                    <TextBlock Text="{Binding ConfirmText}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center" />
+                </Button>
+            </Grid>
+        </StackPanel>
+    </Border>
+</rxui:ReactiveUserControl>

@@ -13,6 +13,7 @@ public static class MobileUiServiceExtensions
         services.AddSingleton<MobileLayoutTemplate>();
         services.AddSingleton<IRootViewFactory, MobileRootViewFactory>();
         services.AddSingleton(_ => MainShellNavigationOptions.CreateMobileDefault());
+        services.AddMobileShellViews();
 
         return services;
     }
