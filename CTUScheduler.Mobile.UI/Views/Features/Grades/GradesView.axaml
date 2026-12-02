@@ -117,7 +117,7 @@
                           ColumnSpacing="10"
                           RowSpacing="10">
                         <Border Classes="SurfaceCard kpi-1" Padding="12,10">
-                            <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="True">
+                            <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="{Binding IsInitialLoading, Mode=OneWay}">
                                 <StackPanel Spacing="2">
                                     <TextBlock Classes="KpiLabel" Text="GPA tích lũy" />
                                     <TextBlock Classes="KpiValue" Text="{Binding CumulativeGpaDisplay, Mode=OneWay}" />
@@ -126,7 +126,7 @@
                         </Border>
 
                         <Border Classes="SurfaceCard kpi-2" Padding="12,10">
-                            <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="True">
+                            <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="{Binding IsInitialLoading, Mode=OneWay}">
                                 <StackPanel Spacing="2">
                                     <TextBlock Classes="KpiLabel" Text="Tín chỉ tích lũy" />
                                     <TextBlock Classes="KpiValue" Text="{Binding TotalCreditsDisplay, Mode=OneWay}" />
@@ -135,7 +135,7 @@
                         </Border>
 
                         <Border Classes="SurfaceCard kpi-3" Padding="12,10">
-                            <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="True">
+                            <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="{Binding IsInitialLoading, Mode=OneWay}">
                                 <StackPanel Spacing="2">
                                     <TextBlock Classes="KpiLabel" Text="ĐRL gần nhất" />
                                     <TextBlock Classes="KpiValue" Text="{Binding ConductScoreDisplay, Mode=OneWay}" />
@@ -144,7 +144,7 @@
                         </Border>
 
                         <Border Classes="SurfaceCard kpi-4" Padding="12,10">
-                            <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="True">
+                            <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="{Binding IsInitialLoading, Mode=OneWay}">
                                 <StackPanel Spacing="2">
                                     <TextBlock Classes="KpiLabel" Text="Môn đã có điểm" />
                                     <TextBlock Classes="KpiValue" Text="{Binding GradedCourseCountDisplay, Mode=OneWay}" />
@@ -156,7 +156,7 @@
                     <!-- Initial Loading State -->
                     <Border Classes="SurfaceCard"
                             IsVisible="{Binding IsInitialLoading, Mode=OneWay}">
-                        <u:Skeleton IsLoading="True" IsActive="True">
+                        <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="{Binding IsInitialLoading, Mode=OneWay}">
                             <StackPanel Spacing="12" MinHeight="200">
                                 <TextBlock Text="Đang tải dữ liệu bảng điểm..." Classes="mobile-subtitle" />
                             </StackPanel>
@@ -221,15 +221,9 @@
                                                ItemsSource="{x:Static local:GradesView.GradeTabs}"
                                                SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}" />
 
-                        <Panel>
-                            <components:GradeTranscriptListView
-                                DataContext="{Binding TranscriptListViewModel}"
-                                IsVisible="{Binding $parent[local:GradesView].((vm:GradesViewModel)DataContext).SelectedTabIndex, Mode=OneWay, Converter={x:Static local:GradesView.IsTranscriptTabConverter}}" />
-
-                            <components:GradeChartsView
-                                DataContext="{Binding ChartsViewModel}"
-                                IsVisible="{Binding $parent[local:GradesView].((vm:GradesViewModel)DataContext).SelectedTabIndex, Mode=OneWay, Converter={x:Static local:GradesView.IsChartsTabConverter}}" />
-                        </Panel>
+                        <ContentControl x:Name="ActiveTabHost"
+                                        HorizontalContentAlignment="Stretch"
+                                        VerticalContentAlignment="Stretch" />
                     </StackPanel>
 
                 </StackPanel>

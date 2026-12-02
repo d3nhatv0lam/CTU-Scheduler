@@ -58,6 +58,12 @@ public partial class GradeChartsView : ReactiveUserControl<GradeChartsViewModel>
             ViewModel.IsMobileRecentRangeOnly = true;
     }
 
+    private void OnShowAllCourseScoresClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not null)
+            ViewModel.IsMobileCourseListExpanded = true;
+    }
+
     private void OnOpenCourseFilterSheetClick(object? sender, RoutedEventArgs e)
     {
         CourseFilterSheet.Open();

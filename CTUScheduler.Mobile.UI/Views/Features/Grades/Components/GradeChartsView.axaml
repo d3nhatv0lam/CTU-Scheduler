@@ -378,7 +378,7 @@
                         </Button>
                     </Grid>
 
-                    <ItemsRepeater ItemsSource="{Binding FilteredCourseScorePoints, Mode=OneWay}"
+                    <ItemsRepeater ItemsSource="{Binding VisibleMobileCourseScorePoints, Mode=OneWay}"
                                    IsVisible="{Binding HasCourseScoreData, Mode=OneWay}">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="10" />
@@ -446,6 +446,15 @@
                             </DataTemplate>
                         </ItemsRepeater.ItemTemplate>
                     </ItemsRepeater>
+
+                    <Button Classes="mobile-secondary-btn"
+                            HorizontalAlignment="Stretch"
+                            IsVisible="{Binding HasMoreMobileCourseScorePoints, Mode=OneWay}"
+                            Click="OnShowAllCourseScoresClick">
+                        <TextBlock Text="{Binding HiddenMobileCourseScoreCount, Mode=OneWay, StringFormat='Xem thêm {0} học phần'}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap" />
+                    </Button>
 
                     <TextBlock IsVisible="{Binding !HasCourseScoreData, Mode=OneWay}"
                                Height="120"
