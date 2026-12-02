@@ -2,29 +2,110 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:rxui="http://reactiveui.net"
-             xmlns:u="https://irihi.tech/ursa"
-             xmlns:ids="clr-namespace:CTUScheduler.Presentation.Shared.Models.Identifiers;assembly=CTUScheduler"
              xmlns:vm="clr-namespace:CTUScheduler.Presentation.Shells.AppShell.ViewModels;assembly=CTUScheduler"
-             xmlns:behaviors="clr-namespace:CTUScheduler.Presentation.Services.UserInteractionService.Behaviors;assembly=CTUScheduler"
              xmlns:vc="clr-namespace:CTUScheduler.Presentation.Services.ViewContext.Behaviors;assembly=CTUScheduler"
+             xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              mc:Ignorable="d"
              d:DesignWidth="412"
              d:DesignHeight="915"
              x:Class="CTUScheduler.Mobile.UI.Views.Shells.AppShell.SingleView"
              x:DataType="vm:MainViewModel"
-             x:CompileBindings="True">
+             x:CompileBindings="True"
+             Background="{DynamicResource BaseBackgroundColor}">
     <Interaction.Behaviors>
         <vc:ViewContextBehavior />
+        <sharedBehaviors:WindowSizeClassBehavior />
+        <sharedBehaviors:SafeAreaPaddingBehavior />
+        <sharedBehaviors:KeyboardInsetBehavior />
     </Interaction.Behaviors>
 
     <Panel>
-        <rxui:RoutedViewHost VerticalContentAlignment="Stretch"
-                             HorizontalContentAlignment="Stretch" />
-        <u:OverlayDialogHost HostId="{x:Static ids:DialogIds.Root}">
-            <Interaction.Behaviors>
-                <behaviors:RefreshOnResizeBehavior />
-            </Interaction.Behaviors>
-        </u:OverlayDialogHost>
+        <ContentControl x:Name="MainContentHost"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch" />
+
+        <Border x:Name="BootstrapOverlay"
+                Background="{DynamicResource BaseBackgroundColor}"
+                IsVisible="True">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <Grid RowDefinitions="*, Auto, *"
+                      Margin="24">
+                    <StackPanel Grid.Row="1"
+                                Spacing="16"
+                                MaxWidth="360"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <Image Source="avares://CTUScheduler/Assets/Images/CTU Logo/CTU_logo_200x200.png"
+                               Width="72"
+                               Height="72"
+                               Stretch="Uniform"
+                               HorizontalAlignment="Center" />
+
+                        <TextBlock Text="CTU Scheduler"
+                                   Classes="mobile-headline"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center" />
+
+                        <StackPanel x:Name="BootstrapLoadingPanel"
+                                    Spacing="12"
+                                    HorizontalAlignment="Center"
+                                    IsVisible="True">
+                            <TextBlock Text="Đang khởi tạo dữ liệu..."
+                                       Classes="mobile-body"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center" />
+                            <ProgressBar IsIndeterminate="True"
+                                         Width="180"
+                                         Height="4"
+                                         CornerRadius="2"
+                                         Foreground="{DynamicResource PrimaryBrush}" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="BootstrapErrorPanel"
+                                    Spacing="12"
+                                    HorizontalAlignment="Center"
+                                    IsVisible="False">
+                            <Border Width="48"
+                                    Height="48"
+                                    CornerRadius="24"
+                                    Background="{DynamicResource DangerSurfaceBrush}"
+                                    HorizontalAlignment="Center">
+                                <materialIcons:MaterialIcon Kind="AlertCircleOutline"
+                                                            Width="24"
+                                                            Height="24"
+                                                            Foreground="{DynamicResource RedColor}"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center" />
+                            </Border>
+
+                            <TextBlock Text="Không thể khởi tạo ứng dụng"
+                                       Classes="mobile-title"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center" />
+
+                            <TextBlock x:Name="BootstrapErrorText"
+                                       Classes="mobile-subtitle"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center" />
+
+                            <Button x:Name="RetryBootstrapButton"
+                                    Classes="mobile-primary-btn"
+                                    Content="Thử lại"
+                                    MinWidth="140"
+                                    HorizontalAlignment="Center"
+                                    Click="OnRetryBootstrapClick" />
+                        </StackPanel>
+
+                        <TextBlock Text="Dự án NCKH sinh viên — không phải sản phẩm chính thức của Trường Đại học Cần Thơ"
+                                   Classes="mobile-caption"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   Margin="0,12,0,0" />
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Border>
     </Panel>
 </UserControl>

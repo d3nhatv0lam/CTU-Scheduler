@@ -25,12 +25,21 @@
             <SolidColorBrush x:Key="Grey" Color="#343A40"/>
             <SolidColorBrush x:Key="BorderColor" Color="#E3E3E3"/>
             <SolidColorBrush x:Key="DisableColor" Color="#C2C2C2"/>
-            <SolidColorBrush x:Key="SubTextColor" Color="#ababab"/>
+            <SolidColorBrush x:Key="SubTextColor" Color="#5C6470"/>
             <SolidColorBrush x:Key="RedColor" Color="#D90429"/>    
             <SolidColorBrush x:Key="LightRedColor" Color="#E63946"/>
             <SolidColorBrush x:Key="ButtonHoverBrush" Color="#3a7bd5"/>
             <SolidColorBrush x:Key="DarkOverlayColor" Color="#002C2C2C"/>
             <SolidColorBrush x:Key="SelectedColumnBg" Color="#F2FBFF"/>
+
+            <!-- Mobile Adaptive Semantic Tokens -->
+            <SolidColorBrush x:Key="SurfacePrimaryBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="SurfaceSecondaryBrush" Color="#F0F2F7"/>
+            <SolidColorBrush x:Key="SurfaceTonalBrush" Color="#EAF1FB"/>
+            <SolidColorBrush x:Key="DividerHairlineBrush" Color="#E3E3E3"/>
+            <SolidColorBrush x:Key="PrimaryContainerBrush" Color="#DCE8FA"/>
+            <SolidColorBrush x:Key="OnPrimaryContainerBrush" Color="#0E356B"/>
+            <SolidColorBrush x:Key="DangerSurfaceBrush" Color="#FDECEF"/>
         </ResourceDictionary>
 
         <!-- ================= DARK THEME ================= -->
@@ -62,6 +71,15 @@
             <SolidColorBrush x:Key="ButtonHoverBrush" Color="#4f8cfc"/>
             <SolidColorBrush x:Key="DarkOverlayColor" Color="#002C2C2C"/>
             <SolidColorBrush x:Key="SelectedColumnBg" Color="#0d1f2d"/>
+
+            <!-- Mobile Adaptive Semantic Tokens -->
+            <SolidColorBrush x:Key="SurfacePrimaryBrush" Color="#1C1E24"/>
+            <SolidColorBrush x:Key="SurfaceSecondaryBrush" Color="#252830"/>
+            <SolidColorBrush x:Key="SurfaceTonalBrush" Color="#1A2639"/>
+            <SolidColorBrush x:Key="DividerHairlineBrush" Color="#2D2D2D"/>
+            <SolidColorBrush x:Key="PrimaryContainerBrush" Color="#1E3A5F"/>
+            <SolidColorBrush x:Key="OnPrimaryContainerBrush" Color="#CFE2FF"/>
+            <SolidColorBrush x:Key="DangerSurfaceBrush" Color="#3A171B"/>
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
