@@ -1,0 +1,395 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="vm:GradeTranscriptListViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="760"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+    xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.Grades.ViewModels.Components;assembly=CTUScheduler"
+    xmlns:conv="clr-namespace:CTUScheduler.Presentation.Features.Grades.Converters;assembly=CTUScheduler"
+    xmlns:local="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.Grades.Components"
+    x:DataType="vm:GradeTranscriptListViewModel"
+    x:CompileBindings="True"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.Grades.Components.GradeTranscriptListView">
+
+    <rxui:ReactiveUserControl.Resources>
+        <conv:GradeLetterToBrushConverter x:Key="GradeLetterToBrushConverter" />
+    </rxui:ReactiveUserControl.Resources>
+
+    <rxui:ReactiveUserControl.Styles>
+        <Style Selector="Border.CourseGradeCard">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="12" />
+        </Style>
+
+        <Style Selector="Border.CourseGradeCard.failed">
+            <Setter Property="Background" Value="{DynamicResource DangerSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource RedColor}" />
+        </Style>
+
+        <Style Selector="TextBlock.FailedText">
+            <Setter Property="Foreground" Value="{DynamicResource RedColor}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style Selector="Button.SheetOptionButton">
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.SheetOptionButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        </Style>
+        <Style Selector="Button.SheetOptionButton:pressed">
+            <Setter Property="Opacity" Value="0.78" />
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <Panel>
+        <StackPanel Spacing="12">
+            <!-- Filter Controls -->
+            <Border Classes="SurfaceCard" Padding="14">
+                <StackPanel Spacing="12">
+                    <!-- Search Box -->
+                    <TextBox MinHeight="44"
+                             PlaceholderText="Tìm mã HP hoặc tên học phần..."
+                             Text="{Binding SearchText, Mode=TwoWay}"
+                             HorizontalAlignment="Stretch"
+                             VerticalContentAlignment="Center">
+                        <TextBox.InnerLeftContent>
+                            <materialIcons:MaterialIcon Kind="Magnify"
+                                                        Width="18"
+                                                        Height="18"
+                                                        Margin="10,0,0,0"
+                                                        Foreground="{DynamicResource SubTextColor}" />
+                        </TextBox.InnerLeftContent>
+                        <TextBox.InnerRightContent>
+                            <Button Classes="touch-icon-btn"
+                                    IsVisible="{Binding SearchText, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    Click="OnClearSearchClick"
+                                    AutomationProperties.Name="Xóa từ khóa tìm kiếm">
+                                <materialIcons:MaterialIcon Kind="CloseCircleOutline"
+                                                            Width="18"
+                                                            Height="18"
+                                                            Foreground="{DynamicResource SubTextColor}" />
+                            </Button>
+                        </TextBox.InnerRightContent>
+                    </TextBox>
+
+                    <!-- Semester Picker Trigger (opens AdaptiveSheet) -->
+                    <Button Classes="mobile-secondary-btn"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            MinHeight="48"
+                            Padding="14,10"
+                            Click="OnOpenSemesterSheetClick"
+                            AutomationProperties.Name="Chọn năm học và học kỳ">
+                        <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
+                            <materialIcons:MaterialIcon Grid.Column="0"
+                                                        Kind="CalendarRangeOutline"
+                                                        Width="20"
+                                                        Height="20"
+                                                        Foreground="{DynamicResource PrimaryBrush}"
+                                                        VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding SelectedSemester.SelectedDisplayName, Mode=OneWay, FallbackValue='Tất cả học kỳ'}"
+                                       Classes="mobile-label"
+                                       VerticalAlignment="Center" />
+                            <materialIcons:MaterialIcon Grid.Column="2"
+                                                        Kind="ChevronDown"
+                                                        Width="20"
+                                                        Height="20"
+                                                        Foreground="{DynamicResource SubTextColor}"
+                                                        VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+
+                    <Border Classes="DividerHairline" />
+
+                    <!-- Hide Advisory Courses Toggle -->
+                    <Grid ColumnDefinitions="*, Auto"
+                          ColumnSpacing="12"
+                          MinHeight="48">
+                        <StackPanel Grid.Column="0"
+                                    Spacing="2"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="Ẩn sinh hoạt lớp (SHCVHT)"
+                                       Classes="mobile-label" />
+                            <TextBlock Text="Lọc bớt học phần sinh hoạt cố vấn không tính tín chỉ"
+                                       Classes="mobile-caption" />
+                        </StackPanel>
+
+                        <ToggleSwitch Grid.Column="1"
+                                      MinHeight="48"
+                                      VerticalAlignment="Center"
+                                      IsChecked="{Binding HideAdvisoryCourses, Mode=TwoWay}"
+                                      OnContent="Ẩn"
+                                      OffContent="Hiện"
+                                      AutomationProperties.Name="Ẩn môn sinh hoạt cố vấn học tập" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Empty Filter Result -->
+            <Border Classes="SurfaceCard"
+                    Padding="24"
+                    IsVisible="{Binding IsEmptyFilterResult, Mode=OneWay}">
+                <StackPanel Spacing="10" HorizontalAlignment="Center">
+                    <materialIcons:MaterialIcon Kind="FileSearchOutline"
+                                                Width="34"
+                                                Height="34"
+                                                Foreground="{DynamicResource SubTextColor}"
+                                                HorizontalAlignment="Center" />
+                    <TextBlock Text="Không tìm thấy học phần phù hợp"
+                               Classes="mobile-title"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center" />
+                    <TextBlock Text="Thử đổi từ khóa tìm kiếm hoặc chọn lại tất cả học kỳ."
+                               Classes="mobile-subtitle"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center" />
+                    <Button Classes="mobile-secondary-btn"
+                            HorizontalAlignment="Center"
+                            Click="OnResetFiltersClick">
+                        <TextBlock Text="Xóa bộ lọc" TextWrapping="Wrap" />
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Grouped Semester Cards (No DataGrid) -->
+            <ItemsRepeater ItemsSource="{Binding SemesterGroups, Mode=OneWay}">
+                <ItemsRepeater.Layout>
+                    <StackLayout Spacing="12" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SemesterGradeGroupViewModel">
+                        <Border Classes="SurfaceCard" Padding="0">
+                            <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      Padding="14,12"
+                                      HorizontalAlignment="Stretch">
+                                <Expander.Header>
+                                    <StackPanel Spacing="4" Margin="0,2">
+                                        <TextBlock Text="{Binding Title, Mode=OneWay}"
+                                                   Classes="mobile-title" />
+                                        <TextBlock Text="{Binding SummaryText, Mode=OneWay}"
+                                                   Classes="mobile-caption"
+                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                   FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Expander.Header>
+
+                                <ItemsRepeater ItemsSource="{Binding Courses, Mode=OneWay}"
+                                               Margin="0,10,0,2">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="8" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:CourseGradeItemViewModel">
+                                            <Border Classes="CourseGradeCard"
+                                                    Classes.failed="{Binding IsFailed, Mode=OneWay}">
+                                                <StackPanel Spacing="8">
+                                                    <!-- Top Row: Code, Credits, Flags + Letter Grade Badge -->
+                                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                                                        <WrapPanel Grid.Column="0"
+                                                                   Orientation="Horizontal"
+                                                                   ItemSpacing="8"
+                                                                   LineSpacing="4"
+                                                                   VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding CourseCode, Mode=OneWay}"
+                                                                       Classes="mobile-label"
+                                                                       Classes.FailedText="{Binding IsFailed, Mode=OneWay}"
+                                                                       FontWeight="Bold"
+                                                                       VerticalAlignment="Center" />
+
+                                                            <Border CornerRadius="6"
+                                                                    Padding="7,2"
+                                                                    Background="{DynamicResource SurfacePrimaryBrush}"
+                                                                    BorderBrush="{DynamicResource DividerHairlineBrush}"
+                                                                    BorderThickness="1">
+                                                                <TextBlock Text="{Binding Credits, Mode=OneWay, StringFormat='{}{0} TC'}"
+                                                                           Classes="mobile-caption"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource Grey}" />
+                                                            </Border>
+
+                                                            <TextBlock Text="{Binding GroupDisplay, Mode=OneWay, StringFormat='Nhóm {0}'}"
+                                                                       Classes="mobile-caption"
+                                                                       VerticalAlignment="Center" />
+
+                                                            <Border CornerRadius="6"
+                                                                    Padding="7,2"
+                                                                    IsVisible="{Binding IsConditionCourse, Mode=OneWay}"
+                                                                    Background="{DynamicResource SurfaceTonalBrush}">
+                                                                <TextBlock Text="Điều kiện"
+                                                                           Classes="mobile-caption"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource PrimaryBrush}" />
+                                                            </Border>
+                                                        </WrapPanel>
+
+                                                        <!-- Letter Grade Badge -->
+                                                        <Border Grid.Column="1"
+                                                                CornerRadius="8"
+                                                                MinWidth="38"
+                                                                Padding="10,4"
+                                                                VerticalAlignment="Top"
+                                                                Background="{Binding LetterGrade, Mode=OneWay, Converter={StaticResource GradeLetterToBrushConverter}}">
+                                                            <TextBlock Text="{Binding GradeLabel, Mode=OneWay}"
+                                                                       Foreground="White"
+                                                                       FontWeight="Bold"
+                                                                       FontSize="13"
+                                                                       HorizontalAlignment="Center"
+                                                                       TextAlignment="Center" />
+                                                        </Border>
+                                                    </Grid>
+
+                                                    <!-- Course Title -->
+                                                    <TextBlock Text="{Binding CourseName, Mode=OneWay}"
+                                                               Classes="mobile-body"
+                                                               Classes.FailedText="{Binding IsFailed, Mode=OneWay}"
+                                                               FontWeight="SemiBold" />
+
+                                                    <!-- Bottom Row: 10-point score, 4-point score, accumulation indicator -->
+                                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                                                        <WrapPanel Grid.Column="0"
+                                                                   Orientation="Horizontal"
+                                                                   ItemSpacing="12"
+                                                                   LineSpacing="4"
+                                                                   VerticalAlignment="Center">
+                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <TextBlock Text="Hệ 10:"
+                                                                           Classes="mobile-caption"
+                                                                           VerticalAlignment="Center" />
+                                                                <TextBlock Text="{Binding ScoreDisplay, Mode=OneWay}"
+                                                                           Classes="mobile-label"
+                                                                           Classes.FailedText="{Binding IsFailed, Mode=OneWay}"
+                                                                           VerticalAlignment="Center" />
+                                                            </StackPanel>
+
+                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <TextBlock Text="Hệ 4:"
+                                                                           Classes="mobile-caption"
+                                                                           VerticalAlignment="Center" />
+                                                                <TextBlock Text="{Binding LetterGrade, Mode=OneWay, Converter={x:Static local:GradeTranscriptListView.GradeLetterToFourPointConverter}}"
+                                                                           Classes="mobile-label"
+                                                                           Classes.FailedText="{Binding IsFailed, Mode=OneWay}"
+                                                                           VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </WrapPanel>
+
+                                                        <StackPanel Grid.Column="1"
+                                                                    Orientation="Horizontal"
+                                                                    Spacing="4"
+                                                                    VerticalAlignment="Center"
+                                                                    IsVisible="{Binding IsAccumulated, Mode=OneWay}">
+                                                            <materialIcons:MaterialIcon Kind="CheckCircleOutline"
+                                                                                        Width="16"
+                                                                                        Height="16"
+                                                                                        Foreground="{DynamicResource PrimaryBrush}" />
+                                                            <TextBlock Text="Tích lũy"
+                                                                       Classes="mobile-caption"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource PrimaryBrush}" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </Expander>
+                        </Border>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+        </StackPanel>
+
+        <!-- Semester Picker AdaptiveSheet -->
+        <controls:AdaptiveSheet x:Name="SemesterPickerSheet"
+                                Title="Chọn năm học / học kỳ">
+            <ScrollViewer MaxHeight="440"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding SemesterOptions, Mode=OneWay}"
+                              Margin="12,4,12,20">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SemesterFilterOption">
+                            <StackPanel Spacing="2" Margin="0,2">
+                                <Button Classes="SheetOptionButton"
+                                        Click="OnSelectSemesterOptionClick">
+                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding DisplayName, Mode=OneWay}"
+                                                   Classes="mobile-body"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" />
+                                        <materialIcons:MaterialIcon Grid.Column="1"
+                                                                    Kind="Check"
+                                                                    Width="20"
+                                                                    Height="20"
+                                                                    Foreground="{DynamicResource PrimaryBrush}">
+                                            <materialIcons:MaterialIcon.IsVisible>
+                                                <MultiBinding Converter="{x:Static local:GradeTranscriptListView.IsSameOptionConverter}">
+                                                    <Binding Path="." Mode="OneWay" />
+                                                    <Binding Path="$parent[local:GradeTranscriptListView].((vm:GradeTranscriptListViewModel)DataContext).SelectedSemester" Mode="OneWay" />
+                                                </MultiBinding>
+                                            </materialIcons:MaterialIcon.IsVisible>
+                                        </materialIcons:MaterialIcon>
+                                    </Grid>
+                                </Button>
+
+                                <ItemsControl ItemsSource="{Binding Children, Mode=OneWay}"
+                                              IsVisible="{Binding Children.Count, Mode=OneWay}"
+                                              Margin="16,0,0,4">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:SemesterFilterOption">
+                                            <Button Classes="SheetOptionButton"
+                                                    Click="OnSelectSemesterOptionClick">
+                                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                                                    <TextBlock Grid.Column="0"
+                                                               Text="{Binding DisplayName, Mode=OneWay}"
+                                                               Classes="mobile-body"
+                                                               Foreground="{DynamicResource SubTextColor}"
+                                                               VerticalAlignment="Center" />
+                                                    <materialIcons:MaterialIcon Grid.Column="1"
+                                                                                Kind="Check"
+                                                                                Width="20"
+                                                                                Height="20"
+                                                                                Foreground="{DynamicResource PrimaryBrush}">
+                                                        <materialIcons:MaterialIcon.IsVisible>
+                                                            <MultiBinding Converter="{x:Static local:GradeTranscriptListView.IsSameOptionConverter}">
+                                                                <Binding Path="." Mode="OneWay" />
+                                                                <Binding Path="$parent[local:GradeTranscriptListView].((vm:GradeTranscriptListViewModel)DataContext).SelectedSemester" Mode="OneWay" />
+                                                            </MultiBinding>
+                                                        </materialIcons:MaterialIcon.IsVisible>
+                                                    </materialIcons:MaterialIcon>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border Classes="DividerHairline" Margin="8,2" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </controls:AdaptiveSheet>
+    </Panel>
+</rxui:ReactiveUserControl>
