@@ -256,7 +256,7 @@
                                                         <StackPanel Grid.Row="0" Spacing="8">
                                                             <controls:MiniTimetableStrip
                                                                 Cells="{Binding VisualizerVM.ScheduleCells, Mode=OneWay}"
-                                                                Height="96" />
+                                                                Height="190" />
 
                                                             <TextBlock Text="{Binding FullSectionsWarningText, Mode=OneWay}"
                                                                        Classes="mobile-caption"

@@ -424,7 +424,7 @@
                                                         Grid.Row="0"
                                                         VerticalAlignment="Top"
                                                         Cells="{Binding Item.VisualizerVM.ScheduleCells, Mode=OneWay}"
-                                                        Height="96" />
+                                                        Height="190" />
 
                                                     <Grid Grid.Row="1" ColumnDefinitions="*, Auto">
                                                         <TextBlock Grid.Column="0"

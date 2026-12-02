@@ -142,6 +142,19 @@
             <Setter Property="FontSize" Value="9.5" />
             <Setter Property="LineHeight" Value="12" />
         </Style>
+        <Style Selector="TextBlock.cal-slots-text">
+            <Setter Property="FontSize" Value="9.5" />
+            <Setter Property="Foreground" Value="#051c3b" />
+        </Style>
+        <Style Selector="local|TimetableView.narrow TextBlock.cal-slots-text">
+            <Setter Property="FontSize" Value="8.5" />
+        </Style>
+        <Style Selector="TextBlock.cal-slots-text.low, TextBlock.cal-slots-text.full">
+            <Setter Property="Foreground" Value="{DynamicResource RedColor}" />
+        </Style>
+        <Style Selector="ProgressBar.cal-slots-bar.low, ProgressBar.cal-slots-bar.full">
+            <Setter Property="Foreground" Value="{DynamicResource RedColor}" />
+        </Style>
     </rxui:ReactiveUserControl.Styles>
 
     <Panel>
@@ -356,37 +369,63 @@
                                                                 Classes="card-content"
                                                                 Classes.cancelled="{Binding Shared.IsCancelled}"
                                                                 Padding="3,4">
-                                                            <Panel>
-                                                                <TextBlock Classes="cal-block-text"
-                                                                           Foreground="#051c3b"
-                                                                           TextWrapping="Wrap"
-                                                                           TextAlignment="Center"
-                                                                           TextTrimming="CharacterEllipsis"
-                                                                           VerticalAlignment="Center">
-                                                                    <Run Text="{Binding Shared.CourseCode, Mode=OneWay}"
-                                                                         FontWeight="Bold" />
-                                                                    <Run Text=" - " />
-                                                                    <Run Text="{Binding Shared.CourseName_VN, Mode=OneWay}" />
-                                                                    <LineBreak />
-                                                                    <Run Text="{Binding StartPeriod, Mode=OneWay, StringFormat='T{0}'}"
-                                                                         FontWeight="SemiBold" />
-                                                                    <Run Text="{Binding Room, Mode=OneWay, StringFormat=' - {0}'}"
-                                                                         FontWeight="SemiBold" />
-                                                                </TextBlock>
+                                                            <Grid RowDefinitions="*, Auto" RowSpacing="2">
+                                                                <Panel Grid.Row="0">
+                                                                    <TextBlock Classes="cal-block-text"
+                                                                               Foreground="#051c3b"
+                                                                               TextWrapping="Wrap"
+                                                                               TextAlignment="Center"
+                                                                               TextTrimming="CharacterEllipsis"
+                                                                               VerticalAlignment="Center">
+                                                                        <Run Text="{Binding Shared.CourseCode, Mode=OneWay}"
+                                                                             FontWeight="Bold" />
+                                                                        <Run Text=" - " />
+                                                                        <Run Text="{Binding Shared.CourseName_VN, Mode=OneWay}" />
+                                                                        <LineBreak />
+                                                                        <Run Text="{Binding StartPeriod, Mode=OneWay, StringFormat='T{0}'}"
+                                                                             FontWeight="SemiBold" />
+                                                                        <Run Text="{Binding Room, Mode=OneWay, StringFormat=' - {0}'}"
+                                                                             FontWeight="SemiBold" />
+                                                                    </TextBlock>
 
-                                                                <Border Background="{DynamicResource RedColor}"
-                                                                        CornerRadius="3"
-                                                                        Padding="4,1"
-                                                                        HorizontalAlignment="Right"
-                                                                        VerticalAlignment="Top"
-                                                                        IsVisible="{Binding Shared.IsCancelled, Mode=OneWay}"
-                                                                        IsHitTestVisible="False">
-                                                                    <TextBlock Text="XÓA"
-                                                                               Foreground="White"
-                                                                               FontSize="8.5"
-                                                                               FontWeight="Bold" />
-                                                                </Border>
-                                                            </Panel>
+                                                                    <Border Background="{DynamicResource RedColor}"
+                                                                            CornerRadius="3"
+                                                                            Padding="4,1"
+                                                                            HorizontalAlignment="Right"
+                                                                            VerticalAlignment="Top"
+                                                                            IsVisible="{Binding Shared.IsCancelled, Mode=OneWay}"
+                                                                            IsHitTestVisible="False">
+                                                                        <TextBlock Text="XÓA"
+                                                                                   Foreground="White"
+                                                                                   FontSize="8.5"
+                                                                                   FontWeight="Bold" />
+                                                                    </Border>
+                                                                </Panel>
+
+                                                                <StackPanel Grid.Row="1"
+                                                                            Spacing="1.5"
+                                                                            Margin="0,2,0,0">
+                                                                    <TextBlock Text="{Binding Shared.RemainingConcatTotalStudents, Mode=OneWay}"
+                                                                               Classes="cal-slots-text"
+                                                                               Classes.full="{Binding Shared.RemainingStudents, Mode=OneWay, Converter={x:Static local:TimetableDisplayConverters.CountIsZero}}"
+                                                                               Classes.low="{Binding Shared.IsLowStatus, Mode=OneWay}"
+                                                                               FontWeight="Bold"
+                                                                               HorizontalAlignment="Center" />
+                                                                    <ProgressBar Classes="cal-slots-bar"
+                                                                                 Classes.full="{Binding Shared.RemainingStudents, Mode=OneWay, Converter={x:Static local:TimetableDisplayConverters.CountIsZero}}"
+                                                                                 Classes.low="{Binding Shared.IsLowStatus, Mode=OneWay}"
+                                                                                 Height="3"
+                                                                                 MinWidth="0"
+                                                                                 HorizontalAlignment="Stretch"
+                                                                                 CornerRadius="1.5"
+                                                                                 Minimum="0"
+                                                                                 Maximum="{Binding Shared.TotalStudents, Mode=OneWay}"
+                                                                                 Value="{Binding Shared.RemainingStudents, Mode=OneWay}"
+                                                                                 Foreground="#051c3b"
+                                                                                 Background="#33051c3b"
+                                                                                 BorderThickness="0" />
+                                                                </StackPanel>
+                                                            </Grid>
                                                         </Border>
                                                     </Grid>
                                                 </Border>
