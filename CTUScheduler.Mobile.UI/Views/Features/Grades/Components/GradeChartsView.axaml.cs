@@ -25,6 +25,9 @@ public partial class GradeChartsView : ReactiveUserControl<GradeChartsViewModel>
     public static readonly FuncValueConverter<GradeLetter, string> GradeLetterToLabelConverter =
         new(letter => letter.ToDisplayLabel());
 
+    public static readonly FuncValueConverter<bool, string> DistributionModeLabelConverter =
+        new(byCredits => byCredits ? "Theo tín chỉ" : "Theo số môn");
+
     public static readonly FuncMultiValueConverter<object?, bool> IsSameOptionConverter =
         new(values =>
         {

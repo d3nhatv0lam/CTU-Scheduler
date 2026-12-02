@@ -77,6 +77,21 @@
             <Setter Property="Grid.Column" Value="0" />
             <Setter Property="Grid.ColumnSpan" Value="2" />
         </Style>
+
+        <Style Selector="ToggleButton.dist-mode-toggle">
+            <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="ToggleButton.dist-mode-toggle /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.dist-mode-toggle:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+        </Style>
     </rxui:ReactiveUserControl.Styles>
 
     <Panel>
@@ -220,14 +235,23 @@
                         </StackPanel>
 
                         <ToggleButton Grid.Column="1"
+                                      Classes="dist-mode-toggle"
                                       IsChecked="{Binding IsDistributionByCredits, Mode=TwoWay}"
                                       MinHeight="36"
-                                      Padding="10,4"
+                                      Padding="12,4"
                                       CornerRadius="18"
                                       FontSize="12"
                                       FontWeight="SemiBold"
-                                      Content="Theo tín chỉ"
-                                      AutomationProperties.Name="Chuyển đổi phân bố điểm chữ theo tín chỉ hoặc theo số môn" />
+                                      AutomationProperties.Name="Chuyển đổi phân bố điểm chữ theo tín chỉ hoặc theo số môn">
+                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                <materialIcons:MaterialIcon Kind="SwapHorizontal"
+                                                            Width="14"
+                                                            Height="14"
+                                                            VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding IsDistributionByCredits, Mode=OneWay, Converter={x:Static local:GradeChartsView.DistributionModeLabelConverter}}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
                     </Grid>
 
                     <StackPanel Spacing="10" IsVisible="{Binding HasDistributionData, Mode=OneWay}">

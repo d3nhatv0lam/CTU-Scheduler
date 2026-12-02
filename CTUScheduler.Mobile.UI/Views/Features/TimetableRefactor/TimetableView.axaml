@@ -382,9 +382,7 @@
                                                                         <Run Text=" - " />
                                                                         <Run Text="{Binding Shared.CourseName_VN, Mode=OneWay}" />
                                                                         <LineBreak />
-                                                                        <Run Text="{Binding StartPeriod, Mode=OneWay, StringFormat='T{0}'}"
-                                                                             FontWeight="SemiBold" />
-                                                                        <Run Text="{Binding Room, Mode=OneWay, StringFormat=' - {0}'}"
+                                                                        <Run Text="{Binding Room, Mode=OneWay, StringFormat='P.{0}', TargetNullValue=''}"
                                                                              FontWeight="SemiBold" />
                                                                     </TextBlock>
 
