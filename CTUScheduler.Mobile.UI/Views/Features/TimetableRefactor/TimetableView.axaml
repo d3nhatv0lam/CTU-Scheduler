@@ -79,87 +79,324 @@
             <Setter Property="Foreground" Value="#051c3b" />
         </Style>
 
-        <!-- Adaptive Visibility: Default is 7-column Weekly Grid; :compact.portrait defaults to Day-Agenda -->
+        <!-- Interactive Mode Switching & Export/Preview Isolation -->
         <Style Selector="Border#ViewModeBar">
-            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Border#MobileCalendarGridRoot">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="Grid#DayAgendaRoot">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="Border#WeeklyGridRoot">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-
-        <Style Selector="local|TimetableView.compact.portrait:not(.preview):not(.export-render) Border#ViewModeBar">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="local|TimetableView.compact.portrait:not(.preview):not(.export-render):not(.weekly-grid) Grid#DayAgendaRoot">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="local|TimetableView.compact.portrait:not(.preview):not(.export-render):not(.weekly-grid) Border#WeeklyGridRoot">
+        <Style Selector="Border#ExportWeeklyGridRoot">
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <!-- Weekly Grid Scroll & Sizing Rules -->
-        <Style Selector="ScrollViewer#WeeklyGridScroller">
-            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
-            <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+        <!-- Day Agenda Active in Interactive Mode -->
+        <Style Selector="local|TimetableView.day-agenda-mode:not(.preview):not(.export-render) Border#MobileCalendarGridRoot">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="Grid#WeeklyGridCanvas">
-            <Setter Property="MinWidth" Value="0" />
-            <Setter Property="MinHeight" Value="0" />
+        <Style Selector="local|TimetableView.day-agenda-mode:not(.preview):not(.export-render) Grid#DayAgendaRoot">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
 
-        <Style Selector="local|TimetableView:not(.preview):not(.export-render) ScrollViewer#WeeklyGridScroller">
-            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <!-- Export & Preview Mode: Restore Full 7-Column Desktop Grid -->
+        <Style Selector="local|TimetableView.preview Border#ViewModeBar, local|TimetableView.export-render Border#ViewModeBar">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="local|TimetableView.compact:not(.preview):not(.export-render) ScrollViewer#WeeklyGridScroller">
-            <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+        <Style Selector="local|TimetableView.preview Border#MobileCalendarGridRoot, local|TimetableView.export-render Border#MobileCalendarGridRoot">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="local|TimetableView.compact:not(.preview):not(.export-render) Grid#WeeklyGridCanvas">
-            <Setter Property="MinWidth" Value="740" />
-            <Setter Property="MinHeight" Value="540" />
+        <Style Selector="local|TimetableView.preview Grid#DayAgendaRoot, local|TimetableView.export-render Grid#DayAgendaRoot">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="local|TimetableView.medium:not(.preview):not(.export-render) ScrollViewer#WeeklyGridScroller">
-            <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+        <Style Selector="local|TimetableView.preview Border#ExportWeeklyGridRoot, local|TimetableView.export-render Border#ExportWeeklyGridRoot">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
-        <Style Selector="local|TimetableView.medium:not(.preview):not(.export-render) Grid#WeeklyGridCanvas">
-            <Setter Property="MinWidth" Value="680" />
-            <Setter Property="MinHeight" Value="520" />
+
+        <!-- MyCTUS Calendar Responsive Labels & Compact Column Sizing -->
+        <Style Selector="Border#HeaderTimeCorner, Grid#PeriodLabelColumn">
+            <Setter Property="Width" Value="50" />
+        </Style>
+        <Style Selector="local|TimetableView.narrow Border#HeaderTimeCorner, local|TimetableView.narrow Grid#PeriodLabelColumn">
+            <Setter Property="Width" Value="34" />
+        </Style>
+        <Style Selector="TextBlock.cal-label-short">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBlock.cal-label-full">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="local|TimetableView.narrow TextBlock.cal-label-short">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="local|TimetableView.narrow TextBlock.cal-label-full">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBlock.cal-block-text">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="LineHeight" Value="13.5" />
+        </Style>
+        <Style Selector="local|TimetableView.narrow TextBlock.cal-block-text">
+            <Setter Property="FontSize" Value="9.5" />
+            <Setter Property="LineHeight" Value="12" />
         </Style>
     </rxui:ReactiveUserControl.Styles>
 
     <Panel>
         <Grid RowDefinitions="Auto, *">
-            <!-- Compact Portrait Mode Toggle Bar -->
+            <!-- View Mode Switcher Bar: Lưới tuần (default) | Theo ngày -->
             <Border x:Name="ViewModeBar"
                     Grid.Row="0"
                     Margin="0,0,0,8">
-                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                    <TextBlock x:Name="ModeStatusText"
-                               Grid.Column="0"
-                               Text="Lịch theo ngày"
-                               Classes="mobile-label"
-                               VerticalAlignment="Center" />
+                <controls:SegmentedBar x:Name="ViewModeSegmentedBar"
+                                       UseEqualSegments="True"
+                                       SelectedIndex="0" />
+            </Border>
 
-                    <Button x:Name="ToggleGridModeButton"
-                            Grid.Column="1"
-                            Classes="filter-chip"
-                            Click="OnToggleGridModeClick"
-                            AutomationProperties.Name="Chuyển đổi chế độ xem lịch học">
-                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <icon:MaterialIcon x:Name="ToggleGridModeIcon"
-                                               Kind="TableLarge"
-                                               Width="16"
-                                               Height="16"
-                                               Foreground="{DynamicResource PrimaryBrush}" />
-                            <TextBlock x:Name="ToggleGridModeText"
-                                       Text="Lưới tuần"
-                                       FontSize="12.5"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
+            <!-- Mode 1 (Default): MyCTUS / Google Calendar Viewport-Fitted Weekly Grid -->
+            <Border x:Name="MobileCalendarGridRoot"
+                    Grid.Row="1"
+                    BorderBrush="{DynamicResource DividerHairlineBrush}"
+                    BorderThickness="0.75"
+                    CornerRadius="12"
+                    ClipToBounds="True"
+                    Background="{DynamicResource SurfacePrimaryBrush}">
+                <Grid RowDefinitions="Auto, *">
+                    <!-- Sticky Day Header (Never scrolls vertically) -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource SurfacePrimaryBrush}"
+                            BorderBrush="{DynamicResource DividerHairlineBrush}"
+                            BorderThickness="0,0,0,0.75">
+                        <Grid ColumnDefinitions="Auto, *">
+                            <Border x:Name="HeaderTimeCorner"
+                                    Grid.Column="0"
+                                    Height="34"
+                                    BorderBrush="{DynamicResource DividerHairlineBrush}"
+                                    BorderThickness="0,0,0.75,0">
+                                <TextBlock Text="Tiết"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource SubTextColor}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+
+                            <Grid Grid.Column="1"
+                                  ColumnDefinitions="*, *, *, *, *, *"
+                                  Height="34">
+                                <Border Grid.Column="0" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T2" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                        <TextBlock Classes="cal-label-full" Text="TH 2" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Column="1" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T3" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                        <TextBlock Classes="cal-label-full" Text="TH 3" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Column="2" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T4" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                        <TextBlock Classes="cal-label-full" Text="TH 4" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Column="3" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T5" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                        <TextBlock Classes="cal-label-full" Text="TH 5" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Column="4" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T6" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                        <TextBlock Classes="cal-label-full" Text="TH 6" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                    </Panel>
+                                </Border>
+                                <Panel Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Classes="cal-label-short" Text="T7" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                    <TextBlock Classes="cal-label-full" Text="TH 7" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                </Panel>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Scrollable Period Body (Fixed 1:1 row pixel heights so landscape NEVER misaligns) -->
+                    <ScrollViewer Grid.Row="1"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <Grid ColumnDefinitions="Auto, *">
+                            <Grid x:Name="PeriodLabelColumn"
+                                  Grid.Column="0"
+                                  RowDefinitions="54, 54, 54, 54, 54, 22, 54, 54, 54, 54">
+                                <Border Grid.Row="0" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T1" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 1" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="1" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T2" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 2" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="2" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T3" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 3" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="3" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T4" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 4" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="4" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T5" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 5" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="5"
+                                        Background="{DynamicResource SurfaceSecondaryBrush}"
+                                        BorderBrush="{DynamicResource DividerHairlineBrush}"
+                                        BorderThickness="0,0,0.75,0.75">
+                                    <TextBlock Text="Trưa"
+                                               FontSize="9.5"
+                                               Foreground="{DynamicResource SubTextColor}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <Border Grid.Row="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T6" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 6" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="7" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T7" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 7" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="8" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T8" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 8" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="9" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T9" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 9" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                            </Grid>
+
+                            <Panel Grid.Column="1">
+                                <!-- Background Grid Hairlines + Lunch Band -->
+                                <Grid ColumnDefinitions="*, *, *, *, *, *"
+                                      RowDefinitions="54, 54, 54, 54, 54, 22, 54, 54, 54, 54"
+                                      IsHitTestVisible="False">
+                                    <Border Grid.Row="5" Grid.ColumnSpan="6" Background="{DynamicResource SurfaceSecondaryBrush}" />
+
+                                    <Border Grid.Row="0" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="1" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="2" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="3" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="4" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="5" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="6" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="7" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="8" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+
+                                    <Border Grid.Row="0" Grid.RowSpan="10" Grid.Column="1" HorizontalAlignment="Left" Width="0.75" Background="{DynamicResource DividerHairlineBrush}" />
+                                    <Border Grid.Row="0" Grid.RowSpan="10" Grid.Column="2" HorizontalAlignment="Left" Width="0.75" Background="{DynamicResource DividerHairlineBrush}" />
+                                    <Border Grid.Row="0" Grid.RowSpan="10" Grid.Column="3" HorizontalAlignment="Left" Width="0.75" Background="{DynamicResource DividerHairlineBrush}" />
+                                    <Border Grid.Row="0" Grid.RowSpan="10" Grid.Column="4" HorizontalAlignment="Left" Width="0.75" Background="{DynamicResource DividerHairlineBrush}" />
+                                    <Border Grid.Row="0" Grid.RowSpan="10" Grid.Column="5" HorizontalAlignment="Left" Width="0.75" Background="{DynamicResource DividerHairlineBrush}" />
+                                </Grid>
+
+                                <!-- MyCTUS Course Blocks -->
+                                <ItemsControl x:Name="MobileScheduleTable"
+                                              ItemsSource="{Binding ScheduleCells, Mode=OneWay}"
+                                              Padding="0">
+                                    <ItemsControl.Styles>
+                                        <Style Selector="ItemsControl ContentPresenter" x:DataType="{x:Type models:ScheduleCellUi}">
+                                            <Setter Property="Grid.Row" Value="{Binding Row}" />
+                                            <Setter Property="Grid.Column" Value="{Binding Column}" />
+                                            <Setter Property="Grid.RowSpan" Value="{Binding RowSpan}" />
+                                        </Style>
+                                    </ItemsControl.Styles>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <Grid RowDefinitions="54, 54, 54, 54, 54, 22, 54, 54, 54, 54"
+                                                  ColumnDefinitions="*, *, *, *, *, *" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="{x:Type models:ScheduleCellUi}">
+                                            <Border Background="Transparent" Padding="1.5,1">
+                                                <Border Background="{Binding Shared.BackgroundColor}"
+                                                        BorderBrush="#26051c3b"
+                                                        BorderThickness="0.75"
+                                                        CornerRadius="4"
+                                                        ClipToBounds="True"
+                                                        Tapped="OnWeeklyCellTapped">
+                                                    <Grid ColumnDefinitions="2.5, *">
+                                                        <Border Grid.Column="0"
+                                                                Background="#051c3b"
+                                                                Opacity="0.65" />
+                                                        <Border Grid.Column="1"
+                                                                Classes="card-content"
+                                                                Classes.cancelled="{Binding Shared.IsCancelled}"
+                                                                Padding="3,4">
+                                                            <Panel>
+                                                                <TextBlock Classes="cal-block-text"
+                                                                           Foreground="#051c3b"
+                                                                           TextWrapping="Wrap"
+                                                                           TextAlignment="Center"
+                                                                           TextTrimming="CharacterEllipsis"
+                                                                           VerticalAlignment="Center">
+                                                                    <Run Text="{Binding Shared.CourseCode, Mode=OneWay}"
+                                                                         FontWeight="Bold" />
+                                                                    <Run Text=" - " />
+                                                                    <Run Text="{Binding Shared.CourseName_VN, Mode=OneWay}" />
+                                                                    <LineBreak />
+                                                                    <Run Text="{Binding StartPeriod, Mode=OneWay, StringFormat='T{0}'}"
+                                                                         FontWeight="SemiBold" />
+                                                                    <Run Text="{Binding Room, Mode=OneWay, StringFormat=' - {0}'}"
+                                                                         FontWeight="SemiBold" />
+                                                                </TextBlock>
+
+                                                                <Border Background="{DynamicResource RedColor}"
+                                                                        CornerRadius="3"
+                                                                        Padding="4,1"
+                                                                        HorizontalAlignment="Right"
+                                                                        VerticalAlignment="Top"
+                                                                        IsVisible="{Binding Shared.IsCancelled, Mode=OneWay}"
+                                                                        IsHitTestVisible="False">
+                                                                    <TextBlock Text="XÓA"
+                                                                               Foreground="White"
+                                                                               FontSize="8.5"
+                                                                               FontWeight="Bold" />
+                                                                </Border>
+                                                            </Panel>
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Panel>
+                        </Grid>
+                    </ScrollViewer>
                 </Grid>
             </Border>
 
@@ -414,16 +651,15 @@
                 </ScrollViewer>
             </Grid>
 
-            <!-- Mode 2: 7-Column Weekly Grid (Used by .preview, :landscape, :medium, :expanded, and toggle) -->
-            <Border x:Name="WeeklyGridRoot"
+            <!-- Mode 2: Export / Preview 7-Column Weekly Grid (Preserves 1600x1000 PNG & preview contract) -->
+            <Border x:Name="ExportWeeklyGridRoot"
                     Grid.Row="1"
                     BorderBrush="{DynamicResource DividerHairlineBrush}"
                     BorderThickness="0.75"
                     CornerRadius="12"
                     ClipToBounds="True"
                     Background="{DynamicResource SurfacePrimaryBrush}">
-                <ScrollViewer x:Name="WeeklyGridScroller">
-                    <Grid x:Name="WeeklyGridCanvas"
+                <Grid x:Name="WeeklyGridCanvas"
                           ColumnDefinitions="* 1 * 1 * 1 * 1 * 1 * 1 *"
                           RowDefinitions="* 1 * * * * * 0.7* * * * *">
 
@@ -623,7 +859,6 @@
                             </ItemsControl>
                         </Grid>
                     </Grid>
-                </ScrollViewer>
             </Border>
         </Grid>
 
