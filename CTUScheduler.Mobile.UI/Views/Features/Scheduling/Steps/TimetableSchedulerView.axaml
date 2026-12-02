@@ -374,9 +374,11 @@
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="timetableModel:SelectableTimetableLayout">
-                                    <Border Classes="SurfaceCard" Padding="12">
-                                        <StackPanel Spacing="8">
-                                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                    <Border Classes="SurfaceCard"
+                                            Padding="12"
+                                            VerticalAlignment="Stretch">
+                                        <Grid RowDefinitions="Auto, Auto, *" RowSpacing="8">
+                                            <Grid Grid.Row="0" ColumnDefinitions="*, Auto" ColumnSpacing="8">
                                                 <CheckBox Grid.Column="0"
                                                           MinWidth="44"
                                                           MinHeight="44"
@@ -399,7 +401,8 @@
                                                 </Border>
                                             </Grid>
 
-                                            <Border Background="{DynamicResource DangerSurfaceBrush}"
+                                            <Border Grid.Row="1"
+                                                    Background="{DynamicResource DangerSurfaceBrush}"
                                                     CornerRadius="8"
                                                     Padding="10,7"
                                                     IsVisible="{Binding Item.HasFullSections, Mode=OneWay}">
@@ -409,16 +412,21 @@
                                                            TextWrapping="Wrap" />
                                             </Border>
 
-                                            <Button Classes="preview-tap-btn"
+                                            <Button Grid.Row="2"
+                                                    Classes="preview-tap-btn"
+                                                    VerticalAlignment="Stretch"
+                                                    VerticalContentAlignment="Stretch"
                                                     Command="{Binding Path=((stepVms:TimetableSchedulerViewModel)DataContext).ShowTimetableDetailsCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=stepViews:TimetableSchedulerView}}"
                                                     CommandParameter="{Binding .}"
                                                     AutomationProperties.Name="Xem chi tiết thời khóa biểu">
-                                                <StackPanel Spacing="8">
+                                                <Grid RowDefinitions="*, Auto" RowSpacing="8">
                                                     <controls:MiniTimetableStrip
+                                                        Grid.Row="0"
+                                                        VerticalAlignment="Top"
                                                         Cells="{Binding Item.VisualizerVM.ScheduleCells, Mode=OneWay}"
                                                         Height="96" />
 
-                                                    <Grid ColumnDefinitions="*, Auto">
+                                                    <Grid Grid.Row="1" ColumnDefinitions="*, Auto">
                                                         <TextBlock Grid.Column="0"
                                                                    Classes="mobile-caption"
                                                                    VerticalAlignment="Center">
@@ -433,9 +441,9 @@
                                                                                     Height="18"
                                                                                     Foreground="{DynamicResource PrimaryBrush}" />
                                                     </Grid>
-                                                </StackPanel>
+                                                </Grid>
                                             </Button>
-                                        </StackPanel>
+                                        </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>

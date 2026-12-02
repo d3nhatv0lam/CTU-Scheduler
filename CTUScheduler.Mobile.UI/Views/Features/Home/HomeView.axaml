@@ -79,8 +79,13 @@
         <Style Selector="Grid#HomeGrid > StackPanel.card-courses">
             <Setter Property="Grid.Row" Value="3" />
         </Style>
+        <Style Selector="ItemsRepeater#PlannedCoursesRepeater">
+            <Setter Property="Layout">
+                <StackLayout Orientation="Vertical" Spacing="10" />
+            </Setter>
+        </Style>
 
-        <!-- Medium / Expanded (>= 600dp): 2 balanced columns -->
+        <!-- Medium / Expanded (>= 600dp): 3 balanced rows (even tops & bottoms) -->
         <Style Selector="Grid#HomeGrid.medium > Border.card-registration, Grid#HomeGrid.expanded > Border.card-registration">
             <Setter Property="Grid.Row" Value="0" />
             <Setter Property="Grid.Column" Value="0" />
@@ -91,15 +96,25 @@
             <Setter Property="Grid.Column" Value="1" />
             <Setter Property="Grid.ColumnSpan" Value="1" />
         </Style>
-        <Style Selector="Grid#HomeGrid.medium > StackPanel.card-courses, Grid#HomeGrid.expanded > StackPanel.card-courses">
-            <Setter Property="Grid.Row" Value="1" />
-            <Setter Property="Grid.Column" Value="0" />
-            <Setter Property="Grid.ColumnSpan" Value="1" />
-        </Style>
         <Style Selector="Grid#HomeGrid.medium > Border.card-timeline, Grid#HomeGrid.expanded > Border.card-timeline">
             <Setter Property="Grid.Row" Value="1" />
-            <Setter Property="Grid.Column" Value="1" />
-            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid#HomeGrid.medium > StackPanel.card-courses, Grid#HomeGrid.expanded > StackPanel.card-courses">
+            <Setter Property="Grid.Row" Value="2" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid#HomeGrid.medium ItemsRepeater#PlannedCoursesRepeater, Grid#HomeGrid.expanded ItemsRepeater#PlannedCoursesRepeater">
+            <Setter Property="Layout">
+                <UniformGridLayout Orientation="Horizontal"
+                                   MinItemWidth="280"
+                                   MaximumRowsOrColumns="2"
+                                   MinColumnSpacing="12"
+                                   MinRowSpacing="12"
+                                   ItemsStretch="Fill" />
+            </Setter>
         </Style>
     </rxui:ReactiveUserControl.Styles>
 
@@ -110,7 +125,7 @@
                           HorizontalScrollBarVisibility="Disabled">
                 <Grid x:Name="HomeGrid"
                       Margin="14,12,14,24"
-                      ColumnDefinitions="1.15*, 0.85*"
+                      ColumnDefinitions="*, *"
                       RowDefinitions="Auto, Auto, Auto, Auto"
                       ColumnSpacing="12"
                       RowSpacing="12">
@@ -120,7 +135,7 @@
 
                     <!-- ================= CARD 1: ĐỢT ĐĂNG KÝ & NHÓM CỦA BẠN ================= -->
                     <Border Classes="SurfaceCard card-registration"
-                            VerticalAlignment="Top">
+                            VerticalAlignment="Stretch">
                         <StackPanel Spacing="14">
                             <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
                                 <TextBlock Grid.Column="0"
@@ -255,7 +270,7 @@
 
                     <!-- ================= CARD 2: HỌC PHÍ ================= -->
                     <Border Classes="SurfaceCard card-tuition"
-                            VerticalAlignment="Top">
+                            VerticalAlignment="Stretch">
                         <StackPanel Spacing="14">
                             <TextBlock Classes="SectionTitle" Text="Học phí" />
 
@@ -580,7 +595,9 @@
                                     </ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="plannedCourse:PlannedCourse">
-                                            <Border Classes="SurfaceCard" Padding="12,10">
+                                            <Border Classes="SurfaceCard"
+                                                    Padding="12,10"
+                                                    VerticalAlignment="Stretch">
                                                 <StackPanel Spacing="6">
                                                     <!-- Top Row: Code + Credits + Group + Registration Status Pill -->
                                                     <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">

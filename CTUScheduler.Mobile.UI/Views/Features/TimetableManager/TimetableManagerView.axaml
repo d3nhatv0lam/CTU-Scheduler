@@ -192,10 +192,14 @@
                                            ItemsSource="{Binding TimetableLayouts, Mode=OneWay}">
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="timetableVm:TimetableEditorViewModel">
-                                        <Border Classes="SurfaceCard" Padding="14">
-                                            <StackPanel Spacing="10">
+                                        <Border Classes="SurfaceCard"
+                                                Padding="14"
+                                                VerticalAlignment="Stretch">
+                                            <Grid RowDefinitions="Auto, *" RowSpacing="10">
                                                 <!-- Card Header: Optional Selection Checkbox + Title + Full Badge -->
-                                                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
+                                                <Grid Grid.Row="0"
+                                                      ColumnDefinitions="Auto, *, Auto"
+                                                      ColumnSpacing="8">
                                                     <CheckBox Grid.Column="0"
                                                               Classes="selection-check"
                                                               MinHeight="44"
@@ -241,21 +245,26 @@
                                                 </Grid>
 
                                                 <!-- Tap-to-Open Sharp Native Mini Timetable Strip -->
-                                                <Button Classes="timetable-card-tap"
+                                                <Button Grid.Row="1"
+                                                        Classes="timetable-card-tap"
+                                                        VerticalAlignment="Stretch"
+                                                        VerticalContentAlignment="Stretch"
                                                         Command="{Binding Path=((vm:TimetableManagerViewModel)DataContext).ShowTimetableDetailsCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=views:TimetableManagerView}}"
                                                         CommandParameter="{Binding .}"
                                                         AutomationProperties.Name="{Binding Name, Mode=OneWay, StringFormat='Mở chi tiết thời khóa biểu {0}'}">
-                                                    <StackPanel Spacing="8">
-                                                        <controls:MiniTimetableStrip
-                                                            Cells="{Binding VisualizerVM.ScheduleCells, Mode=OneWay}"
-                                                            Height="96" />
+                                                    <Grid RowDefinitions="*, Auto" RowSpacing="8">
+                                                        <StackPanel Grid.Row="0" Spacing="8">
+                                                            <controls:MiniTimetableStrip
+                                                                Cells="{Binding VisualizerVM.ScheduleCells, Mode=OneWay}"
+                                                                Height="96" />
 
-                                                        <TextBlock Text="{Binding FullSectionsWarningText, Mode=OneWay}"
-                                                                   Classes="mobile-caption"
-                                                                   Foreground="{DynamicResource RedColor}"
-                                                                   IsVisible="{Binding HasFullSections, Mode=OneWay}" />
+                                                            <TextBlock Text="{Binding FullSectionsWarningText, Mode=OneWay}"
+                                                                       Classes="mobile-caption"
+                                                                       Foreground="{DynamicResource RedColor}"
+                                                                       IsVisible="{Binding HasFullSections, Mode=OneWay}" />
+                                                        </StackPanel>
 
-                                                        <Grid ColumnDefinitions="*, Auto" MinHeight="22">
+                                                        <Grid Grid.Row="1" ColumnDefinitions="*, Auto" MinHeight="22">
                                                             <TextBlock Grid.Column="0"
                                                                        Text="Chạm để xem chi tiết &amp; chia sẻ"
                                                                        Classes="mobile-caption"
@@ -269,9 +278,9 @@
                                                                                Foreground="{DynamicResource PrimaryBrush}"
                                                                                VerticalAlignment="Center" />
                                                         </Grid>
-                                                    </StackPanel>
+                                                    </Grid>
                                                 </Button>
-                                            </StackPanel>
+                                            </Grid>
                                         </Border>
                                     </DataTemplate>
                                 </ItemsRepeater.ItemTemplate>
