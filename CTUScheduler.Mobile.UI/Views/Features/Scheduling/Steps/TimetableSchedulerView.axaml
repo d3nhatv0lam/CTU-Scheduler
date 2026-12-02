@@ -1,0 +1,628 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="stepVms:TimetableSchedulerViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="760"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+    xmlns:local="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.Scheduling"
+    xmlns:paginationViews="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.Pagination"
+    xmlns:schedulingComponents="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.Scheduling.Components"
+    xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+    xmlns:schedulingModels="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.Models;assembly=CTUScheduler"
+    xmlns:compVms="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.ViewModels.Components;assembly=CTUScheduler"
+    xmlns:stepVms="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;assembly=CTUScheduler"
+    xmlns:stepViews="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.Scheduling.Steps"
+    xmlns:timetableModel="clr-namespace:CTUScheduler.Presentation.Shared.Models;assembly=CTUScheduler"
+    x:DataType="stepVms:TimetableSchedulerViewModel"
+    x:CompileBindings="True"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.Scheduling.Steps.TimetableSchedulerView">
+
+    <rxui:ReactiveUserControl.Resources>
+        <DataTemplate x:Key="CourseConfigTemplate" x:DataType="compVms:SchedulingCourseViewModel">
+            <Border Classes="SurfaceCard"
+                    Padding="12"
+                    Margin="0,0,0,10">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Classes="mobile-label">
+                                <Run Text="{Binding Item.Code, Mode=OneTime}" />
+                                <Run Text=" - " />
+                                <Run Text="{Binding Item.Name_VN, Mode=OneTime}" />
+                            </TextBlock>
+                            <TextBlock Text="{Binding Item.Sections.Count, Mode=OneTime, StringFormat=Số nhóm đã chọn: {0}}"
+                                       Classes="mobile-caption" />
+                        </StackPanel>
+
+                        <Border Grid.Column="1"
+                                Background="{DynamicResource PrimaryContainerBrush}"
+                                CornerRadius="6"
+                                Padding="8,3"
+                                VerticalAlignment="Top">
+                            <TextBlock Text="{Binding Item.Credits, Mode=OneTime, StringFormat={}{0} TC}"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                        </Border>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="14"
+                                IsEnabled="{Binding !IsLocked, Mode=OneWay}">
+                        <RadioButton MinHeight="44"
+                                     IsChecked="{Binding IsMainCourse, Mode=TwoWay}">
+                            <TextBlock Text="Môn chính"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center" />
+                        </RadioButton>
+                        <RadioButton MinHeight="44"
+                                     IsChecked="{Binding IsMainCourse, Mode=TwoWay, Converter={x:Static BoolConverters.Not}}">
+                            <TextBlock Text="Môn thay thế"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center" />
+                        </RadioButton>
+                    </StackPanel>
+
+                    <TextBlock Text="Đang là môn thay thế cho môn khác nên không thể chuyển vai trò."
+                               Classes="mobile-caption"
+                               Foreground="{DynamicResource RedColor}"
+                               IsVisible="{Binding IsLocked, Mode=OneWay}" />
+
+                    <ComboBox HorizontalAlignment="Stretch"
+                              MinHeight="44"
+                              IsVisible="{Binding !IsMainCourse, Mode=OneWay}"
+                              PlaceholderText="Chọn môn chính cần thay thế..."
+                              ItemsSource="{Binding ReplacementOptions, Mode=OneWay}"
+                              SelectedItem="{Binding SelectedReplacement, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="compVms:SchedulingCourseViewModel">
+                                <TextBlock TextWrapping="Wrap">
+                                    <Run Text="{Binding Item.Code, Mode=OneTime}" />
+                                    <Run Text=" - " />
+                                    <Run Text="{Binding Item.Name_VN, Mode=OneTime}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </rxui:ReactiveUserControl.Resources>
+
+    <rxui:ReactiveUserControl.Styles>
+        <Style Selector="Grid#LayoutRoot.compact Border#ExpandedSidebar, Grid#LayoutRoot.medium Border#ExpandedSidebar">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid#LayoutRoot.expanded Border#ExpandedSidebar">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="Grid#LayoutRoot.compact Border#CompactHeaderPanel, Grid#LayoutRoot.medium Border#CompactHeaderPanel">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Grid#LayoutRoot.expanded Border#CompactHeaderPanel">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="Button.preview-tap-btn">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="MinHeight" Value="150" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.preview-tap-btn /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        </Style>
+        <Style Selector="Button.preview-tap-btn:pressed">
+            <Setter Property="Opacity" Value="0.82" />
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <Panel>
+        <Grid x:Name="LayoutRoot"
+              RowDefinitions="Auto, *, Auto"
+              ColumnDefinitions="Auto, *">
+            <Interaction.Behaviors>
+                <sharedBehaviors:WindowSizeClassBehavior />
+            </Interaction.Behaviors>
+
+            <!-- Thanh cấu hình bên trái (Expanded) -->
+            <Border x:Name="ExpandedSidebar"
+                    Grid.Row="0"
+                    Grid.RowSpan="3"
+                    Grid.Column="0"
+                    Width="330"
+                    Background="{DynamicResource SurfaceSecondaryBrush}"
+                    BorderBrush="{DynamicResource DividerHairlineBrush}"
+                    BorderThickness="0,0,1,0"
+                    IsVisible="False">
+                <Grid RowDefinitions="Auto, *">
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource SurfacePrimaryBrush}"
+                            BorderBrush="{DynamicResource DividerHairlineBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Tiêu chí ưu tiên"
+                                           Classes="mobile-caption" />
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          MinHeight="44"
+                                          ItemsSource="{Binding Presets, Mode=OneWay}"
+                                          SelectedItem="{Binding SelectedPreset, Mode=TwoWay}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="schedulingModels:SchedulingPreset">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <materialIcons:MaterialIcon Kind="{Binding ., Mode=OneTime, Converter={x:Static local:SchedulingConverters.PresetIcon}}"
+                                                                            Width="18"
+                                                                            Height="18"
+                                                                            Foreground="{DynamicResource PrimaryBrush}"
+                                                                            VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Name, Mode=OneTime}"
+                                                           TextWrapping="Wrap"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock Text="{Binding SelectedPreset.Description, Mode=OneWay}"
+                                           Classes="mobile-caption" />
+                            </StackPanel>
+
+                            <Button Classes="mobile-secondary-btn"
+                                    MinHeight="48"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    Click="OnOpenAvoidanceSheetClick">
+                                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
+                                    <materialIcons:MaterialIcon Grid.Column="0"
+                                                                Kind="CalendarRemoveOutline"
+                                                                Width="20"
+                                                                Height="20"
+                                                                Foreground="{DynamicResource PrimaryBrush}"
+                                                                VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="Tránh ngày / buổi"
+                                                   Classes="mobile-caption" />
+                                        <TextBlock Text="{Binding AvoidanceFilterVM.SummaryText, Mode=OneWay}"
+                                                   Classes="mobile-label" />
+                                    </StackPanel>
+                                    <materialIcons:MaterialIcon Grid.Column="2"
+                                                                Kind="ChevronRight"
+                                                                Width="20"
+                                                                Height="20"
+                                                                Foreground="{DynamicResource SubTextColor}"
+                                                                VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+
+                            <Button Classes="mobile-primary-btn"
+                                    MinHeight="48"
+                                    HorizontalAlignment="Stretch"
+                                    Command="{Binding GenerateTimeTableCommand}">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="8"
+                                            HorizontalAlignment="Center">
+                                    <materialIcons:MaterialIcon Kind="CalendarPlus"
+                                                                Width="20"
+                                                                Height="20"
+                                                                Foreground="White" />
+                                    <TextBlock Text="Tạo thời khóa biểu"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="8" Margin="12">
+                            <TextBlock Text="Danh sách học phần xếp lịch"
+                                       Classes="mobile-label"
+                                       Margin="2,0,2,4" />
+                            <ItemsRepeater ItemsSource="{Binding SchedulingCourseCoordinatorVM.SchedulingCourses, Mode=OneWay}"
+                                           ItemTemplate="{StaticResource CourseConfigTemplate}">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Orientation="Vertical" Spacing="0" />
+                                </ItemsRepeater.Layout>
+                            </ItemsRepeater>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Thanh điều khiển thu gọn trên đầu (Compact / Medium) -->
+            <Border x:Name="CompactHeaderPanel"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Background="{DynamicResource SurfacePrimaryBrush}"
+                    BorderBrush="{DynamicResource DividerHairlineBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,12">
+                <StackPanel Spacing="10">
+                    <!-- Preset Selector -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Tiêu chí ưu tiên"
+                                   Classes="mobile-caption" />
+                        <ComboBox HorizontalAlignment="Stretch"
+                                  MinHeight="48"
+                                  ItemsSource="{Binding Presets, Mode=OneWay}"
+                                  SelectedItem="{Binding SelectedPreset, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="schedulingModels:SchedulingPreset">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <materialIcons:MaterialIcon Kind="{Binding ., Mode=OneTime, Converter={x:Static local:SchedulingConverters.PresetIcon}}"
+                                                                    Width="18"
+                                                                    Height="18"
+                                                                    Foreground="{DynamicResource PrimaryBrush}"
+                                                                    VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Name, Mode=OneTime}"
+                                                   TextWrapping="Wrap"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Text="{Binding SelectedPreset.Description, Mode=OneWay}"
+                                   Classes="mobile-caption" />
+                    </StackPanel>
+
+                    <!-- Pill Tránh học & Cấu hình môn -->
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <Button Grid.Column="0"
+                                Classes="mobile-secondary-btn"
+                                MinHeight="48"
+                                Padding="12,8"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                Click="OnOpenAvoidanceSheetClick">
+                            <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="8">
+                                <materialIcons:MaterialIcon Grid.Column="0"
+                                                            Kind="CalendarRemoveOutline"
+                                                            Width="20"
+                                                            Height="20"
+                                                            Foreground="{DynamicResource PrimaryBrush}"
+                                                            VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Tránh ngày / buổi"
+                                               Classes="mobile-caption" />
+                                    <TextBlock Text="{Binding AvoidanceFilterVM.SummaryText, Mode=OneWay}"
+                                               Classes="mobile-label" />
+                                </StackPanel>
+                                <Border Grid.Column="2"
+                                        Background="{DynamicResource DangerSurfaceBrush}"
+                                        CornerRadius="8"
+                                        Padding="6,2"
+                                        IsVisible="{Binding AvoidanceFilterVM.HasActiveFilters, Mode=OneWay}"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding AvoidanceFilterVM.ActiveSlotsCount, Mode=OneWay}"
+                                               FontSize="12"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource RedColor}" />
+                                </Border>
+                                <materialIcons:MaterialIcon Grid.Column="3"
+                                                            Kind="ChevronRight"
+                                                            Width="20"
+                                                            Height="20"
+                                                            Foreground="{DynamicResource SubTextColor}"
+                                                            VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+
+                        <Button Grid.Column="1"
+                                Classes="mobile-secondary-btn"
+                                MinHeight="48"
+                                Padding="12,8"
+                                Click="OnOpenCoursesConfigSheetClick"
+                                AutomationProperties.Name="Cấu hình môn chính và môn thay thế">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <materialIcons:MaterialIcon Kind="BookCogOutline"
+                                                            Width="20"
+                                                            Height="20"
+                                                            Foreground="{DynamicResource PrimaryBrush}" />
+                                <TextBlock Text="{Binding SchedulingCourseCoordinatorVM.SchedulingCourses.Count, Mode=OneWay, StringFormat={}{0} môn}"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Nút Tạo TKB -->
+                    <Button Classes="mobile-primary-btn"
+                            MinHeight="48"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding GenerateTimeTableCommand}">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="8"
+                                    HorizontalAlignment="Center">
+                            <materialIcons:MaterialIcon Kind="CalendarPlus"
+                                                        Width="20"
+                                                        Height="20"
+                                                        Foreground="White" />
+                            <TextBlock Text="Tạo thời khóa biểu"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Vùng kết quả phương án thời khóa biểu -->
+            <Panel Grid.Row="1" Grid.Column="1">
+                <ScrollViewer x:Name="ResultsScrollViewer"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              IsVisible="False">
+                    <StackPanel Spacing="12" Margin="14,12,14,12">
+                        <!-- Thanh đếm số lượng đã chọn -->
+                        <Border Classes="TonalCard" Padding="12,8">
+                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0"
+                                           Text="Các phương án đề xuất"
+                                           Classes="mobile-label"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Classes="mobile-label"
+                                           Foreground="{DynamicResource PrimaryBrush}"
+                                           VerticalAlignment="Center">
+                                    <Run Text="Đã chọn " />
+                                    <Run Text="{Binding PaginationTimeTableViewModel.SelectedItemCount, Mode=OneWay}" />
+                                    <Run Text="/" />
+                                    <Run Text="{Binding PaginationTimeTableViewModel.MaxItemCanSelect, Mode=OneWay}" />
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+
+                        <!-- Danh sách phương án TKB -->
+                        <ItemsRepeater x:Name="TimetablesRepeater"
+                                       ItemsSource="{Binding PaginationTimeTableViewModel.PagedData, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Vertical" Spacing="12" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="timetableModel:SelectableTimetableLayout">
+                                    <Border Classes="SurfaceCard" Padding="12">
+                                        <StackPanel Spacing="10">
+                                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                                <CheckBox Grid.Column="0"
+                                                          MinWidth="48"
+                                                          MinHeight="48"
+                                                          IsEnabled="{Binding IsEnabled, Mode=OneWay}"
+                                                          IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                          VerticalAlignment="Center">
+                                                    <TextBlock Text="Chọn phương án này"
+                                                               Classes="mobile-label" />
+                                                </CheckBox>
+
+                                                <Border Grid.Column="1"
+                                                        Background="{DynamicResource PrimaryContainerBrush}"
+                                                        CornerRadius="8"
+                                                        Padding="10,5"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Item.TotalScore, Mode=OneWay, StringFormat=Điểm: {0:F2}}"
+                                                               FontSize="12"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                                                </Border>
+                                            </Grid>
+
+                                            <WrapPanel Orientation="Horizontal">
+                                                <Border Background="{DynamicResource SurfaceSecondaryBrush}"
+                                                        CornerRadius="6"
+                                                        Padding="8,4"
+                                                        Margin="0,0,8,4">
+                                                    <TextBlock Text="{Binding Item.SubjectsCount, Mode=OneWay, StringFormat={}{0} môn học}"
+                                                               Classes="mobile-caption"
+                                                               Foreground="{DynamicResource Grey}" />
+                                                </Border>
+                                                <Border Background="{DynamicResource SurfaceSecondaryBrush}"
+                                                        CornerRadius="6"
+                                                        Padding="8,4"
+                                                        Margin="0,0,0,4">
+                                                    <TextBlock Text="{Binding Item.TotalCredits, Mode=OneWay, StringFormat={}{0} tín chỉ}"
+                                                               Classes="mobile-caption"
+                                                               Foreground="{DynamicResource Grey}" />
+                                                </Border>
+                                            </WrapPanel>
+
+                                            <Border Background="{DynamicResource DangerSurfaceBrush}"
+                                                    CornerRadius="8"
+                                                    Padding="10,8"
+                                                    IsVisible="{Binding Item.HasFullSections, Mode=OneWay}">
+                                                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
+                                                    <materialIcons:MaterialIcon Grid.Column="0"
+                                                                                Kind="AlertCircleOutline"
+                                                                                Width="18"
+                                                                                Height="18"
+                                                                                Foreground="{DynamicResource RedColor}"
+                                                                                VerticalAlignment="Top"
+                                                                                Margin="0,1,0,0" />
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Item.FullSectionsWarningText, Mode=OneWay}"
+                                                               FontSize="12"
+                                                               Foreground="{DynamicResource RedColor}"
+                                                               TextWrapping="Wrap" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Button Classes="preview-tap-btn"
+                                                    Command="{Binding Path=((stepVms:TimetableSchedulerViewModel)DataContext).ShowTimetableDetailsCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=stepViews:TimetableSchedulerView}}"
+                                                    CommandParameter="{Binding .}"
+                                                    AutomationProperties.Name="Xem chi tiết thời khóa biểu">
+                                                <StackPanel Spacing="8">
+                                                    <Image Source="{Binding Item.PreviewImage, Mode=OneWay}"
+                                                           Stretch="Uniform"
+                                                           MaxHeight="220"
+                                                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                    <Grid ColumnDefinitions="*, Auto">
+                                                        <TextBlock Grid.Column="0"
+                                                                   Text="Chạm để xem chi tiết"
+                                                                   FontSize="12"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                                   VerticalAlignment="Center" />
+                                                        <materialIcons:MaterialIcon Grid.Column="1"
+                                                                                    Kind="ChevronRight"
+                                                                                    Width="18"
+                                                                                    Height="18"
+                                                                                    Foreground="{DynamicResource PrimaryBrush}" />
+                                                    </Grid>
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Trạng thái ban đầu trước khi tạo TKB -->
+                <ScrollViewer x:Name="InitialReadyPanel"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              IsVisible="True">
+                    <Border Classes="SurfaceCard"
+                            Margin="16"
+                            Padding="22"
+                            MaxWidth="420"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                        <StackPanel Spacing="12" HorizontalAlignment="Center">
+                            <Border Width="52"
+                                    Height="52"
+                                    CornerRadius="26"
+                                    Background="{DynamicResource PrimaryContainerBrush}"
+                                    HorizontalAlignment="Center">
+                                <materialIcons:MaterialIcon Kind="CalendarClockOutline"
+                                                            Width="26"
+                                                            Height="26"
+                                                            Foreground="{DynamicResource OnPrimaryContainerBrush}"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="Sẵn sàng tạo thời khóa biểu"
+                                       Classes="mobile-title"
+                                       TextAlignment="Center"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="Chọn tiêu chí ưu tiên và bộ lọc tránh học nếu cần, sau đó bấm &quot;Tạo thời khóa biểu&quot; để hệ thống đề xuất lịch học."
+                                       Classes="mobile-subtitle"
+                                       TextAlignment="Center"
+                                       HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+
+                <!-- Trạng thái đang tạo TKB + nút Hủy -->
+                <Border x:Name="GeneratingOverlay"
+                        Background="{DynamicResource BaseBackgroundColor}"
+                        IsVisible="False"
+                        Padding="24">
+                    <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Spacing="14"
+                                MaxWidth="340">
+                        <ProgressBar IsIndeterminate="True"
+                                     Height="4"
+                                     CornerRadius="2"
+                                     Foreground="{DynamicResource PrimaryBrush}" />
+                        <TextBlock Text="Đang tạo thời khóa biểu..."
+                                   Classes="mobile-title"
+                                   TextAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="Hệ thống đang tìm kiếm và chấm điểm các phương án không trùng lịch."
+                                   Classes="mobile-subtitle"
+                                   TextAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <Button Classes="mobile-danger-tonal-btn"
+                                MinHeight="48"
+                                HorizontalAlignment="Center"
+                                MinWidth="160"
+                                Command="{Binding CancelGenerationCommand}">
+                            <TextBlock Text="Hủy tạo lịch" TextWrapping="Wrap" />
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Trạng thái không có kết quả -->
+                <ScrollViewer x:Name="EmptyResultsPanel"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              IsVisible="False">
+                    <Border Classes="SurfaceCard"
+                            Margin="16"
+                            Padding="22"
+                            MaxWidth="420"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                        <StackPanel Spacing="12" HorizontalAlignment="Center">
+                            <Image Source="avares://CTUScheduler/Assets/Images/Course/EmptyScheduleTable.png"
+                                   MaxWidth="180"
+                                   MaxHeight="135"
+                                   Stretch="Uniform"
+                                   HorizontalAlignment="Center" />
+                            <TextBlock Text="Không có thời khóa biểu nào hợp lệ"
+                                       Classes="mobile-title"
+                                       TextAlignment="Center"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="Thử nới lỏng bộ lọc tránh buổi, đổi tiêu chí ưu tiên hoặc quay lại thêm nhóm học phần."
+                                       Classes="mobile-subtitle"
+                                       TextAlignment="Center"
+                                       HorizontalAlignment="Center" />
+                            <Button Classes="mobile-secondary-btn"
+                                    MinHeight="48"
+                                    HorizontalAlignment="Center"
+                                    Click="OnOpenAvoidanceSheetClick">
+                                <TextBlock Text="Điều chỉnh bộ lọc tránh học" TextWrapping="Wrap" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </Panel>
+
+            <!-- Footer phân trang -->
+            <Border Grid.Row="2"
+                    Grid.Column="1"
+                    Padding="12,6"
+                    IsVisible="{Binding PaginationTimeTableViewModel.TotalPages, Mode=OneWay, Converter={x:Static local:SchedulingConverters.IntIsPositive}}">
+                <paginationViews:PaginationView DataContext="{Binding PaginationTimeTableViewModel, Mode=OneWay}"
+                                                  HorizontalAlignment="Center" />
+            </Border>
+        </Grid>
+
+        <!-- Sheet bộ lọc tránh học -->
+        <controls:AdaptiveSheet x:Name="AvoidanceSheet"
+                                Title="Bộ lọc tránh học">
+            <schedulingComponents:AvoidanceFilterView x:Name="AvoidanceFilterControl"
+                                                      DataContext="{Binding AvoidanceFilterVM, Mode=OneWay}" />
+        </controls:AdaptiveSheet>
+
+        <!-- Sheet cấu hình môn chính / môn thay thế -->
+        <controls:AdaptiveSheet x:Name="CoursesConfigSheet"
+                                Title="Môn chính &amp; môn thay thế">
+            <StackPanel Spacing="8" Margin="16,4,16,16">
+                <TextBlock Text="Chuyển môn sang &quot;Môn thay thế&quot; nếu bạn chỉ muốn giữ làm phương án dự phòng cho một môn chính."
+                           Classes="mobile-caption" />
+                <ItemsRepeater ItemsSource="{Binding SchedulingCourseCoordinatorVM.SchedulingCourses, Mode=OneWay}"
+                               ItemTemplate="{StaticResource CourseConfigTemplate}">
+                    <ItemsRepeater.Layout>
+                        <StackLayout Orientation="Vertical" Spacing="0" />
+                    </ItemsRepeater.Layout>
+                </ItemsRepeater>
+            </StackPanel>
+        </controls:AdaptiveSheet>
+    </Panel>
+</rxui:ReactiveUserControl>

@@ -1,0 +1,483 @@
+<rxui:ReactiveUserControl
+    x:Name="RootTimetableManagerView"
+    x:TypeArguments="vm:TimetableManagerViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="820"
+    xmlns:rxui="http://reactiveui.net"
+    x:DataType="vm:TimetableManagerViewModel"
+    x:CompileBindings="True"
+    xmlns:icon="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.TimetableManager.ViewModels;assembly=CTUScheduler"
+    xmlns:timetableVm="clr-namespace:CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;assembly=CTUScheduler"
+    xmlns:views="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.TimetableManager"
+    xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.TimetableManager.TimetableManagerView"
+    Background="{DynamicResource BaseBackgroundColor}">
+
+    <Interaction.Behaviors>
+        <sharedBehaviors:WindowSizeClassBehavior />
+    </Interaction.Behaviors>
+
+    <rxui:ReactiveUserControl.Styles>
+        <!-- Responsive Card Repeater Layout -->
+        <Style Selector="ItemsRepeater#TimetableRepeater">
+            <Setter Property="Layout">
+                <StackLayout Orientation="Vertical" Spacing="12" />
+            </Setter>
+        </Style>
+        <Style Selector="views|TimetableManagerView.medium ItemsRepeater#TimetableRepeater">
+            <Setter Property="Layout">
+                <UniformGridLayout Orientation="Horizontal"
+                                   MinItemWidth="230"
+                                   MinColumnSpacing="14"
+                                   MinRowSpacing="14"
+                                   ItemsStretch="Fill" />
+            </Setter>
+        </Style>
+        <Style Selector="views|TimetableManagerView.expanded ItemsRepeater#TimetableRepeater">
+            <Setter Property="Layout">
+                <UniformGridLayout Orientation="Horizontal"
+                                   MinItemWidth="260"
+                                   MinColumnSpacing="14"
+                                   MinRowSpacing="14"
+                                   ItemsStretch="Fill" />
+            </Setter>
+        </Style>
+
+        <!-- Platform-Adaptive Create CTA (Android FAB vs iOS Top-Bar +) -->
+        <Style Selector="Panel#FabHost">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Panel#IosHeaderAddHost">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="StackPanel#CardsScrollContainer">
+            <Setter Property="Margin" Value="16,12,16,92" />
+        </Style>
+
+        <Style Selector="views|TimetableManagerView.platform-ios Panel#FabHost">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|TimetableManagerView.platform-ios Panel#IosHeaderAddHost">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="views|TimetableManagerView.platform-ios StackPanel#CardsScrollContainer">
+            <Setter Property="Margin" Value="16,12,16,24" />
+        </Style>
+
+        <!-- Clean Tappable Card Button -->
+        <Style Selector="Button.timetable-card-tap">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.timetable-card-tap /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.timetable-card-tap:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.timetable-card-tap:pressed">
+            <Setter Property="Opacity" Value="0.78" />
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <Panel>
+        <Grid RowDefinitions="Auto, Auto, Auto, *">
+            <!-- Top Summary & Quick Utilities -->
+            <Border Grid.Row="0"
+                    Background="{DynamicResource SurfacePrimaryBrush}"
+                    BorderBrush="{DynamicResource DividerHairlineBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="16,12">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding TimetableLayoutsCount, Mode=OneWay, StringFormat='{}{0} thời khóa biểu'}"
+                                       Classes="mobile-title" />
+                            <TextBlock Text="{Binding LastSaved, Mode=OneWay, StringFormat='Sao lưu: {0}'}"
+                                       Classes="mobile-caption" />
+                        </StackPanel>
+
+                        <!-- iOS Top-Right Create Action -->
+                        <Panel x:Name="IosHeaderAddHost"
+                               Grid.Column="1"
+                               VerticalAlignment="Center">
+                            <Button x:Name="IosHeaderAddButton"
+                                    Classes="touch-icon-btn"
+                                    Command="{Binding ShowAddCourseDialogCommand}"
+                                    AutomationProperties.Name="Tạo thời khóa biểu mới">
+                                <icon:MaterialIcon Kind="Plus"
+                                                   Width="24"
+                                                   Height="24"
+                                                   Foreground="{DynamicResource PrimaryBrush}" />
+                            </Button>
+                        </Panel>
+                    </Grid>
+
+                    <!-- Utility Actions Strip (JSON Import/Export + Sync) -->
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Classes="mobile-secondary-btn"
+                                Padding="12,8"
+                                Margin="0,0,8,4"
+                                Command="{Binding ReloadAllTimetableCommand}"
+                                AutomationProperties.Name="Cập nhật thông tin học phần">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <icon:MaterialIcon Kind="Reload"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="{DynamicResource PrimaryBrush}" />
+                                <TextBlock Text="Cập nhật HP"
+                                           FontSize="13"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Classes="mobile-secondary-btn"
+                                Padding="12,8"
+                                Margin="0,0,8,4"
+                                AutomationProperties.Name="Nạp dữ liệu thời khóa biểu từ tệp JSON">
+                            <Interaction.Behaviors>
+                                <ButtonOpenFilePickerBehavior
+                                    Title="Nạp dữ liệu thời khóa biểu"
+                                    AllowMultiple="False"
+                                    FileTypeFilter="JSON Files|*.json"
+                                    Command="{Binding LoadScheduleCommand}" />
+                            </Interaction.Behaviors>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <icon:MaterialIcon Kind="Upload"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="{DynamicResource PrimaryBrush}" />
+                                <TextBlock Text="Nạp JSON"
+                                           FontSize="13"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Classes="mobile-secondary-btn"
+                                Padding="12,8"
+                                Margin="0,0,0,4"
+                                AutomationProperties.Name="Sao lưu thời khóa biểu ra tệp JSON">
+                            <Interaction.Behaviors>
+                                <ButtonSaveFilePickerBehavior
+                                    Title="Lưu dữ liệu thời khóa biểu"
+                                    FileTypeChoices="JSON Files|*.json"
+                                    SuggestedFileName="Thời khóa biểu - CTU Scheduler"
+                                    Command="{Binding SaveScheduleCommand}" />
+                            </Interaction.Behaviors>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <icon:MaterialIcon Kind="Download"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="{DynamicResource PrimaryBrush}" />
+                                <TextBlock Text="Sao lưu JSON"
+                                           FontSize="13"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Expired Semester Storage Warning Banner -->
+            <Border Grid.Row="1"
+                    Margin="16,10,16,0"
+                    Padding="12,10"
+                    CornerRadius="12"
+                    Background="{DynamicResource DangerSurfaceBrush}"
+                    IsVisible="{Binding IsExpiredSaved, Mode=OneWay}">
+                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                    <icon:MaterialIcon Grid.Column="0"
+                                       Kind="AlertCircleOutline"
+                                       Width="20"
+                                       Height="20"
+                                       Foreground="{DynamicResource RedColor}"
+                                       VerticalAlignment="Top" />
+                    <TextBlock Grid.Column="1"
+                               Text="Dữ liệu lưu trữ thuộc học kỳ trước — chỉ có thể xem lại các thời khóa biểu cũ."
+                               Classes="mobile-caption"
+                               Foreground="{DynamicResource RedColor}" />
+                </Grid>
+            </Border>
+
+            <!-- Contextual Selection Action Bar -->
+            <Border Grid.Row="2"
+                    Margin="16,10,16,0"
+                    Padding="12,10"
+                    CornerRadius="12"
+                    Background="{DynamicResource SurfaceTonalBrush}"
+                    BorderBrush="{DynamicResource DividerHairlineBrush}"
+                    BorderThickness="1"
+                    IsVisible="{Binding HasSelectedTimetable, Mode=OneWay}">
+                <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                    <Button Grid.Column="0"
+                            Classes="mobile-secondary-btn"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding ExportSelectedTimetablesCommand}"
+                            AutomationProperties.Name="Xuất các thời khóa biểu đã chọn ra Excel">
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                            <icon:MaterialIcon Kind="FileExcelOutline"
+                                               Width="18"
+                                               Height="18"
+                                               Foreground="#107c41" />
+                            <TextBlock Text="Xuất Excel"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Grid.Column="1"
+                            Classes="mobile-danger-tonal-btn"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding DeleteSelectedTimetablesCommand}"
+                            AutomationProperties.Name="Xóa các thời khóa biểu đã chọn">
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                            <icon:MaterialIcon Kind="DeleteOutline"
+                                               Width="18"
+                                               Height="18"
+                                               Foreground="{DynamicResource RedColor}" />
+                            <TextBlock Text="Xóa đã chọn"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Main Pull-to-Refresh Timetable Cards / Guided Empty State -->
+            <RefreshContainer Grid.Row="3"
+                              x:Name="TimetableRefreshContainer"
+                              RefreshRequested="OnRefreshRequested">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <Panel>
+                        <StackPanel x:Name="CardsScrollContainer"
+                                    IsVisible="{Binding !IsEmptyTimetableLayouts, Mode=OneWay}">
+                            <ItemsRepeater x:Name="TimetableRepeater"
+                                           ItemsSource="{Binding TimetableLayouts, Mode=OneWay}">
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="timetableVm:TimetableEditorViewModel">
+                                        <Border Classes="SurfaceCard" Padding="14">
+                                            <StackPanel Spacing="10">
+                                                <!-- Selection Checkbox + Full-Sections Badge -->
+                                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                                    <CheckBox Grid.Column="0"
+                                                              MinHeight="48"
+                                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                              Content="Chọn" />
+
+                                                    <Border Grid.Column="1"
+                                                            CornerRadius="8"
+                                                            Padding="8,4"
+                                                            VerticalAlignment="Center"
+                                                            Background="{DynamicResource DangerSurfaceBrush}"
+                                                            IsVisible="{Binding HasFullSections, Mode=OneWay}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                                            <icon:MaterialIcon Kind="AlertCircle"
+                                                                               Width="14"
+                                                                               Height="14"
+                                                                               Foreground="{DynamicResource RedColor}"
+                                                                               VerticalAlignment="Center" />
+                                                            <TextBlock Text="Có lớp hết slot"
+                                                                       FontSize="12"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource RedColor}"
+                                                                       VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Grid>
+
+                                                <!-- Tap-to-Open Timetable Details -->
+                                                <Button Classes="timetable-card-tap"
+                                                        Command="{Binding Path=((vm:TimetableManagerViewModel)DataContext).ShowTimetableDetailsCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=views:TimetableManagerView}}"
+                                                        CommandParameter="{Binding .}"
+                                                        AutomationProperties.Name="{Binding Name, Mode=OneWay, StringFormat='Mở chi tiết thời khóa biểu {0}'}">
+                                                    <StackPanel Spacing="10">
+                                                        <StackPanel Spacing="4">
+                                                            <TextBlock Text="{Binding Name, Mode=OneWay}"
+                                                                       Classes="mobile-title" />
+
+                                                            <WrapPanel Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding SubjectsCount, Mode=OneWay, StringFormat='{}{0} môn học'}"
+                                                                           Classes="mobile-label"
+                                                                           Foreground="{DynamicResource PrimaryBrush}" />
+                                                                <TextBlock Text=" • "
+                                                                           Classes="mobile-caption"
+                                                                           VerticalAlignment="Center" />
+                                                                <TextBlock Text="{Binding TotalCredits, Mode=OneWay, StringFormat='{}{0} tín chỉ'}"
+                                                                           Classes="mobile-label"
+                                                                           Foreground="{DynamicResource Grey}" />
+                                                                <TextBlock Text=" • "
+                                                                           Classes="mobile-caption"
+                                                                           VerticalAlignment="Center" />
+                                                                <TextBlock Text="{Binding LastUpdated.LocalDateTime, Mode=OneWay, StringFormat='Cập nhật {0:dd/MM HH:mm}'}"
+                                                                           Classes="mobile-caption"
+                                                                           VerticalAlignment="Center" />
+                                                            </WrapPanel>
+                                                        </StackPanel>
+
+                                                        <!-- Preview Thumbnail -->
+                                                        <Border CornerRadius="8"
+                                                                ClipToBounds="True"
+                                                                BorderBrush="{DynamicResource DividerHairlineBrush}"
+                                                                BorderThickness="1"
+                                                                Background="{DynamicResource SurfaceSecondaryBrush}"
+                                                                MaxHeight="210">
+                                                            <Panel>
+                                                                <Viewbox Stretch="Uniform"
+                                                                         IsVisible="{Binding PreviewImage, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                                    <Image Source="{Binding PreviewImage, Mode=OneWay}"
+                                                                           Width="600"
+                                                                           Height="375"
+                                                                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                                </Viewbox>
+
+                                                                <StackPanel MinHeight="120"
+                                                                            VerticalAlignment="Center"
+                                                                            HorizontalAlignment="Center"
+                                                                            Spacing="6"
+                                                                            IsVisible="{Binding PreviewImage, Mode=OneWay, Converter={x:Static ObjectConverters.IsNull}}">
+                                                                    <icon:MaterialIcon Kind="CalendarClockOutline"
+                                                                                       Width="28"
+                                                                                       Height="28"
+                                                                                       Foreground="{DynamicResource SubTextColor}"
+                                                                                       HorizontalAlignment="Center" />
+                                                                    <TextBlock Text="Đang tạo ảnh xem trước..."
+                                                                               Classes="mobile-caption"
+                                                                               HorizontalAlignment="Center" />
+                                                                </StackPanel>
+                                                            </Panel>
+                                                        </Border>
+
+                                                        <!-- Inline Full-Sections Details (No hover tooltip dependency) -->
+                                                        <TextBlock Text="{Binding FullSectionsWarningText, Mode=OneWay}"
+                                                                   Classes="mobile-caption"
+                                                                   Foreground="{DynamicResource RedColor}"
+                                                                   IsVisible="{Binding HasFullSections, Mode=OneWay}" />
+
+                                                        <!-- Open Details Cue -->
+                                                        <Grid ColumnDefinitions="*, Auto" MinHeight="24">
+                                                            <TextBlock Grid.Column="0"
+                                                                       Text="Chạm để xem lịch học chi tiết"
+                                                                       Classes="mobile-label"
+                                                                       Foreground="{DynamicResource PrimaryBrush}"
+                                                                       VerticalAlignment="Center" />
+                                                            <icon:MaterialIcon Grid.Column="1"
+                                                                               Kind="ChevronRight"
+                                                                               Width="20"
+                                                                               Height="20"
+                                                                               Foreground="{DynamicResource PrimaryBrush}"
+                                                                               VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                        </StackPanel>
+
+                        <!-- Guided Empty State -->
+                        <StackPanel VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    MaxWidth="360"
+                                    Margin="24,32"
+                                    Spacing="14"
+                                    IsVisible="{Binding IsEmptyTimetableLayouts, Mode=OneWay}">
+                            <Border Width="72"
+                                    Height="72"
+                                    CornerRadius="36"
+                                    Background="{DynamicResource PrimaryContainerBrush}"
+                                    HorizontalAlignment="Center">
+                                <icon:MaterialIcon Kind="CalendarPlusOutline"
+                                                   Width="34"
+                                                   Height="34"
+                                                   Foreground="{DynamicResource OnPrimaryContainerBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                            </Border>
+
+                            <TextBlock Text="Chưa có thời khóa biểu nào"
+                                       Classes="mobile-headline"
+                                       TextAlignment="Center"
+                                       HorizontalAlignment="Center" />
+
+                            <TextBlock Text="Tạo phương án thời khóa biểu đầu tiên từ danh sách học phần hoặc nạp dữ liệu từ tệp JSON đã sao lưu."
+                                       Classes="mobile-subtitle"
+                                       TextAlignment="Center"
+                                       HorizontalAlignment="Center" />
+
+                            <Button Classes="mobile-primary-btn"
+                                    HorizontalAlignment="Stretch"
+                                    Margin="0,6,0,0"
+                                    Command="{Binding ShowAddCourseDialogCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                    <icon:MaterialIcon Kind="Plus"
+                                                       Width="20"
+                                                       Height="20"
+                                                       Foreground="White" />
+                                    <TextBlock Text="Tạo thời khóa biểu"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Classes="mobile-secondary-btn"
+                                    HorizontalAlignment="Stretch">
+                                <Interaction.Behaviors>
+                                    <ButtonOpenFilePickerBehavior
+                                        Title="Nạp dữ liệu thời khóa biểu"
+                                        AllowMultiple="False"
+                                        FileTypeFilter="JSON Files|*.json"
+                                        Command="{Binding LoadScheduleCommand}" />
+                                </Interaction.Behaviors>
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                    <icon:MaterialIcon Kind="Upload"
+                                                       Width="18"
+                                                       Height="18"
+                                                       Foreground="{DynamicResource PrimaryBrush}" />
+                                    <TextBlock Text="Nhập từ tệp JSON"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Panel>
+                </ScrollViewer>
+            </RefreshContainer>
+        </Grid>
+
+        <!-- Android Material 3 Floating Action Button -->
+        <Panel x:Name="FabHost"
+               HorizontalAlignment="Right"
+               VerticalAlignment="Bottom"
+               Margin="16">
+            <Button x:Name="AddTimetableFab"
+                    Classes="fab-primary"
+                    IsVisible="{Binding !IsEmptyTimetableLayouts, Mode=OneWay}"
+                    Command="{Binding ShowAddCourseDialogCommand}"
+                    AutomationProperties.Name="Tạo thời khóa biểu mới">
+                <icon:MaterialIcon Kind="Plus"
+                                   Width="24"
+                                   Height="24" />
+            </Button>
+        </Panel>
+    </Panel>
+</rxui:ReactiveUserControl>

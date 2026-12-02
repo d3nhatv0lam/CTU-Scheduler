@@ -1,0 +1,157 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="shellVms:SchedulingWizardViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="915"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+    xmlns:shellVms="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;assembly=CTUScheduler"
+    x:DataType="shellVms:SchedulingWizardViewModel"
+    x:CompileBindings="True"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Stretch"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.Scheduling.Shells.SchedulingWizardView">
+
+    <Grid RowDefinitions="Auto, Auto, *, Auto"
+          Background="{DynamicResource BaseBackgroundColor}">
+        <controls:AdaptiveTopBar x:Name="WizardTopBar"
+                                 Grid.Row="0"
+                                 Title="Lập thời khóa biểu"
+                                 Subtitle="Đang khởi tạo..."
+                                 ShowBackButton="True"
+                                 BackCommand="{Binding NavigateBackCommand}"
+                                 BackAutomationName="Quay lại bước trước">
+            <controls:AdaptiveTopBar.TrailingContent>
+                <Button Classes="touch-icon-btn"
+                        Click="OnCloseWizardClick"
+                        AutomationProperties.Name="Đóng lập thời khóa biểu">
+                    <materialIcons:MaterialIcon Kind="Close"
+                                                Width="22"
+                                                Height="22" />
+                </Button>
+            </controls:AdaptiveTopBar.TrailingContent>
+        </controls:AdaptiveTopBar>
+
+        <ProgressBar x:Name="StepProgressBar"
+                     Grid.Row="1"
+                     Height="3"
+                     Minimum="0"
+                     Maximum="2"
+                     Value="1"
+                     CornerRadius="0"
+                     Foreground="{DynamicResource PrimaryBrush}"
+                     Background="{DynamicResource DividerHairlineBrush}" />
+
+        <Panel Grid.Row="2">
+            <rxui:ViewModelViewHost x:Name="WizardStepHost"
+                                    ViewModel="{Binding CurrentWizardStep, Mode=OneWay}"
+                                    HorizontalContentAlignment="Stretch"
+                                    VerticalContentAlignment="Stretch" />
+
+            <Border x:Name="LoadingOverlay"
+                    Background="{DynamicResource BaseBackgroundColor}"
+                    IsVisible="False"
+                    Padding="24">
+                <StackPanel VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Spacing="14"
+                            MaxWidth="340">
+                    <ProgressBar IsIndeterminate="True"
+                                 Height="4"
+                                 CornerRadius="2"
+                                 Foreground="{DynamicResource PrimaryBrush}" />
+                    <TextBlock Text="Đang tải dữ liệu học phần..."
+                               Classes="mobile-title"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="Hệ thống đang tổng hợp các nhóm lớp theo kế hoạch học tập của bạn."
+                               Classes="mobile-subtitle"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="StepsErrorPanel"
+                    Background="{DynamicResource BaseBackgroundColor}"
+                    IsVisible="False"
+                    Padding="24">
+                <StackPanel VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Spacing="12"
+                            MaxWidth="340">
+                    <Border Width="48"
+                            Height="48"
+                            CornerRadius="24"
+                            Background="{DynamicResource DangerSurfaceBrush}"
+                            HorizontalAlignment="Center">
+                        <materialIcons:MaterialIcon Kind="AlertCircleOutline"
+                                                    Width="24"
+                                                    Height="24"
+                                                    Foreground="{DynamicResource RedColor}"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="Không thể tải các bước lập lịch"
+                               Classes="mobile-title"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="Vui lòng kiểm tra kết nối mạng và thử tải lại dữ liệu."
+                               Classes="mobile-subtitle"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Center" />
+                    <Button Classes="mobile-primary-btn"
+                            Command="{Binding LoadStepsCommand}"
+                            HorizontalAlignment="Center"
+                            MinWidth="140">
+                        <TextBlock Text="Thử lại" TextWrapping="Wrap" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <Border Grid.Row="3"
+                Background="{DynamicResource SurfacePrimaryBrush}"
+                BorderBrush="{DynamicResource DividerHairlineBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="16,10">
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
+                <Button Grid.Column="0"
+                        Classes="mobile-secondary-btn"
+                        HorizontalAlignment="Stretch"
+                        Command="{Binding NavigateBackCommand}">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="6"
+                                HorizontalAlignment="Center">
+                        <materialIcons:MaterialIcon Kind="ArrowLeft"
+                                                    Width="18"
+                                                    Height="18" />
+                        <TextBlock Text="Quay lại"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="1"
+                        Classes="mobile-primary-btn"
+                        HorizontalAlignment="Stretch"
+                        Command="{Binding NavigateNextCommand}">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="6"
+                                HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding BtnNextContent, Mode=OneWay}"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center" />
+                        <materialIcons:MaterialIcon Kind="ArrowRight"
+                                                    Width="18"
+                                                    Height="18" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</rxui:ReactiveUserControl>

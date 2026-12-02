@@ -1,0 +1,178 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="stepVms:SelectionViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="760"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+    xmlns:stepVms="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;assembly=CTUScheduler"
+    x:DataType="stepVms:SelectionViewModel"
+    x:CompileBindings="True"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.Scheduling.Steps.SelectionView">
+
+    <rxui:ReactiveUserControl.Styles>
+        <Style Selector="Button.selection-card">
+            <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="18" />
+            <Setter Property="MinHeight" Value="116" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Margin" Value="6" />
+            <Setter Property="RenderTransform" Value="none" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.selection-card /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.selection-card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        </Style>
+        <Style Selector="Button.selection-card:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.selection-card:pressed">
+            <Setter Property="Opacity" Value="0.86" />
+            <Setter Property="RenderTransform" Value="scale(0.985)" />
+        </Style>
+        <Style Selector="Button.selection-card:focus-visible">
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+
+        <Style Selector="Grid#LayoutRoot.medium UniformGrid#ModeCardsGrid, Grid#LayoutRoot.expanded UniformGrid#ModeCardsGrid">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="Grid#LayoutRoot.compact UniformGrid#ModeCardsGrid">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <Grid x:Name="LayoutRoot"
+              RowDefinitions="Auto, *"
+              RowSpacing="16"
+              Margin="16,20"
+              MaxWidth="880"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Top">
+            <Interaction.Behaviors>
+                <sharedBehaviors:WindowSizeClassBehavior />
+            </Interaction.Behaviors>
+
+            <StackPanel Grid.Row="0" Spacing="6">
+                <TextBlock Text="Bạn muốn xếp lịch theo cách nào?"
+                           Classes="mobile-headline" />
+                <TextBlock Text="Chọn chế độ tự động lấy từ kế hoạch học tập hoặc tự tìm và chọn từng nhóm học phần."
+                           Classes="mobile-subtitle" />
+            </StackPanel>
+
+            <UniformGrid x:Name="ModeCardsGrid"
+                         Grid.Row="1"
+                         Columns="1"
+                         Margin="-6,0"
+                         HorizontalAlignment="Stretch"
+                         VerticalAlignment="Top">
+                <!-- Xếp lịch nhanh -->
+                <Button Classes="selection-card"
+                        Command="{Binding QuickSelectionCommand}">
+                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
+                        <Border Grid.Column="0"
+                                Width="52"
+                                Height="52"
+                                CornerRadius="14"
+                                Background="{DynamicResource PrimaryContainerBrush}"
+                                VerticalAlignment="Top">
+                            <materialIcons:MaterialIcon Kind="LightningBolt"
+                                                        Width="26"
+                                                        Height="26"
+                                                        Foreground="{DynamicResource OnPrimaryContainerBrush}"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1"
+                                    Spacing="6"
+                                    VerticalAlignment="Center">
+                            <WrapPanel Orientation="Horizontal">
+                                <TextBlock Text="Xếp lịch nhanh"
+                                           Classes="mobile-title"
+                                           Margin="0,0,8,0"
+                                           VerticalAlignment="Center" />
+                                <Border Background="{DynamicResource PrimaryContainerBrush}"
+                                        CornerRadius="6"
+                                        Padding="8,2"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="Nhanh"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                                </Border>
+                            </WrapPanel>
+                            <TextBlock Text="Hệ thống tự lấy môn từ kế hoạch học tập của bạn và đề xuất các phương án thời khóa biểu tối ưu."
+                                       Classes="mobile-subtitle" />
+                        </StackPanel>
+
+                        <materialIcons:MaterialIcon Grid.Column="2"
+                                                    Kind="ChevronRight"
+                                                    Width="22"
+                                                    Height="22"
+                                                    Foreground="{DynamicResource SubTextColor}"
+                                                    VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+
+                <!-- Tự chọn thủ công -->
+                <Button Classes="selection-card"
+                        Command="{Binding ManualSelectionCommand}">
+                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
+                        <Border Grid.Column="0"
+                                Width="52"
+                                Height="52"
+                                CornerRadius="14"
+                                Background="{DynamicResource SurfaceTonalBrush}"
+                                VerticalAlignment="Top">
+                            <materialIcons:MaterialIcon Kind="Tune"
+                                                        Width="26"
+                                                        Height="26"
+                                                        Foreground="{DynamicResource PrimaryBrush}"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1"
+                                    Spacing="6"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="Tự chọn thủ công"
+                                       Classes="mobile-title" />
+                            <TextBlock Text="Tự tìm kiếm mã học phần, lọc nhóm còn chỗ trống và sắp xếp theo danh sách môn bạn muốn."
+                                       Classes="mobile-subtitle" />
+                        </StackPanel>
+
+                        <materialIcons:MaterialIcon Grid.Column="2"
+                                                    Kind="ChevronRight"
+                                                    Width="22"
+                                                    Height="22"
+                                                    Foreground="{DynamicResource SubTextColor}"
+                                                    VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+            </UniformGrid>
+        </Grid>
+    </ScrollViewer>
+</rxui:ReactiveUserControl>

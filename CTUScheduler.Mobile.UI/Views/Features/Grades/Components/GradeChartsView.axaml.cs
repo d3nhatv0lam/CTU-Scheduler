@@ -1,0 +1,43 @@
+using Avalonia.Controls;
+using Avalonia.Data.Converters;
+using Avalonia.Interactivity;
+using CTUScheduler.Presentation.Features.Grades.ViewModels.Components;
+using ReactiveUI.Avalonia;
+
+namespace CTUScheduler.Mobile.UI.Views.Features.Grades.Components;
+
+public partial class GradeChartsView : ReactiveUserControl<GradeChartsViewModel>
+{
+    public static readonly FuncMultiValueConverter<object?, bool> IsSameOptionConverter =
+        new(values =>
+        {
+            using var enumerator = values.GetEnumerator();
+            if (!enumerator.MoveNext())
+                return false;
+            object? first = enumerator.Current;
+            if (!enumerator.MoveNext())
+                return false;
+            object? second = enumerator.Current;
+            return first is not null && Equals(first, second);
+        });
+
+    public GradeChartsView()
+    {
+        InitializeComponent();
+    }
+
+    private void OnOpenCourseFilterSheetClick(object? sender, RoutedEventArgs e)
+    {
+        CourseFilterSheet.Open();
+    }
+
+    private void OnSelectCourseFilterOptionClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: SemesterFilterOption option } && ViewModel is not null)
+        {
+            ViewModel.SelectedCourseFilter = option;
+        }
+
+        CourseFilterSheet.Close();
+    }
+}
