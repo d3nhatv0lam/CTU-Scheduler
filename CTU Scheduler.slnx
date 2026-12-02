@@ -5,7 +5,10 @@
   <Folder Name="/Tests/">
     <Project Path="tests/CTUScheduler.Tests/CTUScheduler.Tests.csproj" />
   </Folder>
+  <Project Path="CTUScheduler.Android/CTUScheduler.Android.csproj" />
   <Project Path="CTUScheduler.Desktop.UI/CTUScheduler.Desktop.UI.csproj" />
   <Project Path="CTUScheduler.Desktop/CTUScheduler.Desktop.csproj" />
+  <Project Path="CTUScheduler.Mobile.UI/CTUScheduler.Mobile.UI.csproj" />
+  <Project Path="CTUScheduler.iOS/CTUScheduler.iOS.csproj" />
   <Project Path="CTUScheduler/CTUScheduler.csproj" />
 </Solution>
