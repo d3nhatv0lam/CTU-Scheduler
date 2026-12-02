@@ -2,6 +2,7 @@ using System;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using CTUScheduler.Presentation.Features.Scheduling.Models;
@@ -14,6 +15,19 @@ namespace CTUScheduler.Mobile.UI.Views.Features.Scheduling.Steps;
 
 public partial class TimetableSchedulerView : ReactiveUserControl<TimetableSchedulerViewModel>
 {
+    public static readonly FuncMultiValueConverter<object?, bool> IsSamePresetConverter =
+        new(values =>
+        {
+            using var enumerator = values.GetEnumerator();
+            if (!enumerator.MoveNext())
+                return false;
+            object? first = enumerator.Current;
+            if (!enumerator.MoveNext())
+                return false;
+            object? second = enumerator.Current;
+            return first is not null && Equals(first, second);
+        });
+
     private bool? _isCompactLayout;
     private bool _isGenerating;
     private bool _hasNoResults;

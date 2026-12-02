@@ -77,23 +77,6 @@
             <Setter Property="Grid.Column" Value="0" />
             <Setter Property="Grid.ColumnSpan" Value="2" />
         </Style>
-
-        <Style Selector="Button.SheetOptionButton">
-            <Setter Property="MinHeight" Value="48" />
-            <Setter Property="Padding" Value="14,10" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Button.SheetOptionButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
-        </Style>
-        <Style Selector="Button.SheetOptionButton:pressed">
-            <Setter Property="Opacity" Value="0.78" />
-        </Style>
     </rxui:ReactiveUserControl.Styles>
 
     <Panel>
@@ -443,7 +426,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:SemesterFilterOption">
                             <StackPanel Spacing="2" Margin="0,2">
-                                <Button Classes="SheetOptionButton"
+                                <Button Classes="sheet-option-row"
                                         Click="OnSelectCourseFilterOptionClick">
                                     <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
                                         <TextBlock Grid.Column="0"
@@ -471,7 +454,7 @@
                                               Margin="16,0,0,4">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:SemesterFilterOption">
-                                            <Button Classes="SheetOptionButton"
+                                            <Button Classes="sheet-option-row"
                                                     Click="OnSelectCourseFilterOptionClick">
                                                 <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
                                                     <TextBlock Grid.Column="0"

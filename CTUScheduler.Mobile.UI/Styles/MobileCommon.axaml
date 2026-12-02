@@ -302,6 +302,83 @@
         <Setter Property="Opacity" Value="0.82" />
     </Style>
 
+    <!-- ================= ADAPTIVE SHEET ACTION & OPTION BUTTONS ================= -->
+    <Style Selector="Button.sheet-preset-card">
+        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.sheet-preset-card /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.sheet-preset-card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceTonalBrush}" />
+    </Style>
+    <Style Selector="Button.sheet-preset-card:pressed">
+        <Setter Property="Opacity" Value="0.78" />
+    </Style>
+    <Style Selector="Button.sheet-preset-card.active">
+        <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.sheet-preset-card.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+    </Style>
+
+    <Style Selector="Button.sheet-action-row">
+        <Setter Property="MinHeight" Value="54" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.sheet-action-row /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.sheet-action-row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.sheet-action-row:pressed">
+        <Setter Property="Opacity" Value="0.76" />
+    </Style>
+
+    <Style Selector="Button.sheet-option-row">
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.sheet-option-row /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.sheet-option-row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.sheet-option-row:pressed">
+        <Setter Property="Opacity" Value="0.78" />
+    </Style>
+
     <!-- ================= ADAPTIVE SHEET OVERLAY CHROME ================= -->
     <Style Selector="u|CustomDrawerControl.adaptive-sheet">
         <Setter Property="Background" Value="Transparent" />

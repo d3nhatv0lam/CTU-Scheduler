@@ -121,20 +121,6 @@
         <Style Selector="Button.preview-tap-btn:pressed">
             <Setter Property="Opacity" Value="0.78" />
         </Style>
-
-        <Style Selector="Button.SheetPresetButton">
-            <Setter Property="MinHeight" Value="54" />
-            <Setter Property="Padding" Value="14,10" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Button.SheetPresetButton:pressed">
-            <Setter Property="Opacity" Value="0.78" />
-        </Style>
     </rxui:ReactiveUserControl.Styles>
 
     <Panel>
@@ -564,10 +550,10 @@
                           Margin="16,4,16,20">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="schedulingModels:SchedulingPreset">
-                        <Button Classes="SheetPresetButton"
+                        <Button Classes="sheet-preset-card"
                                 Margin="0,0,0,8"
                                 Click="OnSelectPresetClick">
-                            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
+                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <materialIcons:MaterialIcon Grid.Column="0"
                                                             Kind="{Binding ., Mode=OneTime, Converter={x:Static local:SchedulingConverters.PresetIcon}}"
                                                             Width="22"
@@ -580,6 +566,19 @@
                                     <TextBlock Text="{Binding Description, Mode=OneTime}"
                                                Classes="mobile-caption" />
                                 </StackPanel>
+                                <materialIcons:MaterialIcon Grid.Column="2"
+                                                            Kind="Check"
+                                                            Width="20"
+                                                            Height="20"
+                                                            Foreground="{DynamicResource PrimaryBrush}"
+                                                            VerticalAlignment="Center">
+                                    <materialIcons:MaterialIcon.IsVisible>
+                                        <MultiBinding Converter="{x:Static stepViews:TimetableSchedulerView.IsSamePresetConverter}">
+                                            <Binding Path="." Mode="OneWay" />
+                                            <Binding Path="$parent[stepViews:TimetableSchedulerView].((stepVms:TimetableSchedulerViewModel)DataContext).SelectedPreset" Mode="OneWay" />
+                                        </MultiBinding>
+                                    </materialIcons:MaterialIcon.IsVisible>
+                                </materialIcons:MaterialIcon>
                             </Grid>
                         </Button>
                     </DataTemplate>

@@ -101,23 +101,6 @@
         <Style Selector="Button.timetable-card-tap:pressed">
             <Setter Property="Opacity" Value="0.78" />
         </Style>
-
-        <Style Selector="Button.SheetActionRow">
-            <Setter Property="MinHeight" Value="52" />
-            <Setter Property="Padding" Value="16,12" />
-            <Setter Property="CornerRadius" Value="0" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Button.SheetActionRow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
-        </Style>
-        <Style Selector="Button.SheetActionRow:pressed">
-            <Setter Property="Opacity" Value="0.76" />
-        </Style>
     </rxui:ReactiveUserControl.Styles>
 
     <Panel>
@@ -429,9 +412,8 @@
             <StackPanel Spacing="12" Margin="16,4,16,20">
                 <Border Classes="FlatGroupCard">
                     <StackPanel>
-                        <Button Classes="SheetActionRow"
-                                Command="{Binding ReloadAllTimetableCommand}"
-                                Click="OnActionSheetItemClick">
+                        <Button Classes="sheet-action-row"
+                                Click="OnReloadAllFromSheetClick">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
                                 <icon:MaterialIcon Grid.Column="0"
                                                    Kind="Reload"
@@ -450,15 +432,8 @@
 
                         <Border Classes="DividerHairline" Margin="16,0" />
 
-                        <Button Classes="SheetActionRow"
-                                Click="OnActionSheetItemClick">
-                            <Interaction.Behaviors>
-                                <ButtonOpenFilePickerBehavior
-                                    Title="Nạp dữ liệu thời khóa biểu"
-                                    AllowMultiple="False"
-                                    FileTypeFilter="JSON Files|*.json"
-                                    Command="{Binding LoadScheduleCommand}" />
-                            </Interaction.Behaviors>
+                        <Button Classes="sheet-action-row"
+                                Click="OnLoadJsonFromSheetClick">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
                                 <icon:MaterialIcon Grid.Column="0"
                                                    Kind="Upload"
@@ -477,15 +452,8 @@
 
                         <Border Classes="DividerHairline" Margin="16,0" />
 
-                        <Button Classes="SheetActionRow"
-                                Click="OnActionSheetItemClick">
-                            <Interaction.Behaviors>
-                                <ButtonSaveFilePickerBehavior
-                                    Title="Lưu dữ liệu thời khóa biểu"
-                                    FileTypeChoices="JSON Files|*.json"
-                                    SuggestedFileName="Thời khóa biểu - CTU Scheduler"
-                                    Command="{Binding SaveScheduleCommand}" />
-                            </Interaction.Behaviors>
+                        <Button Classes="sheet-action-row"
+                                Click="OnSaveJsonFromSheetClick">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
                                 <icon:MaterialIcon Grid.Column="0"
                                                    Kind="Download"
