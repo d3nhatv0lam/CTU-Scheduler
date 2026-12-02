@@ -1,54 +1,20 @@
 ---
-description: "Guidelines for task planning, Implementation Plan Artifacts, long-running multi-phase workflow management, and persistent workspace plans in docs/plans/."
+description: "Two-tier task planning, Implementation Plan Artifacts, atomic commit-sized sub-tasks, checkpoints, and state drift recovery in docs/plans/."
 trigger: model_decision
 ---
 
-# Long-Running Task Planning & Artifact Management
+# Task Planning & State Management
 
 ## 1. Two-Tier Planning Mechanism
+- **Simple Tasks** (typos, renames, localized single-file fixes): Execute directly after a one-sentence intent note; never create plan files.
+- **Tier 1 — Implementation Plan Artifact**: Required for multi-layer, multi-file, architectural, high-risk, or ambiguous tasks. Present for user review and approval before editing source files.
+- **Tier 2 — Workspace Plan (`docs/plans/<YYYY-MM-DD-task-name>.md`)**: Required for long-running, multi-phase tasks spanning sessions. Serves as durable state tracking across context boundaries.
 
-- **Tier 1 — Implementation Plan Artifact (Interactive Review)**:
-  - Applies to: Multi-layer, multi-file, architectural, high-risk, or ambiguous tasks.
-  - Purpose: Present a structured implementation plan for the user to review, critique, and approve (Proceed button) before touching code.
-- **Tier 2 — Workspace Plan (Durable State Tracking)**:
-  - Applies to: Long-running, multi-phase tasks spanning across sessions or context boundaries.
-  - Storage location: `docs/plans/<task-name>.md` inside the repository.
-  - Purpose: Durable source of truth recording task progress, architectural decisions, checkpoints, and remaining work across chat sessions.
+## 2. Atomic Sub-Task Decomposition
+- Decompose every complex plan into **atomic, commit-sized sub-tasks**. Each sub-task must represent one cohesive, independently buildable and testable change (never lump multi-feature waves of dozens of files into a single step).
+- Standard `docs/plans/` sections: (1) Objective & acceptance criteria, (2) Architectural decisions, (3) Ordered atomic sub-tasks with target files, (4) Risks & open questions, (5) Build/test verification commands, (6) Live progress checklist.
 
-## 2. Activation Criteria
-
-- **Simple, Clear Tasks** (typo fixes, renaming, localized single-file bug fixes): Execute directly after a one-sentence intent summary. Never create artifacts or workspace plans for trivial tasks.
-- **Complex Tasks**: Create an Implementation Plan Artifact before coding. If the task spans multiple sessions, maintain a corresponding workspace plan under `docs/plans/`.
-
-## 3. Workspace Plan Structure
-
-A standard workspace plan under `docs/plans/` contains:
-1. Objective, scope, and acceptance criteria.
-2. Architectural decisions and technical rationale.
-3. Ordered task list grouped into clear phases.
-4. Affected files and components.
-5. Risks, constraints, and open questions.
-6. Verification commands (build/test) and expected outcomes.
-7. Progress checklist and remaining items.
-
-## 4. Context Management & State Drift Recovery
-
-- **Resuming Protocol**:
-  - When resuming a task from a prior session, the agent **must re-read the active workspace plan in `docs/plans/` and inspect current source code**, never relying exclusively on conversation history.
-  - Maintain a concise progress summary in active context.
-- **Situation A: Missing Workspace Plan**:
-  - If requested to resume a task but no plan exists in `docs/plans/`:
-  - Never speculate or invent past decisions.
-  - Inspect git history (`git log`, `git status`, recent diffs) and related code.
-  - Transparently report to the user what was determined and what remains unknown before proceeding.
-- **Situation B: State Drift (Code Differs from Plan)**:
-  - If the workspace plan records a state that contradicts actual source code:
-  - Stop and do not blindly follow the outdated checklist.
-  - Reconcile using `git diff`, current code, and build/test status.
-  - Update the workspace plan to match ground reality before starting the next phase.
-
-## 5. Phase Checkpoints
-
-- Update the plan file upon completing each meaningful phase.
-- Record actual implementation results, build/test output, deviations, and remaining tasks.
-- Never mark a task complete without verifying all acceptance criteria.
+## 3. Checkpoints & State Drift Recovery
+- **Sub-Task Checkpoints**: Run required build/tests upon finishing **each atomic sub-task**. If the user authorized auto-commit, create that sub-task's atomic commit (`git add <subtask-files>`) immediately before starting the next sub-task; otherwise update progress cleanly for user trace.
+- **Resuming Across Sessions**: Always re-read the active `docs/plans/` file and inspect current code/`git status`/`git log`—never rely on chat memory alone.
+- **Missing Plan or State Drift**: If no plan exists when asked to resume, inspect git history/code and report known vs. unknown state before acting. If source code contradicts the plan checklist, stop, reconcile via `git diff` + build/test, and update the plan to match ground reality first.

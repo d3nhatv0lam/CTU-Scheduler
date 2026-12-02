@@ -161,8 +161,7 @@ Dự án áp dụng **Clean Architecture** để quản lý mã nguồn và ứn
 * **Core Layer:** Chứa thuật toán xếp lịch nhanh, tối ưu bộ nhớ.
 * **AppServices Layer:** Quản lý luồng hoạt động chính và lưu trữ tiến độ xếp lịch.
 * **Infrastructure Layer:** Xử lý kết nối hệ thống trường (đăng nhập, lấy dữ liệu API) và đọc file PDF kế hoạch học tập.
-* **Presentation Layer:** Giao diện đa nền tảng xây dựng bằng **Avalonia UI** (kèm thư viện Semi.Avalonia & Irihi.Ursa),
-  tối ưu CPU.
+* **Presentation & Platform Heads:** Tách bạch tầng `Presentation` dùng chung với thư viện giao diện theo nền tảng (`CTUScheduler.Desktop.UI` dùng Semi.Avalonia & Irihi.Ursa; `CTUScheduler.Mobile.UI` thích ứng Material 3 / iOS HIG cho `Android` & `iOS`) xây dựng trên **Avalonia UI**.
 
 ## <a id="certification"></a> Biên bản họp hội đồng
 

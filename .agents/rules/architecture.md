@@ -1,56 +1,30 @@
 ---
-description: "Clean Architecture layer conventions, namespace boundaries, ReactiveUI MVVM, DI lifetimes, OperationResult error handling, and schedule logic preservation."
+description: "Multi-head Clean Architecture invariants, Core independence, ReactiveUI MVVM, DI lifetimes, OperationResult, schedule preservation, and targeted doc sync."
 trigger: model_decision
 ---
 
 # Architecture & Structural Constraints
 
 ## 1. Architectural Invariants (Strictly Enforced)
+Adjust only with explicit architectural rationale and user approval.
 
-Enforced across all routine work. Adjust only with an explicit architectural decision, user approval, and documented rationale.
+- **Dependency Direction**: `Heads (Desktop / Android / iOS) → Platform UI (Desktop.UI / Mobile.UI) → Shared Presentation → AppServices → Core ← Infrastructure`. Enforced across both `.csproj` references (`CTU Scheduler.slnx`) and namespaces (`CTUScheduler.<Layer>.<Area>`).
+- **Core Independence**: `Core` contains domain logic, models, algorithms, and interfaces only. Never reference Avalonia, ReactiveUI, concrete Infrastructure (HTTP, PDF, Excel), or DI containers.
+- **Cross-Platform Presentation**: Shared `Presentation` inside `CTUScheduler` must stay OS-agnostic; keep Windows/Velopack/Android/iOS-specific packages and controls inside `Desktop.UI`, `Mobile.UI`, or the respective head project.
+- **Dependency Injection**: Constructor injection is mandatory. Strictly forbid Service Locator (`App.Current.Services` or static resolvers).
+- **Scheduling Logic Preservation**: Protect `Core/Models/Academic/`, `IScheduleScorer`, and `ScheduleValidator`. Never touch on unrelated tasks; bug fixes require minimal scope + regression tests; refactors must preserve 100% behavior; scoring/algorithm changes require explicit user requirements + empirical verification.
 
-- **Business Dependency Direction**: `Desktop → Presentation → AppServices → Core ← Infrastructure`.
-  - This is an architectural invariant, independent of whether layers currently reside within a single `CTUScheduler.csproj` (enforced via namespaces: `CTUScheduler.<Layer>.<Area>`) or are split into separate `.csproj` projects in the future.
-  - If layers are separated into individual projects later, project references must continue enforcing this exact dependency direction.
-  - Layer responsibilities remain unchanged regardless of project packaging.
-- **Core Independence**:
-  - `Core` contains only business domain logic, models, algorithms, and abstract interfaces.
-  - Never depend on UI frameworks (Avalonia), MVVM libraries (ReactiveUI), concrete Infrastructure implementations (HTTP, PDF, Excel), or DI containers.
-  - Pure domain or mathematical libraries are permitted if technically justified without violating framework independence.
-- **Dependency Injection**:
-  - Constructor injection is mandatory.
-  - The Service Locator pattern is strictly forbidden (no static access via `App.Current.Services` or static accessors to resolve dependencies).
-- **Preservation of Scheduling Logic**:
-  - Protect the correctness and domain behavior of scheduling algorithms in `Core/Models/Academic/`, `IScheduleScorer`, and `ScheduleValidator`.
-  - *Unrelated tasks*: Never modify or refactor scheduling algorithm files.
-  - *Bug fixes*: Permitted within the minimal required scope; must include regression tests.
-  - *Refactoring*: Permitted only when preserving 100% of business behavior and existing test outcomes.
-  - *Algorithm / scoring / priority changes*: Require explicit user requirements and empirical verification.
+## 2. Project Conventions
+- **Composition Roots**: Each platform head (`CTUScheduler.Desktop`, `CTUScheduler.Android`, `CTUScheduler.iOS`) acts as its platform's Composition Root and wires DI via layer extensions (`AddAppServices()`, `AddInfrastructure()`, `AddSharedPresentation()`, `AddDesktopUi()` / `AddMobileUi()`).
+- **DI Lifetimes**: `Singleton` for stores (`PlannedCourseStore`, `TuitionFeeStore`, `CtuSessionStore`, `TeachingPlanStore`) and `AppState`; `Transient` for stateless Use Cases and ViewModels; `IHttpClientFactory` manages HTTP clients/handlers; `Scoped` where isolated worker/session scopes justify it.
+- **Navigation**: Route through `INavigationRegionManager` (and `IBackNavigationCoordinator` for system/hardware back); do not call `Router.Navigate` directly unless modifying navigation infrastructure.
+- **Error Handling**: Use `OperationResult` (`Core/Models/Shared/Results/`) for expected domain failures (schedule conflicts, full classes, invalid inputs). Reserve specific Exceptions for unrecoverable technical/IO faults; never use empty `catch {}` or swallow exceptions silently.
+- **ReactiveUI & MVVM**: Inherit `ViewModelBase` or `SessionSyncViewModelBase`, use `[Reactive]` / `[ObservableAsProperty]`, keep Views free of business logic, never reference Avalonia `Control` types in ViewModels, and dispose lifecycle-tied Rx subscriptions via `.DisposeWith(_disposables)`.
 
-## 2. Project Conventions (Default Patterns)
-
-Applied by default; adaptable when there is a clear technical justification.
-
-- **Composition Root**:
-  - `Desktop` acts as the Composition Root and is permitted to reference `Infrastructure` to configure the DI container. The layered dependency diagram does not prohibit DI bootstrapping at the Composition Root.
-  - Each layer encapsulates its DI registrations via extension methods (e.g., `AddAppServices()`, `AddInfrastructure()`).
-- **DI Lifetimes**:
-  - Defaults: `Singleton` for data stores (`PlannedCourseStore`, `TuitionFeeStore`, `CtuSessionStore`, `TeachingPlanStore`) and `AppState`; `Transient` for stateless Use Case services and ViewModels.
-  - HTTP clients and delegating handlers follow `IHttpClientFactory` lifecycle management; do not impose standard lifetime rules onto them.
-  - `Scoped` is not forbidden if a legitimate future use case arises (e.g., background worker scopes or isolated sessions).
-- **Navigation**:
-  - `INavigationRegionManager` is the default navigation convention; do not call `Router.Navigate` directly. This does not prevent upgrading navigation architecture when required.
-- **Error Handling & OperationResult**:
-  - `OperationResult` (in `Core/Models/Shared/Results/`) is the default mechanism for expected domain failures (e.g., schedule conflicts, full classes, invalid input data).
-  - Do not force unexpected technical faults or catastrophic infrastructure failures into Result objects; standard Exceptions remain the appropriate mechanism for unrecoverable errors (network drops, disk I/O errors, crashes).
-  - Catch specific exceptions; never use empty `catch {}` blocks or swallow exceptions silently.
-
-## 3. Contextual Recommendations (Flexible Guidelines)
-
-Applied flexibly based on situational context.
-
-- **ReactiveUI & MVVM**:
-  - ViewModels inherit from `ViewModelBase` or `SessionSyncViewModelBase`.
-  - Use ReactiveUI Source Generators (`[Reactive]`, `[ObservableAsProperty]`).
-  - Views contain no business logic (initialization only); ViewModels never reference Avalonia `Control` types directly.
-  - Rx Subscriptions: Use `.DisposeWith(_disposables)` when a subscription lifecycle must bind to the ViewModel/Component lifecycle. Do not force onto self-completing observables or singletons with dedicated disposal lifecycles (`ICleanup`).
+## 3. Targeted Documentation Sync (Structural Changes Only)
+- **Trigger Gate**: Check documentation **only** when modifying `.slnx` projects, layer boundaries, DI/Navigation/`OperationResult` contracts, build/run commands, design tokens, or supported platforms. Skip completely on routine features and bug fixes.
+- **Targeted Sync Map** (read only affected sections, never scan all docs):
+  - `.slnx`, layers, DI, Navigation, build commands → `.agents/rules/architecture.md`, `CONTRIBUTING.md` (*Quy tắc kiến trúc* / *Bắt đầu nhanh*), `README.md` (*Kiến trúc* / *Cài đặt*).
+  - Theme tokens, surfaces, layout primitives → `DESIGN.md`.
+  - Platform support or product positioning → `PRODUCT.md`.
+  - `AGENTS.md` impact → propose updates and obtain maintainer approval before editing; never modify `LICENSE` or `TERMS.md` without explicit consent.
