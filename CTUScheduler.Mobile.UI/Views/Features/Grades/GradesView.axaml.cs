@@ -13,12 +13,12 @@ namespace CTUScheduler.Mobile.UI.Views.Features.Grades;
 
 public partial class GradesView : ReactiveUserControl<GradesViewModel>
 {
-    public static IReadOnlyList<string> GradeTabs { get; } = ["Bảng điểm", "Biểu đồ"];
-
-    public static readonly FuncValueConverter<int, bool> IsTranscriptTabConverter =
-        new(index => index == 0);
+    public static IReadOnlyList<string> GradeTabs { get; } = ["Biểu đồ", "Bảng điểm"];
 
     public static readonly FuncValueConverter<int, bool> IsChartsTabConverter =
+        new(index => index == 0);
+
+    public static readonly FuncValueConverter<int, bool> IsTranscriptTabConverter =
         new(index => index == 1);
 
     public GradesView()

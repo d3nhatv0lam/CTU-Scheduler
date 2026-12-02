@@ -126,13 +126,54 @@ public class GradeChartsTests
         vm.IsDistributionByCredits.Should().BeFalse();
 
         vm.SemesterTrends.Should().HaveCount(2);
+        vm.ShowMobileTrendRangeToggle.Should().BeFalse();
         vm.DistributionItems.Should().NotBeEmpty();
         vm.MobileDistributionSeries.Should().NotBeEmpty();
+        vm.MobileGpaSeries.Should().HaveCount(2);
         vm.MobileCreditSeries.Should().HaveCount(2);
+        vm.MobileConductSeries.Should().ContainSingle();
         vm.FilteredCourseScorePoints.Should().HaveCount(4);
         vm.MobileTrendChartWidth.Should().BeGreaterThanOrEqualTo(310);
 
         themeSubject.OnNext(AppTheme.Dark);
         vm.HasGpaData.Should().BeTrue();
+    }
+
+    [Fact]
+    public void GradeChartsViewModel_WhenMoreThanSixSemesters_SupportsMobileRecentRangeToggleWithoutAffectingDesktop()
+    {
+        var semesters = new List<SemesterGrade>();
+        for (int i = 0; i < 8; i++)
+        {
+            int year = 2022 + (i / 2);
+            int term = (i % 2) + 1;
+            var courses = new List<CourseGrade>
+            {
+                new(1, $"CT10{i}", $"Học phần {i}", false, "01", 3, "A", GradeLetter.A, 9.0, null, true)
+            };
+            semesters.Add(new SemesterGrade(year, term, courses, new SemesterGradeSummary(3, (i + 1) * 3, 3.6, 3.6, 85)));
+        }
+
+        var transcript = new GradeTranscript(semesters, new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero));
+        using var themeSubject = new Subject<AppTheme>();
+        var themeService = Substitute.For<IThemeService>();
+        themeService.CurrentTheme.Returns(AppTheme.Light);
+        themeService.ThemeChanged.Returns(themeSubject);
+
+        using var vm = new GradeChartsViewModel(themeService);
+        vm.UpdateTranscript(transcript);
+
+        vm.ShowMobileTrendRangeToggle.Should().BeTrue();
+        vm.GpaXAxes[0].Labels.Should().HaveCount(8);
+        vm.MobileGpaXAxes[0].Labels.Should().HaveCount(8);
+
+        vm.IsMobileRecentRangeOnly = true;
+
+        vm.GpaXAxes[0].Labels.Should().HaveCount(8);
+        vm.CreditXAxes[0].Labels.Should().HaveCount(8);
+        vm.ConductXAxes[0].Labels.Should().HaveCount(8);
+        vm.MobileGpaXAxes[0].Labels.Should().HaveCount(6);
+        vm.MobileCreditXAxes[0].Labels.Should().HaveCount(6);
+        vm.MobileConductXAxes[0].Labels.Should().HaveCount(6);
     }
 }

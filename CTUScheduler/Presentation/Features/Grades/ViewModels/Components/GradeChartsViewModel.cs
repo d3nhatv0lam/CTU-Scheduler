@@ -60,12 +60,16 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
     [Reactive] private SolidColorPaint _tooltipBackgroundPaint = CreatePaint("#FFFFFF");
 
     // Mobile-native adaptive chart properties (keep Desktop properties untouched above)
+    [Reactive] private bool _isMobileRecentRangeOnly;
+    [Reactive] private bool _showMobileTrendRangeToggle;
     [Reactive] private IReadOnlyList<SemesterTrendPoint> _semesterTrends = [];
     [Reactive] private IReadOnlyList<LetterDistributionPoint> _distributionItems = [];
     [Reactive] private IReadOnlyList<CourseScorePoint> _filteredCourseScorePoints = [];
     [Reactive] private double _mobileTrendChartWidth = 310;
     [Reactive] private double _mobileConductChartWidth = 310;
+    [Reactive] private ISeries[] _mobileGpaSeries = [];
     [Reactive] private ISeries[] _mobileCreditSeries = [];
+    [Reactive] private ISeries[] _mobileConductSeries = [];
     [Reactive] private Axis[] _mobileGpaXAxes = [];
     [Reactive] private Axis[] _mobileCreditXAxes = [];
     [Reactive] private Axis[] _mobileCreditYAxes = [];
@@ -87,6 +91,14 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
                 themeStream,
                 (transcript, theme) => (transcript, theme))
             .Subscribe(x => RebuildTrendAndThemeCharts(x.transcript, x.theme))
+            .DisposeWith(_disposables);
+
+        Observable.CombineLatest(
+                _transcriptSubject,
+                this.WhenAnyValue(x => x.IsMobileRecentRangeOnly),
+                themeStream,
+                (transcript, recentOnly, theme) => (transcript, recentOnly, theme))
+            .Subscribe(x => RebuildMobileTrendCharts(x.transcript, x.recentOnly, x.theme))
             .DisposeWith(_disposables);
 
         Observable.CombineLatest(
@@ -184,55 +196,24 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
             GpaSeries = [];
             GpaXAxes = [];
             GpaYAxes = [];
-            MobileGpaXAxes = [];
 
             HasCreditData = false;
             CreditSeries = [];
             CreditXAxes = [];
             CreditYAxes = [];
-            MobileCreditSeries = [];
-            MobileCreditXAxes = [];
-            MobileCreditYAxes = [];
 
             HasConductData = false;
             ConductSeries = [];
             ConductXAxes = [];
             ConductYAxes = [];
-            MobileConductXAxes = [];
-            MobileTrendChartWidth = 310;
-            MobileConductChartWidth = 310;
             return;
         }
 
         var labels = trends.Select(t => t.ShortLabel).ToArray();
-        var mobileLabels = trends.Select(FormatCompactSemesterLabel).ToArray();
-        MobileTrendChartWidth = Math.Max(310, trends.Count * 62);
 
-        // 1. Xu hướng GPA
+        // 1. Xu hướng GPA (Desktop)
         HasGpaData = true;
-        GpaSeries =
-        [
-            new ColumnSeries<double>
-            {
-                Name = "ĐTB học kỳ",
-                Values = trends.Select(t => t.SemesterGpa).ToArray(),
-                Fill = CreatePaint(palette.PrimaryHex),
-                MaxBarWidth = 26,
-                YToolTipLabelFormatter = p => $"{p.Coordinate.PrimaryValue:0.00}"
-            },
-            new LineSeries<double>
-            {
-                Name = "ĐTB tích lũy",
-                Values = trends.Select(t => t.CumulativeGpa).ToArray(),
-                Stroke = CreatePaint(palette.AccentHex, 3),
-                Fill = null,
-                GeometrySize = 8,
-                GeometryFill = CreatePaint(palette.SurfaceHex),
-                GeometryStroke = CreatePaint(palette.AccentHex, 2.5f),
-                LineSmoothness = 0.25,
-                YToolTipLabelFormatter = p => $"{p.Coordinate.PrimaryValue:0.00}"
-            }
-        ];
+        GpaSeries = BuildGpaSeries(trends, palette, maxBarWidth: 26, geometrySize: 8);
         GpaXAxes =
         [
             new Axis
@@ -240,18 +221,6 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
                 Labels = labels,
                 LabelsPaint = CreatePaint(palette.SubTextHex),
                 LabelsRotation = labels.Length > 6 ? -20 : 0,
-                MinStep = 1,
-                ForceStepToMin = true
-            }
-        ];
-        MobileGpaXAxes =
-        [
-            new Axis
-            {
-                Labels = mobileLabels,
-                LabelsPaint = CreatePaint(palette.SubTextHex),
-                TextSize = 11,
-                LabelsRotation = 0,
                 MinStep = 1,
                 ForceStepToMin = true
             }
@@ -269,7 +238,7 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
             }
         ];
 
-        // 2. Tiến độ tín chỉ (2 trục Y)
+        // 2. Tiến độ tín chỉ (Desktop - 2 trục Y)
         HasCreditData = true;
         CreditSeries =
         [
@@ -330,76 +299,14 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
                 Position = AxisPosition.End
             }
         ];
-        MobileCreditSeries =
-        [
-            new ColumnSeries<int>
-            {
-                Name = "TC kỳ",
-                Values = trends.Select(t => t.SemesterAccumulatedCredits).ToArray(),
-                Fill = CreatePaint(palette.SecondaryHex),
-                MaxBarWidth = 22,
-                YToolTipLabelFormatter = p => $"{(int)p.Coordinate.PrimaryValue} TC kỳ"
-            },
-            new LineSeries<int>
-            {
-                Name = "Tích lũy",
-                Values = trends.Select(t => t.TotalAccumulatedCredits).ToArray(),
-                Stroke = CreatePaint(palette.PrimaryHex, 3),
-                Fill = null,
-                GeometrySize = 7,
-                GeometryFill = CreatePaint(palette.SurfaceHex),
-                GeometryStroke = CreatePaint(palette.PrimaryHex, 2.5f),
-                LineSmoothness = 0.2,
-                YToolTipLabelFormatter = p => $"Tổng: {(int)p.Coordinate.PrimaryValue} TC"
-            }
-        ];
-        MobileCreditXAxes =
-        [
-            new Axis
-            {
-                Labels = mobileLabels,
-                LabelsPaint = CreatePaint(palette.SubTextHex),
-                TextSize = 11,
-                LabelsRotation = 0,
-                MinStep = 1,
-                ForceStepToMin = true
-            }
-        ];
-        MobileCreditYAxes =
-        [
-            new Axis
-            {
-                MinLimit = 0,
-                TextSize = 11,
-                LabelsPaint = CreatePaint(palette.SubTextHex),
-                SeparatorsPaint = CreatePaint(palette.SeparatorHex, 1),
-                Position = AxisPosition.Start
-            }
-        ];
 
-        // 3. Điểm rèn luyện (chỉ các kỳ có ĐRL)
+        // 3. Điểm rèn luyện (Desktop - chỉ các kỳ có ĐRL)
         var conductTrends = trends.Where(t => t.ConductScore.HasValue).ToList();
         HasConductData = conductTrends.Count > 0;
         if (conductTrends.Count > 0)
         {
             var conductLabels = conductTrends.Select(t => t.ShortLabel).ToArray();
-            var mobileConductLabels = conductTrends.Select(FormatCompactSemesterLabel).ToArray();
-            MobileConductChartWidth = Math.Max(310, conductTrends.Count * 62);
-            ConductSeries =
-            [
-                new LineSeries<int>
-                {
-                    Name = "Điểm rèn luyện",
-                    Values = conductTrends.Select(t => t.ConductScore!.Value).ToArray(),
-                    Stroke = CreatePaint(palette.GreenHex, 3),
-                    Fill = new SolidColorPaint(SKColor.Parse(palette.GreenHex).WithAlpha(45)),
-                    GeometrySize = 9,
-                    GeometryFill = CreatePaint(palette.SurfaceHex),
-                    GeometryStroke = CreatePaint(palette.GreenHex, 2.5f),
-                    LineSmoothness = 0.25,
-                    YToolTipLabelFormatter = p => $"{(int)p.Coordinate.PrimaryValue} đ"
-                }
-            ];
+            ConductSeries = BuildConductSeries(conductTrends, palette, geometrySize: 9);
             ConductXAxes =
             [
                 new Axis
@@ -409,20 +316,6 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
                     LabelsRotation = conductLabels.Length > 6 ? -20 : 0,
                     MinLimit = -0.5,
                     MaxLimit = conductLabels.Length - 0.5,
-                    MinStep = 1,
-                    ForceStepToMin = true
-                }
-            ];
-            MobileConductXAxes =
-            [
-                new Axis
-                {
-                    Labels = mobileConductLabels,
-                    LabelsPaint = CreatePaint(palette.SubTextHex),
-                    TextSize = 11,
-                    LabelsRotation = 0,
-                    MinLimit = -0.5,
-                    MaxLimit = mobileConductLabels.Length - 0.5,
                     MinStep = 1,
                     ForceStepToMin = true
                 }
@@ -445,10 +338,175 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
             ConductSeries = [];
             ConductXAxes = [];
             ConductYAxes = [];
+        }
+    }
+
+    private void RebuildMobileTrendCharts(GradeTranscript? transcript, bool recentOnly, AppTheme theme)
+    {
+        var palette = ChartPalette.ForTheme(theme);
+        var allTrends = GradeStatisticsHelper.BuildSemesterTrends(transcript);
+        ShowMobileTrendRangeToggle = allTrends.Count > 6;
+
+        if (allTrends.Count == 0)
+        {
+            MobileGpaSeries = [];
+            MobileGpaXAxes = [];
+            MobileCreditSeries = [];
+            MobileCreditXAxes = [];
+            MobileCreditYAxes = [];
+            MobileConductSeries = [];
+            MobileConductXAxes = [];
+            MobileTrendChartWidth = 310;
+            MobileConductChartWidth = 310;
+            return;
+        }
+
+        IReadOnlyList<SemesterTrendPoint> trends = SelectMobileTrends(allTrends, recentOnly);
+        string[] mobileLabels = trends.Select(FormatCompactSemesterLabel).ToArray();
+        double barWidth = ResolveMobileBarWidth(trends.Count);
+
+        MobileTrendChartWidth = Math.Max(310, trends.Count * 62);
+        MobileGpaSeries = BuildGpaSeries(trends, palette, maxBarWidth: barWidth, geometrySize: 6);
+        MobileGpaXAxes = [BuildMobileXAxis(mobileLabels, palette, includePaddingLimits: false)];
+
+        MobileCreditSeries = BuildMobileCreditSeries(trends, palette, barWidth);
+        MobileCreditXAxes = [BuildMobileXAxis(mobileLabels, palette, includePaddingLimits: false)];
+        MobileCreditYAxes =
+        [
+            new Axis
+            {
+                MinLimit = 0,
+                TextSize = 10.5,
+                LabelsPaint = CreatePaint(palette.SubTextHex),
+                SeparatorsPaint = CreatePaint(palette.SeparatorHex, 1),
+                Position = AxisPosition.Start
+            }
+        ];
+
+        var conductTrends = trends.Where(t => t.ConductScore.HasValue).ToList();
+        if (conductTrends.Count > 0)
+        {
+            string[] conductLabels = conductTrends.Select(FormatCompactSemesterLabel).ToArray();
+            MobileConductChartWidth = Math.Max(310, conductTrends.Count * 62);
+            MobileConductSeries = BuildConductSeries(conductTrends, palette, geometrySize: 6);
+            MobileConductXAxes = [BuildMobileXAxis(conductLabels, palette, includePaddingLimits: true)];
+        }
+        else
+        {
+            MobileConductSeries = [];
             MobileConductXAxes = [];
             MobileConductChartWidth = 310;
         }
     }
+
+    private static IReadOnlyList<SemesterTrendPoint> SelectMobileTrends(
+        IReadOnlyList<SemesterTrendPoint> trends,
+        bool recentOnly) =>
+        recentOnly && trends.Count > 6
+            ? trends.Skip(trends.Count - 6).ToList()
+            : trends;
+
+    private static double ResolveMobileBarWidth(int semesterCount) => semesterCount switch
+    {
+        <= 5 => 20,
+        <= 8 => 13,
+        _ => 9
+    };
+
+    private static Axis BuildMobileXAxis(string[] labels, ChartPalette palette, bool includePaddingLimits)
+    {
+        var axis = new Axis
+        {
+            Labels = labels,
+            LabelsPaint = CreatePaint(palette.SubTextHex),
+            TextSize = 10,
+            LabelsRotation = labels.Length > 6 ? -35 : 0,
+            MinStep = 1,
+            ForceStepToMin = true
+        };
+
+        if (includePaddingLimits)
+        {
+            axis.MinLimit = -0.5;
+            axis.MaxLimit = labels.Length - 0.5;
+        }
+
+        return axis;
+    }
+
+    private static ISeries[] BuildGpaSeries(
+        IReadOnlyList<SemesterTrendPoint> trends,
+        ChartPalette palette,
+        double maxBarWidth,
+        double geometrySize) =>
+    [
+        new ColumnSeries<double>
+        {
+            Name = "ĐTB học kỳ",
+            Values = trends.Select(t => t.SemesterGpa).ToArray(),
+            Fill = CreatePaint(palette.PrimaryHex),
+            MaxBarWidth = maxBarWidth,
+            YToolTipLabelFormatter = p => $"{p.Coordinate.PrimaryValue:0.00}"
+        },
+        new LineSeries<double>
+        {
+            Name = "ĐTB tích lũy",
+            Values = trends.Select(t => t.CumulativeGpa).ToArray(),
+            Stroke = CreatePaint(palette.AccentHex, 3),
+            Fill = null,
+            GeometrySize = geometrySize,
+            GeometryFill = CreatePaint(palette.SurfaceHex),
+            GeometryStroke = CreatePaint(palette.AccentHex, 2.5f),
+            LineSmoothness = 0.25,
+            YToolTipLabelFormatter = p => $"{p.Coordinate.PrimaryValue:0.00}"
+        }
+    ];
+
+    private static ISeries[] BuildMobileCreditSeries(
+        IReadOnlyList<SemesterTrendPoint> trends,
+        ChartPalette palette,
+        double maxBarWidth) =>
+    [
+        new ColumnSeries<int>
+        {
+            Name = "TC kỳ",
+            Values = trends.Select(t => t.SemesterAccumulatedCredits).ToArray(),
+            Fill = CreatePaint(palette.SecondaryHex),
+            MaxBarWidth = maxBarWidth,
+            YToolTipLabelFormatter = p => $"{(int)p.Coordinate.PrimaryValue} TC kỳ"
+        },
+        new LineSeries<int>
+        {
+            Name = "Tích lũy",
+            Values = trends.Select(t => t.TotalAccumulatedCredits).ToArray(),
+            Stroke = CreatePaint(palette.PrimaryHex, 3),
+            Fill = null,
+            GeometrySize = 6,
+            GeometryFill = CreatePaint(palette.SurfaceHex),
+            GeometryStroke = CreatePaint(palette.PrimaryHex, 2.5f),
+            LineSmoothness = 0.2,
+            YToolTipLabelFormatter = p => $"Tổng: {(int)p.Coordinate.PrimaryValue} TC"
+        }
+    ];
+
+    private static ISeries[] BuildConductSeries(
+        IReadOnlyList<SemesterTrendPoint> conductTrends,
+        ChartPalette palette,
+        double geometrySize) =>
+    [
+        new LineSeries<int>
+        {
+            Name = "Điểm rèn luyện",
+            Values = conductTrends.Select(t => t.ConductScore!.Value).ToArray(),
+            Stroke = CreatePaint(palette.GreenHex, 3),
+            Fill = new SolidColorPaint(SKColor.Parse(palette.GreenHex).WithAlpha(45)),
+            GeometrySize = geometrySize,
+            GeometryFill = CreatePaint(palette.SurfaceHex),
+            GeometryStroke = CreatePaint(palette.GreenHex, 2.5f),
+            LineSmoothness = 0.25,
+            YToolTipLabelFormatter = p => $"{(int)p.Coordinate.PrimaryValue} đ"
+        }
+    ];
 
     private void RebuildDistributionChart(GradeTranscript? transcript, bool byCredits, AppTheme theme)
     {

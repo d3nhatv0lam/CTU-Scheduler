@@ -43,6 +43,18 @@ public partial class GradeChartsView : ReactiveUserControl<GradeChartsViewModel>
         InitializeComponent();
     }
 
+    private void OnSelectAllSemestersClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not null)
+            ViewModel.IsMobileRecentRangeOnly = false;
+    }
+
+    private void OnSelectRecentSemestersClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not null)
+            ViewModel.IsMobileRecentRangeOnly = true;
+    }
+
     private void OnOpenCourseFilterSheetClick(object? sender, RoutedEventArgs e)
     {
         CourseFilterSheet.Open();
