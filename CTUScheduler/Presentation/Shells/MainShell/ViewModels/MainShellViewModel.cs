@@ -81,7 +81,10 @@ public partial class MainShellViewModel : SessionSyncViewModelBase, IScreen, IRo
 
         this.WhenAnyValue(x => x.SelectedItem)
             .WhereNotNull()
-            .Subscribe(OnNavigatePage)
+            .DistinctUntilChanged()
+            .Select(item => Observable.FromAsync(() => NavigatePageAsync(item)))
+            .Switch()
+            .Subscribe()
             .DisposeWith(Disposables);
 
         _titleHelper = this.WhenAnyValue(x => x.SelectedItem)
@@ -125,9 +128,16 @@ public partial class MainShellViewModel : SessionSyncViewModelBase, IScreen, IRo
     }
 
 
-    private void OnNavigatePage(NavigationItem item)
+    private async Task NavigatePageAsync(NavigationItem item)
     {
-        NavigationRegionManager.NavigateAndResetTo(RegionIds.Main, item.ViewModelType);
+        try
+        {
+            await NavigationRegionManager.NavigateAndResetTo(RegionIds.Main, item.ViewModelType);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Điều hướng tới trang {PageType} thất bại.", item.ViewModelType.Name);
+        }
     }
 
     protected override Task<OperationResult> ExecuteSyncTaskAsync(CancellationToken cancellationToken)

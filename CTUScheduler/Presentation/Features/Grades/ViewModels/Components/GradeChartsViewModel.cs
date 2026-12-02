@@ -60,11 +60,16 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
     [Reactive] private SolidColorPaint _tooltipBackgroundPaint = CreatePaint("#FFFFFF");
 
     // Mobile-native adaptive chart properties (keep Desktop properties untouched above)
+    private const int MobileInitialCourseScoreLimit = 12;
     [Reactive] private bool _isMobileRecentRangeOnly;
     [Reactive] private bool _showMobileTrendRangeToggle;
+    [Reactive] private bool _isMobileCourseListExpanded;
     [Reactive] private IReadOnlyList<SemesterTrendPoint> _semesterTrends = [];
     [Reactive] private IReadOnlyList<LetterDistributionPoint> _distributionItems = [];
     [Reactive] private IReadOnlyList<CourseScorePoint> _filteredCourseScorePoints = [];
+    [Reactive] private IReadOnlyList<CourseScorePoint> _visibleMobileCourseScorePoints = [];
+    [Reactive] private int _hiddenMobileCourseScoreCount;
+    [Reactive] private bool _hasMoreMobileCourseScorePoints;
     [Reactive] private double _mobileTrendChartWidth = 310;
     [Reactive] private double _mobileConductChartWidth = 310;
     [Reactive] private ISeries[] _mobileGpaSeries = [];
@@ -115,6 +120,11 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
                 themeStream,
                 (transcript, filter, theme) => (transcript, filter, theme))
             .Subscribe(x => RebuildCourseScoreChart(x.transcript, x.filter, x.theme))
+            .DisposeWith(_disposables);
+
+        this.WhenAnyValue(x => x.IsMobileCourseListExpanded)
+            .Skip(1)
+            .Subscribe(_ => UpdateMobileVisibleCourseScores())
             .DisposeWith(_disposables);
     }
 
@@ -176,7 +186,11 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
                     o.AcademicYearStart == previousSelection.AcademicYearStart &&
                     o.Term == previousSelection.Term)
             : null;
-        SelectedCourseFilter = matching ?? SemesterFilterOption.All;
+        var targetFilter = matching ?? SemesterFilterOption.All;
+        if (!Equals(SelectedCourseFilter, targetFilter))
+        {
+            SelectedCourseFilter = targetFilter;
+        }
 
         _transcriptSubject.OnNext(transcript);
     }
@@ -586,9 +600,11 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
             filter?.Term);
 
         HasCourseScoreData = points.Count > 0;
+        IsMobileCourseListExpanded = false;
         if (points.Count == 0)
         {
             FilteredCourseScorePoints = [];
+            UpdateMobileVisibleCourseScores();
             CourseScoreSeries = [];
             CourseScoreXAxes = [];
             CourseScoreYAxes = [];
@@ -599,6 +615,7 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
         // RowSeries vẽ index 0 ở dưới cùng lên trên, đảo ngược để học phần đầu khóa ở trên cùng đi dần xuống kỳ mới nhất.
         var displayPoints = points.Reverse().ToList();
         FilteredCourseScorePoints = displayPoints;
+        UpdateMobileVisibleCourseScores();
         CourseChartHeight = Math.Max(360, displayPoints.Count * 30);
 
         CourseScoreSeries =
@@ -647,6 +664,30 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
                 ForceStepToMin = true
             }
         ];
+    }
+
+    private void UpdateMobileVisibleCourseScores()
+    {
+        var all = FilteredCourseScorePoints;
+        if (all.Count == 0)
+        {
+            VisibleMobileCourseScorePoints = [];
+            HiddenMobileCourseScoreCount = 0;
+            HasMoreMobileCourseScorePoints = false;
+            return;
+        }
+
+        if (IsMobileCourseListExpanded || all.Count <= MobileInitialCourseScoreLimit)
+        {
+            VisibleMobileCourseScorePoints = all;
+            HiddenMobileCourseScoreCount = 0;
+            HasMoreMobileCourseScorePoints = false;
+            return;
+        }
+
+        VisibleMobileCourseScorePoints = all.Take(MobileInitialCourseScoreLimit).ToList();
+        HiddenMobileCourseScoreCount = all.Count - MobileInitialCourseScoreLimit;
+        HasMoreMobileCourseScorePoints = true;
     }
 
     private static string FormatCompactSemesterLabel(SemesterTrendPoint t) =>
