@@ -12,24 +12,34 @@ using ReactiveUI;
 
 namespace CTUScheduler.Mobile.UI.ViewModels;
 
-public sealed record DayAgendaOption(int AttendingDay, string ShortLabel, string FullLabel);
+public sealed class DayAgendaOption : ReactiveObject
+{
+    private bool _hasClasses;
+
+    public int AttendingDay { get; }
+    public string ShortLabel { get; }
+    public string FullLabel { get; }
+
+    public bool HasClasses
+    {
+        get => _hasClasses;
+        internal set => this.RaiseAndSetIfChanged(ref _hasClasses, value);
+    }
+
+    public DayAgendaOption(int attendingDay, string shortLabel, string fullLabel)
+    {
+        AttendingDay = attendingDay;
+        ShortLabel = shortLabel;
+        FullLabel = fullLabel;
+    }
+}
 
 public sealed class MobileDayAgendaViewModel : ReactiveObject, IDisposable
 {
     private const int SundayAttendingDay = 8;
     private const int LegacySundayAttendingDay = 1;
 
-    private static readonly IReadOnlyList<DayAgendaOption> DefaultDayOptions =
-    [
-        new(2, "T2", "Thứ 2"),
-        new(3, "T3", "Thứ 3"),
-        new(4, "T4", "Thứ 4"),
-        new(5, "T5", "Thứ 5"),
-        new(6, "T6", "Thứ 6"),
-        new(7, "T7", "Thứ 7"),
-        new(SundayAttendingDay, "CN", "Chủ nhật")
-    ];
-
+    private readonly IReadOnlyList<DayAgendaOption> _dayOptions;
     private readonly CompositeDisposable _disposables = new();
     private readonly TimetableViewModel _timetableViewModel;
     private readonly ObservableCollection<ScheduleCellUi> _dayCells = new();
@@ -39,7 +49,7 @@ public sealed class MobileDayAgendaViewModel : ReactiveObject, IDisposable
     private bool _hasUnscheduledCourses;
     private bool _isDisposed;
 
-    public IReadOnlyList<DayAgendaOption> DayOptions => DefaultDayOptions;
+    public IReadOnlyList<DayAgendaOption> DayOptions => _dayOptions;
 
     public DayAgendaOption SelectedDay
     {
@@ -79,10 +89,21 @@ public sealed class MobileDayAgendaViewModel : ReactiveObject, IDisposable
     public MobileDayAgendaViewModel(TimetableViewModel timetableViewModel)
     {
         _timetableViewModel = timetableViewModel ?? throw new ArgumentNullException(nameof(timetableViewModel));
+        _dayOptions =
+        [
+            new(2, "T2", "Thứ 2"),
+            new(3, "T3", "Thứ 3"),
+            new(4, "T4", "Thứ 4"),
+            new(5, "T5", "Thứ 5"),
+            new(6, "T6", "Thứ 6"),
+            new(7, "T7", "Thứ 7"),
+            new(SundayAttendingDay, "CN", "Chủ nhật")
+        ];
+
         DayCells = new ReadOnlyObservableCollection<ScheduleCellUi>(_dayCells);
 
         int todayAttendingDay = MapDayOfWeekToAttendingDay(DateTime.Now.DayOfWeek);
-        _selectedDay = DefaultDayOptions.FirstOrDefault(d => d.AttendingDay == todayAttendingDay) ?? DefaultDayOptions[0];
+        _selectedDay = _dayOptions.FirstOrDefault(d => d.AttendingDay == todayAttendingDay) ?? _dayOptions[0];
 
         var scheduleCellsChanged = Observable.FromEventPattern<NotifyCollectionChangedEventHandler, NotifyCollectionChangedEventArgs>(
             handler => ((INotifyCollectionChanged)_timetableViewModel.ScheduleCells).CollectionChanged += handler,
@@ -98,13 +119,18 @@ public sealed class MobileDayAgendaViewModel : ReactiveObject, IDisposable
             .DisposeWith(_disposables);
 
         scheduleCellsChanged
-            .Subscribe(_ => RefreshDayCells())
+            .Subscribe(_ =>
+            {
+                RefreshDayIndicators();
+                RefreshDayCells();
+            })
             .DisposeWith(_disposables);
 
         unscheduledChanged
             .Subscribe(_ => RefreshUnscheduledState())
             .DisposeWith(_disposables);
 
+        RefreshDayIndicators();
         RefreshDayCells();
         RefreshUnscheduledState();
     }
@@ -116,6 +142,15 @@ public sealed class MobileDayAgendaViewModel : ReactiveObject, IDisposable
 
         _isDisposed = true;
         _disposables.Dispose();
+    }
+
+    private void RefreshDayIndicators()
+    {
+        foreach (DayAgendaOption option in _dayOptions)
+        {
+            option.HasClasses = _timetableViewModel.ScheduleCells.Any(cell =>
+                MatchesDay(cell.AttendingDay, option.AttendingDay));
+        }
     }
 
     private void RefreshDayCells()

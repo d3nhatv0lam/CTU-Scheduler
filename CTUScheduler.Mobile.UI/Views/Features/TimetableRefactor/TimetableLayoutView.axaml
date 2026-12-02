@@ -17,21 +17,18 @@
     xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
     xmlns:local="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.TimetableRefactor"
     xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
-    x:Class="CTUScheduler.Mobile.UI.Views.Features.TimetableRefactor.TimetableLayoutView">
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.TimetableRefactor.TimetableLayoutView"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Stretch">
 
     <Interaction.Behaviors>
         <sharedBehaviors:WindowSizeClassBehavior />
     </Interaction.Behaviors>
 
     <rxui:ReactiveUserControl.Styles>
-        <!-- Outer Card Surface -->
+        <!-- Full-Screen Mobile Cover Surface -->
         <Style Selector="Border#RootSurface">
-            <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="16" />
-        </Style>
-        <Style Selector="local|TimetableLayoutView.export-render Border#RootSurface">
+            <Setter Property="Background" Value="{DynamicResource BaseBackgroundColor}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="0" />
         </Style>
@@ -42,7 +39,7 @@
             <Setter Property="Grid.RowSpan" Value="1" />
             <Setter Property="Grid.Column" Value="0" />
             <Setter Property="Grid.ColumnSpan" Value="2" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
             <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
         </Style>
@@ -51,7 +48,7 @@
             <Setter Property="Grid.RowSpan" Value="1" />
             <Setter Property="Grid.Column" Value="0" />
             <Setter Property="Grid.ColumnSpan" Value="2" />
-            <Setter Property="Padding" Value="12" />
+            <Setter Property="Padding" Value="12,10,12,8" />
             <Setter Property="Background" Value="{DynamicResource BaseBackgroundColor}" />
             <Setter Property="IsVisible" Value="True" />
         </Style>
@@ -61,8 +58,8 @@
         <Style Selector="Border#CompactTabBarHost">
             <Setter Property="IsVisible" Value="True" />
         </Style>
-        <Style Selector="WrapPanel#CompactKpiLine">
-            <Setter Property="IsVisible" Value="True" />
+        <Style Selector="Border#ExportPanel">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
 
         <!-- Compact/Medium: When Overview Tab Selected -->
@@ -70,6 +67,7 @@
             <Setter Property="Grid.Row" Value="0" />
             <Setter Property="Grid.RowSpan" Value="2" />
             <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="{DynamicResource BaseBackgroundColor}" />
         </Style>
         <Style Selector="local|TimetableLayoutView:not(.expanded):not(.export-render).show-overview Grid#OverviewSection">
             <Setter Property="IsVisible" Value="True" />
@@ -78,7 +76,7 @@
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <!-- Expanded & Export-Render: 2-Column Desktop-Scale Layout -->
+        <!-- Expanded & Export-Render: 2-Column Desktop-Scale Layout (Preserves 1600x1000 PNG export) -->
         <Style Selector="local|TimetableLayoutView.expanded Border#SidebarBorder, local|TimetableLayoutView.export-render Border#SidebarBorder">
             <Setter Property="Grid.Row" Value="0" />
             <Setter Property="Grid.RowSpan" Value="2" />
@@ -86,6 +84,7 @@
             <Setter Property="Grid.ColumnSpan" Value="1" />
             <Setter Property="Width" Value="340" />
             <Setter Property="BorderThickness" Value="0,0,1,0" />
+            <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
         </Style>
         <Style Selector="local|TimetableLayoutView.expanded Border#TimetableArea, local|TimetableLayoutView.export-render Border#TimetableArea">
             <Setter Property="Grid.Row" Value="0" />
@@ -101,13 +100,13 @@
         <Style Selector="local|TimetableLayoutView.expanded Border#CompactTabBarHost, local|TimetableLayoutView.export-render Border#CompactTabBarHost">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="local|TimetableLayoutView.expanded WrapPanel#CompactKpiLine, local|TimetableLayoutView.export-render WrapPanel#CompactKpiLine">
-            <Setter Property="IsVisible" Value="False" />
+        <Style Selector="local|TimetableLayoutView.expanded Border#ExportPanel">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
 
         <!-- Export-Render Chrome Hiding -->
         <Style Selector="local|TimetableLayoutView.export-render Button#BackButton,
-                         local|TimetableLayoutView.export-render Button#StartEditButton,
+                         local|TimetableLayoutView.export-render StackPanel#HeaderActionsPanel,
                          local|TimetableLayoutView.export-render Border#ExportPanel">
             <Setter Property="IsVisible" Value="False" />
         </Style>
@@ -122,126 +121,154 @@
               ColumnDefinitions="Auto, *">
 
             <Border x:Name="SidebarBorder">
-                <Grid RowDefinitions="Auto, *, Auto, Auto">
+                <Grid RowDefinitions="Auto, Auto, *, Auto">
 
-                    <!-- Header Section: Back/Close + Title + Inline Edit + Compact Summary -->
-                    <Grid x:Name="HeaderSection"
-                          Grid.Row="0"
-                          Margin="12,12,12,8"
-                          RowDefinitions="Auto, Auto"
-                          RowSpacing="6">
+                    <!-- Edge-to-Edge Top Safe Area Header -->
+                    <Border x:Name="TopHeaderChrome"
+                            Grid.Row="0"
+                            Background="{DynamicResource SurfacePrimaryBrush}">
+                        <Interaction.Behaviors>
+                            <sharedBehaviors:SafeAreaPaddingBehavior ApplyTop="True"
+                                                                     ApplyBottom="False"
+                                                                     ApplyLeft="True"
+                                                                     ApplyRight="True" />
+                        </Interaction.Behaviors>
 
-                        <!-- Display Mode -->
-                        <Grid Grid.Row="0"
-                              ColumnDefinitions="Auto, *, Auto"
-                              ColumnSpacing="6"
-                              IsVisible="{Binding !IsEditing}">
-                            <Button x:Name="BackButton"
-                                    Grid.Column="0"
-                                    Classes="touch-icon-btn"
-                                    VerticalAlignment="Top"
-                                    Click="OnCloseClick"
-                                    AutomationProperties.Name="Quay lại danh sách thời khóa biểu">
-                                <icon:MaterialIcon Kind="ArrowLeft"
-                                                   Width="22"
-                                                   Height="22" />
-                            </Button>
+                        <Grid x:Name="HeaderSection"
+                              Margin="8,8,10,8"
+                              RowDefinitions="Auto">
+                            <!-- Display Mode -->
+                            <Grid ColumnDefinitions="Auto, *, Auto"
+                                  ColumnSpacing="6"
+                                  IsVisible="{Binding !IsEditing}">
+                                <Button x:Name="BackButton"
+                                        Grid.Column="0"
+                                        Classes="touch-icon-btn"
+                                        VerticalAlignment="Center"
+                                        Click="OnCloseClick"
+                                        AutomationProperties.Name="Quay lại danh sách thời khóa biểu">
+                                    <icon:MaterialIcon Kind="ArrowLeft"
+                                                       Width="22"
+                                                       Height="22" />
+                                </Button>
 
-                            <StackPanel Grid.Column="1"
-                                        Spacing="2"
-                                        VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Name, Mode=OneWay}"
-                                           Classes="mobile-headline"
-                                           Foreground="{DynamicResource PrimaryBrush}" />
+                                <StackPanel Grid.Column="1"
+                                            Spacing="1"
+                                            VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name, Mode=OneWay}"
+                                               Classes="mobile-title"
+                                               MaxLines="1"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="mobile-caption">
+                                        <Run Text="{Binding SubjectsCount, Mode=OneWay}" />
+                                        <Run Text=" môn · " />
+                                        <Run Text="{Binding TotalCredits, Mode=OneWay}" />
+                                        <Run Text=" tín chỉ" />
+                                    </TextBlock>
+                                </StackPanel>
 
-                                <WrapPanel x:Name="CompactKpiLine"
-                                           Orientation="Horizontal"
-                                           Margin="0,2,0,0">
-                                    <TextBlock Text="{Binding SubjectsCount, Mode=OneWay, StringFormat='{}{0} môn'}"
-                                               Classes="mobile-caption"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource Grey}" />
-                                    <TextBlock Text=" • "
-                                               Classes="mobile-caption" />
-                                    <TextBlock Text="{Binding TotalCredits, Mode=OneWay, StringFormat='{}{0} tín chỉ'}"
-                                               Classes="mobile-caption"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource Grey}" />
-                                    <Border Background="{DynamicResource DangerSurfaceBrush}"
-                                            CornerRadius="6"
-                                            Padding="6,2"
-                                            Margin="8,0,0,0"
-                                            IsVisible="{Binding HasFullSections, Mode=OneWay}">
-                                        <TextBlock Text="Có lớp hết slot"
-                                                   FontSize="11"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource RedColor}" />
-                                    </Border>
-                                </WrapPanel>
-                            </StackPanel>
+                                <StackPanel x:Name="HeaderActionsPanel"
+                                            Grid.Column="2"
+                                            Orientation="Horizontal"
+                                            Spacing="2"
+                                            VerticalAlignment="Center">
+                                    <Button Classes="touch-icon-btn"
+                                            Command="{Binding StartEditCommand}"
+                                            AutomationProperties.Name="Đổi tên thời khóa biểu">
+                                        <icon:MaterialIcon Kind="PencilOutline"
+                                                           Width="20"
+                                                           Height="20"
+                                                           Foreground="{DynamicResource Grey}" />
+                                    </Button>
 
-                            <Button x:Name="StartEditButton"
-                                    Grid.Column="2"
-                                    Classes="touch-icon-btn"
-                                    VerticalAlignment="Top"
-                                    Command="{Binding StartEditCommand}"
-                                    AutomationProperties.Name="Đổi tên thời khóa biểu">
-                                <icon:MaterialIcon Kind="PencilOutline"
-                                                   Width="20"
-                                                   Height="20"
-                                                   Foreground="{DynamicResource PrimaryBrush}" />
-                            </Button>
+                                    <Button Classes="touch-icon-btn"
+                                            Command="{Binding CopyToClipboardCommand}"
+                                            AutomationProperties.Name="Chia sẻ ảnh thời khóa biểu">
+                                        <icon:MaterialIcon Kind="ShareVariantOutline"
+                                                           Width="20"
+                                                           Height="20"
+                                                           Foreground="{DynamicResource PrimaryBrush}" />
+                                    </Button>
+
+                                    <Button Classes="touch-icon-btn"
+                                            Command="{Binding ExportToExcelCommand}"
+                                            AutomationProperties.Name="Xuất Excel thời khóa biểu">
+                                        <icon:MaterialIcon Kind="FileExcelOutline"
+                                                           Width="20"
+                                                           Height="20"
+                                                           Foreground="{DynamicResource ExcelAccentBrush}" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Inline Edit Mode -->
+                            <Grid ColumnDefinitions="*, Auto, Auto"
+                                  ColumnSpacing="6"
+                                  Margin="6,0,0,0"
+                                  IsVisible="{Binding IsEditing}">
+                                <TextBox Grid.Column="0"
+                                         Classes="mobile-touch-input"
+                                         Text="{Binding TempName, Mode=TwoWay}"
+                                         FontSize="16"
+                                         FontWeight="SemiBold"
+                                         Padding="10,8"
+                                         TextWrapping="Wrap"
+                                         PlaceholderText="Nhập tên thời khóa biểu"
+                                         VerticalAlignment="Center"
+                                         Background="{DynamicResource BaseBackgroundColor}"
+                                         BorderThickness="1"
+                                         BorderBrush="{DynamicResource PrimaryBrush}"
+                                         CornerRadius="10" />
+
+                                <Button Grid.Column="1"
+                                        Classes="touch-icon-btn"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding SaveCommand}"
+                                        AutomationProperties.Name="Lưu tên thời khóa biểu">
+                                    <icon:MaterialIcon Kind="Check"
+                                                       Width="22"
+                                                       Height="22"
+                                                       Foreground="{DynamicResource ExcelAccentBrush}" />
+                                </Button>
+
+                                <Button Grid.Column="2"
+                                        Classes="touch-icon-btn"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding CancelCommand}"
+                                        AutomationProperties.Name="Hủy đổi tên">
+                                    <icon:MaterialIcon Kind="Close"
+                                                       Width="22"
+                                                       Height="22"
+                                                       Foreground="{DynamicResource RedColor}" />
+                                </Button>
+                            </Grid>
                         </Grid>
+                    </Border>
 
-                        <!-- Inline Edit Mode -->
-                        <Grid Grid.Row="0"
-                              ColumnDefinitions="*, Auto, Auto"
-                              ColumnSpacing="6"
-                              IsVisible="{Binding IsEditing}">
-                            <TextBox Grid.Column="0"
-                                     Classes="mobile-touch-input"
-                                     Text="{Binding TempName, Mode=TwoWay}"
-                                     FontSize="16"
-                                     FontWeight="SemiBold"
-                                     Padding="10,8"
-                                     TextWrapping="Wrap"
-                                     PlaceholderText="Nhập tên thời khóa biểu"
-                                     VerticalAlignment="Center"
-                                     Background="{DynamicResource BaseBackgroundColor}"
-                                     BorderThickness="1"
-                                     BorderBrush="{DynamicResource PrimaryBrush}"
-                                     CornerRadius="8" />
-
-                            <Button Grid.Column="1"
-                                    Classes="touch-icon-btn"
-                                    VerticalAlignment="Center"
-                                    Command="{Binding SaveCommand}"
-                                    AutomationProperties.Name="Lưu tên thời khóa biểu">
-                                <icon:MaterialIcon Kind="Check"
-                                                   Width="22"
-                                                   Height="22"
-                                                   Foreground="{DynamicResource ExcelAccentBrush}" />
-                            </Button>
-
-                            <Button Grid.Column="2"
-                                    Classes="touch-icon-btn"
-                                    VerticalAlignment="Center"
-                                    Command="{Binding CancelCommand}"
-                                    AutomationProperties.Name="Hủy đổi tên">
-                                <icon:MaterialIcon Kind="Close"
-                                                   Width="22"
-                                                   Height="22"
-                                                   Foreground="{DynamicResource RedColor}" />
-                            </Button>
-                        </Grid>
-                    </Grid>
+                    <!-- Compact/Medium Section Segmented Switcher -->
+                    <Border x:Name="CompactTabBarHost"
+                            Grid.Row="1"
+                            Background="{DynamicResource SurfacePrimaryBrush}"
+                            BorderBrush="{DynamicResource DividerHairlineBrush}"
+                            BorderThickness="0,0,0,0.75"
+                            Padding="12,0,12,8">
+                        <controls:SegmentedBar x:Name="LayoutTabBar"
+                                               UseEqualSegments="True"
+                                               SelectedIndex="0" />
+                    </Border>
 
                     <!-- Overview Section (Shown in Tab 1 on Compact/Medium, and always in Expanded/Export sidebar) -->
                     <Grid x:Name="OverviewSection"
-                          Grid.Row="1">
+                          Grid.Row="2">
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled"
                                       VerticalScrollBarVisibility="Auto">
-                            <StackPanel Spacing="14" Margin="16,4,16,16">
+                            <StackPanel Spacing="14" Margin="16,12,16,24">
+                                <Interaction.Behaviors>
+                                    <sharedBehaviors:SafeAreaPaddingBehavior ApplyTop="False"
+                                                                             ApplyBottom="True"
+                                                                             ApplyLeft="True"
+                                                                             ApplyRight="True" />
+                                </Interaction.Behaviors>
 
                                 <!-- KPI Summary Block -->
                                 <Border Classes="TonalCard" Padding="14">
@@ -284,6 +311,39 @@
                                                    Foreground="{DynamicResource RedColor}" />
                                     </Grid>
                                 </Border>
+
+                                <!-- Quick Export Actions inside Overview tab -->
+                                <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                                    <Button Grid.Column="0"
+                                            Classes="mobile-secondary-btn"
+                                            HorizontalAlignment="Stretch"
+                                            Command="{Binding CopyToClipboardCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                            <icon:MaterialIcon Kind="ShareVariantOutline"
+                                                               Width="18"
+                                                               Height="18"
+                                                               Foreground="{DynamicResource PrimaryBrush}" />
+                                            <TextBlock Text="Chia sẻ ảnh"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Grid.Column="1"
+                                            Classes="mobile-primary-btn"
+                                            HorizontalAlignment="Stretch"
+                                            Command="{Binding ExportToExcelCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                            <icon:MaterialIcon Kind="FileExcelOutline"
+                                                               Width="18"
+                                                               Height="18"
+                                                               Foreground="White" />
+                                            <TextBlock Text="Xuất Excel"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
 
                                 <Border Classes="DividerHairline" />
 
@@ -366,17 +426,16 @@
                         </ScrollViewer>
                     </Grid>
 
-                    <!-- Action Bar: Chia sẻ ảnh & Xuất Excel -->
+                    <!-- Action Bar for Expanded 2-column mode -->
                     <Border x:Name="ExportPanel"
-                            Grid.Row="2"
+                            Grid.Row="3"
                             Padding="12,4,12,10"
                             Background="{DynamicResource SurfacePrimaryBrush}">
                         <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
                             <Button Grid.Column="0"
                                     Classes="mobile-secondary-btn"
                                     HorizontalAlignment="Stretch"
-                                    Command="{Binding CopyToClipboardCommand}"
-                                    AutomationProperties.Name="Chia sẻ ảnh thời khóa biểu">
+                                    Command="{Binding CopyToClipboardCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                                     <icon:MaterialIcon Kind="ShareVariantOutline"
                                                        Width="18"
@@ -391,8 +450,7 @@
                             <Button Grid.Column="1"
                                     Classes="mobile-primary-btn"
                                     HorizontalAlignment="Stretch"
-                                    Command="{Binding ExportToExcelCommand}"
-                                    AutomationProperties.Name="Xuất Excel thời khóa biểu">
+                                    Command="{Binding ExportToExcelCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                                     <icon:MaterialIcon Kind="FileExcelOutline"
                                                        Width="18"
@@ -405,20 +463,17 @@
                             </Button>
                         </Grid>
                     </Border>
-
-                    <!-- Compact/Medium Section Segmented Switcher -->
-                    <Border x:Name="CompactTabBarHost"
-                            Grid.Row="3"
-                            Padding="12,0,12,10">
-                        <controls:SegmentedBar x:Name="LayoutTabBar"
-                                               UseEqualSegments="True"
-                                               SelectedIndex="0" />
-                    </Border>
                 </Grid>
             </Border>
 
             <!-- Timetable Content Area -->
             <Border x:Name="TimetableArea">
+                <Interaction.Behaviors>
+                    <sharedBehaviors:SafeAreaPaddingBehavior ApplyTop="False"
+                                                             ApplyBottom="True"
+                                                             ApplyLeft="True"
+                                                             ApplyRight="True" />
+                </Interaction.Behaviors>
                 <local:TimetableView x:Name="InnerTimetableView"
                                      DataContext="{Binding VisualizerVM, Mode=OneWay}" />
             </Border>

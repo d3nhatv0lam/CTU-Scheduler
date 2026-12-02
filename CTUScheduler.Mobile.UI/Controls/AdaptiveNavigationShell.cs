@@ -44,6 +44,7 @@ public class AdaptiveNavigationShell : ContentControl
     private SplitView? _splitView;
     private ListBox? _bottomNavList;
     private ListBox? _sideNavList;
+    private IDisposable? _topLevelSizeSubscription;
     private bool _isSyncingSelection;
 
     public IEnumerable<NavigationItem>? ItemsSource
@@ -120,14 +121,30 @@ public class AdaptiveNavigationShell : ContentControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        AttachTopLevelSizeObserver();
         UpdateSizeClassState();
         SyncListSelections();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        DetachTemplateParts();
+        _topLevelSizeSubscription?.Dispose();
+        _topLevelSizeSubscription = null;
         base.OnDetachedFromVisualTree(e);
+    }
+
+    private void AttachTopLevelSizeObserver()
+    {
+        _topLevelSizeSubscription?.Dispose();
+        _topLevelSizeSubscription = null;
+
+        TopLevel? topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel is null)
+            return;
+
+        _topLevelSizeSubscription = topLevel
+            .GetObservable(TopLevel.ClientSizeProperty)
+            .Subscribe(_ => UpdateSizeClassState());
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -207,11 +224,10 @@ public class AdaptiveNavigationShell : ContentControl
 
     private void UpdateSizeClassState()
     {
-        double width = Bounds.Width;
-        if (width <= 0d)
-        {
-            width = TopLevel.GetTopLevel(this)?.ClientSize.Width ?? 412d;
-        }
+        double topLevelWidth = TopLevel.GetTopLevel(this)?.ClientSize.Width ?? 0d;
+        double width = topLevelWidth > 0d
+            ? topLevelWidth
+            : (Bounds.Width > 0d ? Bounds.Width : 412d);
 
         WindowSizeClass sizeClass = WindowSizeClassHelper.GetSizeClass(width);
 

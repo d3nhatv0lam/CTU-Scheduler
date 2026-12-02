@@ -34,7 +34,7 @@
         <Style Selector="Border.MetaChip">
             <Setter Property="Background" Value="{DynamicResource SurfaceTonalBrush}" />
             <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Padding" Value="9,5" />
         </Style>
 
         <Style Selector="Border.StatusPill">
@@ -109,11 +109,11 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
                 <Grid x:Name="HomeGrid"
-                      Margin="16,14,16,24"
+                      Margin="14,12,14,24"
                       ColumnDefinitions="1.15*, 0.85*"
                       RowDefinitions="Auto, Auto, Auto, Auto"
-                      ColumnSpacing="14"
-                      RowSpacing="14">
+                      ColumnSpacing="12"
+                      RowSpacing="12">
                     <Interaction.Behaviors>
                         <sharedBehaviors:WindowSizeClassBehavior />
                     </Interaction.Behaviors>
@@ -580,8 +580,8 @@
                                     </ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="plannedCourse:PlannedCourse">
-                                            <Border Classes="SurfaceCard" Padding="14">
-                                                <StackPanel Spacing="8">
+                                            <Border Classes="SurfaceCard" Padding="12,10">
+                                                <StackPanel Spacing="6">
                                                     <!-- Top Row: Code + Credits + Group + Registration Status Pill -->
                                                     <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
                                                         <WrapPanel Grid.Column="0"
@@ -589,33 +589,26 @@
                                                                    VerticalAlignment="Center">
                                                             <Border Background="{DynamicResource PrimaryContainerBrush}"
                                                                     CornerRadius="6"
-                                                                    Padding="8,3"
-                                                                    Margin="0,0,6,4">
+                                                                    Padding="7,2"
+                                                                    Margin="0,0,6,2">
                                                                 <TextBlock Text="{Binding Code, Mode=OneWay}"
                                                                            FontSize="12"
                                                                            FontWeight="Bold"
                                                                            Foreground="{DynamicResource OnPrimaryContainerBrush}" />
                                                             </Border>
 
-                                                            <Border Classes="MetaChip"
-                                                                    Padding="8,3"
-                                                                    CornerRadius="6"
-                                                                    Margin="0,0,6,4">
-                                                                <TextBlock Text="{Binding Credits, Mode=OneWay, StringFormat='{}{0} TC'}"
-                                                                           FontSize="12"
-                                                                           FontWeight="SemiBold"
-                                                                           Foreground="{DynamicResource Grey}" />
-                                                            </Border>
+                                                            <TextBlock Text="{Binding Credits, Mode=OneWay, StringFormat='{}{0} TC'}"
+                                                                       Classes="mobile-caption"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource Grey}"
+                                                                       VerticalAlignment="Center"
+                                                                       Margin="0,0,6,2" />
 
-                                                            <Border Classes="MetaChip"
-                                                                    Padding="8,3"
-                                                                    CornerRadius="6"
-                                                                    Margin="0,0,6,4"
-                                                                    IsVisible="{Binding Group, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                                                <TextBlock Text="{Binding Group, Mode=OneWay, StringFormat='Nhóm {0}'}"
-                                                                           FontSize="12"
-                                                                           Foreground="{DynamicResource SubTextColor}" />
-                                                            </Border>
+                                                            <TextBlock Text="{Binding Group, Mode=OneWay, StringFormat='Nhóm {0}'}"
+                                                                       Classes="mobile-caption"
+                                                                       VerticalAlignment="Center"
+                                                                       Margin="0,0,6,2"
+                                                                       IsVisible="{Binding Group, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                                         </WrapPanel>
 
                                                         <!-- Registration status pill -->

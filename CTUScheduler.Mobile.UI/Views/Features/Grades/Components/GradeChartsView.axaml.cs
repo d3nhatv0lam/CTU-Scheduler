@@ -1,6 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
+using Avalonia.Media;
+using CTUScheduler.Core.Models.Academic.Grades;
+using CTUScheduler.Presentation.Features.Grades.Helpers;
 using CTUScheduler.Presentation.Features.Grades.ViewModels.Components;
 using ReactiveUI.Avalonia;
 
@@ -8,6 +11,20 @@ namespace CTUScheduler.Mobile.UI.Views.Features.Grades.Components;
 
 public partial class GradeChartsView : ReactiveUserControl<GradeChartsViewModel>
 {
+    public static readonly FuncValueConverter<string?, IBrush?> HexToBrushConverter =
+        new(hex =>
+        {
+            if (string.IsNullOrWhiteSpace(hex))
+                return Brushes.Gray;
+
+            return Color.TryParse(hex, out Color color)
+                ? new SolidColorBrush(color)
+                : Brushes.Gray;
+        });
+
+    public static readonly FuncValueConverter<GradeLetter, string> GradeLetterToLabelConverter =
+        new(letter => letter.ToDisplayLabel());
+
     public static readonly FuncMultiValueConverter<object?, bool> IsSameOptionConverter =
         new(values =>
         {

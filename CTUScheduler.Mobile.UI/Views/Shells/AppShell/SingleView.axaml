@@ -16,8 +16,6 @@
     <Interaction.Behaviors>
         <vc:ViewContextBehavior />
         <sharedBehaviors:WindowSizeClassBehavior />
-        <sharedBehaviors:SafeAreaPaddingBehavior />
-        <sharedBehaviors:KeyboardInsetBehavior />
     </Interaction.Behaviors>
 
     <Panel>
@@ -28,6 +26,9 @@
         <Border x:Name="BootstrapOverlay"
                 Background="{DynamicResource BaseBackgroundColor}"
                 IsVisible="True">
+            <Interaction.Behaviors>
+                <sharedBehaviors:SafeAreaPaddingBehavior />
+            </Interaction.Behaviors>
             <ScrollViewer VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
                 <Grid RowDefinitions="*, Auto, *"

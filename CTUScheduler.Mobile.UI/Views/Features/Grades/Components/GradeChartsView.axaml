@@ -12,11 +12,17 @@
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
     xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+    xmlns:helpers="clr-namespace:CTUScheduler.Presentation.Features.Grades.Helpers;assembly=CTUScheduler"
+    xmlns:conv="clr-namespace:CTUScheduler.Presentation.Features.Grades.Converters;assembly=CTUScheduler"
     xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.Grades.ViewModels.Components;assembly=CTUScheduler"
     xmlns:local="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.Grades.Components"
     x:DataType="vm:GradeChartsViewModel"
     x:CompileBindings="True"
     x:Class="CTUScheduler.Mobile.UI.Views.Features.Grades.Components.GradeChartsView">
+
+    <rxui:ReactiveUserControl.Resources>
+        <conv:GradeLetterToBrushConverter x:Key="GradeLetterToBrushConverter" />
+    </rxui:ReactiveUserControl.Resources>
 
     <rxui:ReactiveUserControl.Styles>
         <!-- Single-column default (Compact/Medium) -> 2-col on Expanded -->
@@ -95,184 +101,333 @@
               ColumnDefinitions="*, *"
               RowDefinitions="Auto, Auto, Auto, Auto, Auto"
               ColumnSpacing="12"
-              RowSpacing="14">
+              RowSpacing="12">
             <Interaction.Behaviors>
                 <sharedBehaviors:WindowSizeClassBehavior />
             </Interaction.Behaviors>
 
-            <!-- 1. Xu hướng GPA -->
-            <Border Classes="SurfaceCard chart-gpa">
+            <!-- 1. Xu hướng GPA (Horizontal Scrollable Plot + Native XAML Legend) -->
+            <Border Classes="SurfaceCard chart-gpa" Padding="12,14">
                 <StackPanel Spacing="10">
-                    <StackPanel Spacing="2">
-                        <TextBlock Classes="mobile-title" Text="Xu hướng ĐTB học kỳ &amp; tích lũy" />
-                        <TextBlock Classes="mobile-caption" Text="Thang điểm 4 (các học kỳ đã tổng kết)" />
-                    </StackPanel>
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Classes="mobile-title" Text="Xu hướng ĐTB" />
+                            <TextBlock Classes="mobile-caption" Text="Thang điểm 4 · vuốt ngang nếu nhiều kỳ" />
+                        </StackPanel>
 
-                    <Panel Height="250" Margin="0,4" ClipToBounds="False">
-                        <lvc:CartesianChart IsVisible="{Binding HasGpaData, Mode=OneWay}"
-                                            Series="{Binding GpaSeries, Mode=OneWay}"
-                                            XAxes="{Binding GpaXAxes, Mode=OneWay}"
-                                            YAxes="{Binding GpaYAxes, Mode=OneWay}"
-                                            LegendPosition="Top"
-                                            LegendTextPaint="{Binding LegendTextPaint, Mode=OneWay}"
-                                            TooltipTextPaint="{Binding TooltipTextPaint, Mode=OneWay}"
-                                            TooltipBackgroundPaint="{Binding TooltipBackgroundPaint, Mode=OneWay}" />
-                        <TextBlock IsVisible="{Binding !HasGpaData, Mode=OneWay}"
-                                   Text="Chưa có học kỳ đã tổng kết."
-                                   Classes="mobile-subtitle"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   TextAlignment="Center" />
-                    </Panel>
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    Spacing="10"
+                                    VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="Học kỳ" Classes="mobile-caption" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Ellipse Width="8" Height="8" Fill="#FE6A35" VerticalAlignment="Center" />
+                                <TextBlock Text="Tích lũy" Classes="mobile-caption" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  IsVisible="{Binding HasGpaData, Mode=OneWay}">
+                        <Panel Height="220"
+                               MinWidth="{Binding MobileTrendChartWidth, Mode=OneWay}"
+                               HorizontalAlignment="Stretch">
+                            <lvc:CartesianChart Series="{Binding GpaSeries, Mode=OneWay}"
+                                                XAxes="{Binding MobileGpaXAxes, Mode=OneWay}"
+                                                YAxes="{Binding GpaYAxes, Mode=OneWay}"
+                                                LegendPosition="Hidden"
+                                                TooltipTextPaint="{Binding TooltipTextPaint, Mode=OneWay}"
+                                                TooltipBackgroundPaint="{Binding TooltipBackgroundPaint, Mode=OneWay}" />
+                        </Panel>
+                    </ScrollViewer>
+
+                    <TextBlock IsVisible="{Binding !HasGpaData, Mode=OneWay}"
+                               Height="140"
+                               Text="Chưa có học kỳ đã tổng kết."
+                               Classes="mobile-subtitle"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center" />
                 </StackPanel>
             </Border>
 
-            <!-- 2. Tiến độ tín chỉ -->
-            <Border Classes="SurfaceCard chart-credits">
+            <!-- 2. Tiến độ tín chỉ (Single-Axis + Horizontal Scrollable Plot) -->
+            <Border Classes="SurfaceCard chart-credits" Padding="12,14">
                 <StackPanel Spacing="10">
-                    <StackPanel Spacing="2">
-                        <TextBlock Classes="mobile-title" Text="Tín chỉ tích lũy theo học kỳ" />
-                        <TextBlock Classes="mobile-caption" Text="Cột: TC từng kỳ · Đường: Tổng TC tích lũy" />
-                    </StackPanel>
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Classes="mobile-title" Text="Tiến độ tín chỉ" />
+                            <TextBlock Classes="mobile-caption" Text="Chạm vào cột/điểm để xem chi tiết" />
+                        </StackPanel>
 
-                    <Panel Height="250" Margin="0,4" ClipToBounds="False">
-                        <lvc:CartesianChart IsVisible="{Binding HasCreditData, Mode=OneWay}"
-                                            Series="{Binding CreditSeries, Mode=OneWay}"
-                                            XAxes="{Binding CreditXAxes, Mode=OneWay}"
-                                            YAxes="{Binding CreditYAxes, Mode=OneWay}"
-                                            LegendPosition="Top"
-                                            LegendTextPaint="{Binding LegendTextPaint, Mode=OneWay}"
-                                            TooltipTextPaint="{Binding TooltipTextPaint, Mode=OneWay}"
-                                            TooltipBackgroundPaint="{Binding TooltipBackgroundPaint, Mode=OneWay}" />
-                        <TextBlock IsVisible="{Binding !HasCreditData, Mode=OneWay}"
-                                   Text="Chưa có dữ liệu tín chỉ tổng kết."
-                                   Classes="mobile-subtitle"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   TextAlignment="Center" />
-                    </Panel>
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    Spacing="10"
+                                    VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource SecondaryBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="TC kỳ" Classes="mobile-caption" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="Tích lũy" Classes="mobile-caption" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  IsVisible="{Binding HasCreditData, Mode=OneWay}">
+                        <Panel Height="220"
+                               MinWidth="{Binding MobileTrendChartWidth, Mode=OneWay}"
+                               HorizontalAlignment="Stretch">
+                            <lvc:CartesianChart Series="{Binding MobileCreditSeries, Mode=OneWay}"
+                                                XAxes="{Binding MobileCreditXAxes, Mode=OneWay}"
+                                                YAxes="{Binding MobileCreditYAxes, Mode=OneWay}"
+                                                LegendPosition="Hidden"
+                                                TooltipTextPaint="{Binding TooltipTextPaint, Mode=OneWay}"
+                                                TooltipBackgroundPaint="{Binding TooltipBackgroundPaint, Mode=OneWay}" />
+                        </Panel>
+                    </ScrollViewer>
+
+                    <TextBlock IsVisible="{Binding !HasCreditData, Mode=OneWay}"
+                               Height="140"
+                               Text="Chưa có dữ liệu tín chỉ tổng kết."
+                               Classes="mobile-subtitle"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center" />
                 </StackPanel>
             </Border>
 
-            <!-- 3. Phân bố điểm chữ -->
-            <Border Classes="SurfaceCard chart-dist">
+            <!-- 3. Phân bố điểm chữ (Clean Donut + 2-Column Native Breakdown Grid) -->
+            <Border Classes="SurfaceCard chart-dist" Padding="12,14">
                 <StackPanel Spacing="10">
-                    <StackPanel Spacing="2">
-                        <TextBlock Classes="mobile-title" Text="Phân bố điểm chữ" />
-                        <TextBlock Classes="mobile-caption" Text="Tỷ lệ điểm đạt qua các học phần đã có kết quả" />
-                    </StackPanel>
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Classes="mobile-title" Text="Phân bố điểm chữ" />
+                            <TextBlock Classes="mobile-caption" Text="Tỷ lệ các học phần đã có kết quả" />
+                        </StackPanel>
 
-                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10" MinHeight="48">
-                        <TextBlock Grid.Column="0"
-                                   Text="Tính theo số tín chỉ"
-                                   Classes="mobile-label"
-                                   VerticalAlignment="Center" />
-                        <ToggleSwitch Grid.Column="1"
-                                      MinHeight="48"
-                                      VerticalAlignment="Center"
+                        <ToggleButton Grid.Column="1"
                                       IsChecked="{Binding IsDistributionByCredits, Mode=TwoWay}"
-                                      OnContent="Tín chỉ"
-                                      OffContent="Số môn"
+                                      MinHeight="36"
+                                      Padding="10,4"
+                                      CornerRadius="18"
+                                      FontSize="12"
+                                      FontWeight="SemiBold"
+                                      Content="Theo tín chỉ"
                                       AutomationProperties.Name="Chuyển đổi phân bố điểm chữ theo tín chỉ hoặc theo số môn" />
                     </Grid>
 
-                    <Panel Height="260" Margin="0,4">
-                        <lvc:PieChart IsVisible="{Binding HasDistributionData, Mode=OneWay}"
-                                      Series="{Binding DistributionSeries, Mode=OneWay}"
-                                      InitialRotation="-90"
-                                      LegendPosition="Bottom"
-                                      LegendTextPaint="{Binding LegendTextPaint, Mode=OneWay}"
-                                      TooltipTextPaint="{Binding TooltipTextPaint, Mode=OneWay}"
-                                      TooltipBackgroundPaint="{Binding TooltipBackgroundPaint, Mode=OneWay}" />
-                        <TextBlock IsVisible="{Binding !HasDistributionData, Mode=OneWay}"
-                                   Text="Chưa có học phần nào có điểm chữ."
-                                   Classes="mobile-subtitle"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   TextAlignment="Center" />
-                    </Panel>
+                    <StackPanel Spacing="10" IsVisible="{Binding HasDistributionData, Mode=OneWay}">
+                        <Panel Height="190">
+                            <lvc:PieChart Series="{Binding MobileDistributionSeries, Mode=OneWay}"
+                                          InitialRotation="-90"
+                                          LegendPosition="Hidden"
+                                          TooltipTextPaint="{Binding TooltipTextPaint, Mode=OneWay}"
+                                          TooltipBackgroundPaint="{Binding TooltipBackgroundPaint, Mode=OneWay}" />
+                        </Panel>
+
+                        <ItemsControl ItemsSource="{Binding DistributionItems, Mode=OneWay}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="helpers:LetterDistributionPoint">
+                                    <Border Background="{DynamicResource SurfaceSecondaryBrush}"
+                                            CornerRadius="8"
+                                            Padding="10,7"
+                                            Margin="3">
+                                        <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
+                                            <Border Grid.Column="0"
+                                                    Width="26"
+                                                    Height="22"
+                                                    CornerRadius="6"
+                                                    Background="{Binding ColorHex, Mode=OneWay, Converter={x:Static local:GradeChartsView.HexToBrushConverter}}"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Label, Mode=OneWay}"
+                                                           Foreground="White"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
+
+                                            <TextBlock Grid.Column="1"
+                                                       Classes="mobile-caption"
+                                                       VerticalAlignment="Center">
+                                                <Run Text="{Binding Credits, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                                <Run Text=" TC · " />
+                                                <Run Text="{Binding CourseCount, Mode=OneWay}" />
+                                                <Run Text=" môn" />
+                                            </TextBlock>
+
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding Percentage, Mode=OneWay, StringFormat='{}{0:0.0}%'}"
+                                                       Classes="mobile-label"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <TextBlock IsVisible="{Binding !HasDistributionData, Mode=OneWay}"
+                               Height="140"
+                               Text="Chưa có học phần nào có điểm chữ."
+                               Classes="mobile-subtitle"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center" />
                 </StackPanel>
             </Border>
 
             <!-- 4. Điểm rèn luyện -->
-            <Border Classes="SurfaceCard chart-conduct">
+            <Border Classes="SurfaceCard chart-conduct" Padding="12,14">
                 <StackPanel Spacing="10">
                     <StackPanel Spacing="2">
-                        <TextBlock Classes="mobile-title" Text="Điểm rèn luyện qua các học kỳ" />
-                        <TextBlock Classes="mobile-caption" Text="Thang điểm 100 (bỏ qua kỳ chưa có ĐRL)" />
+                        <TextBlock Classes="mobile-title" Text="Điểm rèn luyện" />
+                        <TextBlock Classes="mobile-caption" Text="Thang điểm 100 · vuốt ngang nếu nhiều kỳ" />
                     </StackPanel>
 
-                    <Panel Height="250" Margin="0,4" ClipToBounds="False">
-                        <lvc:CartesianChart IsVisible="{Binding HasConductData, Mode=OneWay}"
-                                            Series="{Binding ConductSeries, Mode=OneWay}"
-                                            XAxes="{Binding ConductXAxes, Mode=OneWay}"
-                                            YAxes="{Binding ConductYAxes, Mode=OneWay}"
-                                            LegendPosition="Top"
-                                            LegendTextPaint="{Binding LegendTextPaint, Mode=OneWay}"
-                                            TooltipTextPaint="{Binding TooltipTextPaint, Mode=OneWay}"
-                                            TooltipBackgroundPaint="{Binding TooltipBackgroundPaint, Mode=OneWay}" />
-                        <TextBlock IsVisible="{Binding !HasConductData, Mode=OneWay}"
-                                   Text="Chưa có dữ liệu điểm rèn luyện."
-                                   Classes="mobile-subtitle"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   TextAlignment="Center" />
-                    </Panel>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  IsVisible="{Binding HasConductData, Mode=OneWay}">
+                        <Panel Height="210"
+                               MinWidth="{Binding MobileConductChartWidth, Mode=OneWay}"
+                               HorizontalAlignment="Stretch">
+                            <lvc:CartesianChart Series="{Binding ConductSeries, Mode=OneWay}"
+                                                XAxes="{Binding MobileConductXAxes, Mode=OneWay}"
+                                                YAxes="{Binding ConductYAxes, Mode=OneWay}"
+                                                LegendPosition="Hidden"
+                                                TooltipTextPaint="{Binding TooltipTextPaint, Mode=OneWay}"
+                                                TooltipBackgroundPaint="{Binding TooltipBackgroundPaint, Mode=OneWay}" />
+                        </Panel>
+                    </ScrollViewer>
+
+                    <TextBlock IsVisible="{Binding !HasConductData, Mode=OneWay}"
+                               Height="140"
+                               Text="Chưa có dữ liệu điểm rèn luyện."
+                               Classes="mobile-subtitle"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center" />
                 </StackPanel>
             </Border>
 
-            <!-- 5. Phổ điểm từng học phần -->
-            <Border Classes="SurfaceCard chart-courses">
+            <!-- 5. Mobile-Native Score Bar List (Replaces unreadable horizontal RowSeries) -->
+            <Border Classes="SurfaceCard chart-courses" Padding="12,14">
                 <StackPanel Spacing="12">
-                    <StackPanel Spacing="2">
-                        <TextBlock Classes="mobile-title" Text="Phổ điểm từng học phần (thang 10)" />
-                        <TextBlock Classes="mobile-caption" Text="Theo thứ tự học kỳ từ đầu khóa · lọc theo năm học / học kỳ" />
-                    </StackPanel>
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Classes="mobile-title" Text="Điểm từng học phần" />
+                            <TextBlock Classes="mobile-caption" Text="Thang điểm 10 · sắp xếp từ kỳ gần nhất" />
+                        </StackPanel>
 
-                    <Button Classes="mobile-secondary-btn"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Stretch"
-                            MinHeight="48"
-                            Padding="14,10"
-                            Click="OnOpenCourseFilterSheetClick"
-                            AutomationProperties.Name="Chọn năm học và học kỳ cho biểu đồ điểm môn">
-                        <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
-                            <materialIcons:MaterialIcon Grid.Column="0"
-                                                        Kind="FilterOutline"
-                                                        Width="20"
-                                                        Height="20"
-                                                        Foreground="{DynamicResource PrimaryBrush}"
-                                                        VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1"
-                                       Text="{Binding SelectedCourseFilter.SelectedDisplayName, Mode=OneWay, FallbackValue='Tất cả học kỳ'}"
-                                       Classes="mobile-label"
-                                       VerticalAlignment="Center" />
-                            <materialIcons:MaterialIcon Grid.Column="2"
-                                                        Kind="ChevronDown"
-                                                        Width="20"
-                                                        Height="20"
-                                                        Foreground="{DynamicResource SubTextColor}"
-                                                        VerticalAlignment="Center" />
-                        </Grid>
-                    </Button>
+                        <Button Grid.Column="1"
+                                Classes="filter-chip active"
+                                Click="OnOpenCourseFilterSheetClick"
+                                VerticalAlignment="Center"
+                                AutomationProperties.Name="Chọn năm học và học kỳ cho danh sách điểm môn">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <TextBlock Text="{Binding SelectedCourseFilter.SelectedDisplayName, Mode=OneWay, FallbackValue='Tất cả'}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           MaxWidth="130"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                                <materialIcons:MaterialIcon Kind="ChevronDown"
+                                                            Width="16"
+                                                            Height="16"
+                                                            Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
 
-                    <Panel Margin="0,4">
-                        <lvc:CartesianChart IsVisible="{Binding HasCourseScoreData, Mode=OneWay}"
-                                            Height="{Binding CourseChartHeight, Mode=OneWay}"
-                                            Series="{Binding CourseScoreSeries, Mode=OneWay}"
-                                            XAxes="{Binding CourseScoreXAxes, Mode=OneWay}"
-                                            YAxes="{Binding CourseScoreYAxes, Mode=OneWay}"
-                                            LegendPosition="Hidden"
-                                            TooltipTextPaint="{Binding TooltipTextPaint, Mode=OneWay}"
-                                            TooltipBackgroundPaint="{Binding TooltipBackgroundPaint, Mode=OneWay}" />
-                        <TextBlock IsVisible="{Binding !HasCourseScoreData, Mode=OneWay}"
-                                   Height="200"
-                                   Text="Không có học phần nào có điểm số trong phạm vi đã chọn."
-                                   Classes="mobile-subtitle"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   TextAlignment="Center" />
-                    </Panel>
+                    <ItemsRepeater ItemsSource="{Binding FilteredCourseScorePoints, Mode=OneWay}"
+                                   IsVisible="{Binding HasCourseScoreData, Mode=OneWay}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="10" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="helpers:CourseScorePoint">
+                                <Border Background="{DynamicResource SurfaceSecondaryBrush}"
+                                        CornerRadius="10"
+                                        Padding="11,9">
+                                    <StackPanel Spacing="6">
+                                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                                            <TextBlock Grid.Column="0"
+                                                       Classes="mobile-body"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center">
+                                                <Run Text="{Binding CourseCode, Mode=OneWay}"
+                                                     Foreground="{DynamicResource PrimaryBrush}"
+                                                     FontWeight="Bold" />
+                                                <Run Text=" · " />
+                                                <Run Text="{Binding CourseName, Mode=OneWay}" />
+                                            </TextBlock>
+
+                                            <StackPanel Grid.Column="1"
+                                                        Orientation="Horizontal"
+                                                        Spacing="6"
+                                                        VerticalAlignment="Top">
+                                                <TextBlock Text="{Binding NumericScore, Mode=OneWay, StringFormat='{}{0:0.0}'}"
+                                                           FontSize="15"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource Grey}"
+                                                           VerticalAlignment="Center" />
+                                                <Border CornerRadius="6"
+                                                        MinWidth="28"
+                                                        Padding="7,2"
+                                                        Background="{Binding LetterGrade, Mode=OneWay, Converter={StaticResource GradeLetterToBrushConverter}}">
+                                                    <TextBlock Text="{Binding LetterGrade, Mode=OneWay, Converter={x:Static local:GradeChartsView.GradeLetterToLabelConverter}}"
+                                                               Foreground="White"
+                                                               FontSize="11.5"
+                                                               FontWeight="Bold"
+                                                               HorizontalAlignment="Center"
+                                                               TextAlignment="Center" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <ProgressBar Height="6"
+                                                     MinWidth="0"
+                                                     HorizontalAlignment="Stretch"
+                                                     CornerRadius="3"
+                                                     Minimum="0"
+                                                     Maximum="10"
+                                                     Value="{Binding NumericScore, Mode=OneWay}"
+                                                     Foreground="{Binding LetterGrade, Mode=OneWay, Converter={StaticResource GradeLetterToBrushConverter}}"
+                                                     Background="{DynamicResource DividerHairlineBrush}"
+                                                     BorderThickness="0" />
+
+                                        <TextBlock Classes="mobile-caption">
+                                            <Run Text="{Binding SemesterTitle, Mode=OneWay}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{Binding Credits, Mode=OneWay}" />
+                                            <Run Text=" tín chỉ" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+
+                    <TextBlock IsVisible="{Binding !HasCourseScoreData, Mode=OneWay}"
+                               Height="120"
+                               Text="Không có học phần nào có điểm số trong phạm vi đã chọn."
+                               Classes="mobile-subtitle"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center" />
                 </StackPanel>
             </Border>
         </Grid>

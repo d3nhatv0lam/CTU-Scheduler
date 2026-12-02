@@ -15,6 +15,7 @@ namespace CTUScheduler.Android;
     Theme = "@style/MyTheme.NoActionBar",
     Icon = "@mipmap/ic_launcher",
     MainLauncher = true,
+    ResizeableActivity = true,
     WindowSoftInputMode = AndroidSoftInput.AdjustResize,
     ConfigurationChanges = AndroidConfigChanges.Orientation
         | AndroidConfigChanges.ScreenSize

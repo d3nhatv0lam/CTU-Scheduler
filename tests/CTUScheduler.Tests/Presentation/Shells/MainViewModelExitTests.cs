@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.AppServices.Abstractions;
@@ -13,6 +14,7 @@ using CTUScheduler.Presentation.Services.Navigation.Models;
 using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
+using CTUScheduler.Presentation.Services.UserInteractionService.Models;
 using CTUScheduler.Presentation.Services.UserInteractionService.Models.Dialogs;
 using CTUScheduler.Presentation.Services.ViewContext.Interfaces;
 using CTUScheduler.Presentation.Shared.Dialogs.ViewModels;
@@ -201,5 +203,35 @@ public class MainViewModelExitTests
         };
         var updatedPrefs = updateFunc(initialPrefs);
         updatedPrefs.Behavior.ConfirmBeforeExit.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Activation_DoesNotEmitStartupInternetNotificationWhenInitiallyOnline_AndNotifiesOnDropAndRecovery()
+    {
+        // Arrange
+        using var connectivitySubject = new BehaviorSubject<bool>(true);
+        _connectivityService.IsInternetAvailable.Returns(connectivitySubject);
+
+        var notificationProxy = Substitute.For<INotificationTypeAccessor>();
+        var notificationService = Substitute.For<INotificationService>();
+        notificationService.Light.Returns(notificationProxy);
+        _userInteractionService.Notification.Returns(notificationService);
+
+        using var vm = CreateViewModel();
+
+        // Act 1: Activate while online
+        using var activation = vm.Activator.Activate();
+
+        // Assert 1: No startup spam
+        notificationProxy.DidNotReceiveWithAnyArgs().Success(default!, default(NotificationOptions));
+        notificationProxy.DidNotReceiveWithAnyArgs().Warning(default!, default(NotificationOptions));
+
+        // Act 2: Drop connection
+        connectivitySubject.OnNext(false);
+        notificationProxy.Received(1).Warning("Mất kết nối internet!", Arg.Any<NotificationOptions>());
+
+        // Act 3: Recover connection
+        connectivitySubject.OnNext(true);
+        notificationProxy.Received(1).Success("Kết nối internet đã sẵn sàng!", Arg.Any<NotificationOptions>());
     }
 }

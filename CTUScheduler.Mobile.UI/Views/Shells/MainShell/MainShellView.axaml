@@ -25,8 +25,8 @@
                                 Spacing="10"
                                 HorizontalAlignment="Center">
                         <Image Source="avares://CTUScheduler/Assets/Images/CTU Logo/CTU_logo_50x50.png"
-                               Width="36"
-                               Height="36"
+                               Width="34"
+                               Height="34"
                                Stretch="Uniform" />
                         <TextBlock Text="CTU Scheduler"
                                    Classes="mobile-title"
@@ -66,25 +66,40 @@
 
             <controls:AdaptiveNavigationShell.ToolbarContent>
                 <controls:AdaptiveTopBar Title="{Binding Title, Mode=OneWay}"
-                                         Subtitle="{Binding UserName, Mode=OneWay}"
-                                         IsLargeTitle="True">
+                                         Subtitle="{Binding UserMSSV, Mode=OneWay}"
+                                         IsLargeTitle="False">
                     <controls:AdaptiveTopBar.TrailingContent>
-                        <Button x:Name="AccountTriggerButton"
-                                Classes="touch-icon-btn"
-                                Click="OnOpenAccountSheetClick"
-                                AutomationProperties.Name="Tài khoản sinh viên">
-                            <Border Width="34"
-                                    Height="34"
-                                    CornerRadius="17"
-                                    Background="{DynamicResource PrimaryContainerBrush}">
-                                <materialIcons:MaterialIcon Kind="AccountOutline"
-                                                            Width="20"
-                                                            Height="20"
-                                                            Foreground="{DynamicResource OnPrimaryContainerBrush}"
-                                                            HorizontalAlignment="Center"
-                                                            VerticalAlignment="Center" />
-                            </Border>
-                        </Button>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="2"
+                                    VerticalAlignment="Center">
+                            <Button x:Name="ThemeToggleButton"
+                                    Classes="touch-icon-btn"
+                                    Click="OnQuickToggleThemeClick"
+                                    AutomationProperties.Name="Chuyển đổi giao diện Sáng hoặc Tối">
+                                <materialIcons:MaterialIcon x:Name="ThemeToggleIcon"
+                                                            Kind="WeatherNight"
+                                                            Width="21"
+                                                            Height="21"
+                                                            Foreground="{DynamicResource Grey}" />
+                            </Button>
+
+                            <Button x:Name="AccountTriggerButton"
+                                    Classes="touch-icon-btn"
+                                    Click="OnOpenAccountSheetClick"
+                                    AutomationProperties.Name="Tài khoản sinh viên">
+                                <Border Width="34"
+                                        Height="34"
+                                        CornerRadius="17"
+                                        Background="{DynamicResource PrimaryContainerBrush}">
+                                    <materialIcons:MaterialIcon Kind="AccountOutline"
+                                                                Width="19"
+                                                                Height="19"
+                                                                Foreground="{DynamicResource OnPrimaryContainerBrush}"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center" />
+                                </Border>
+                            </Button>
+                        </StackPanel>
                     </controls:AdaptiveTopBar.TrailingContent>
                 </controls:AdaptiveTopBar>
             </controls:AdaptiveNavigationShell.ToolbarContent>
@@ -97,25 +112,25 @@
 
         <controls:AdaptiveSheet x:Name="AccountSheet"
                                 Title="Tài khoản">
-            <StackPanel Spacing="14" Margin="20,4,20,20">
+            <StackPanel Spacing="14" Margin="16,4,16,20">
                 <!-- Thông tin sinh viên -->
-                <Border Classes="TonalCard">
-                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
+                <Border Classes="TonalCard" Padding="14">
+                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
                         <Border Grid.Column="0"
-                                Width="48"
-                                Height="48"
-                                CornerRadius="24"
+                                Width="46"
+                                Height="46"
+                                CornerRadius="23"
                                 Background="{DynamicResource PrimaryContainerBrush}"
                                 VerticalAlignment="Center">
                             <materialIcons:MaterialIcon Kind="AccountSchool"
-                                                        Width="24"
-                                                        Height="24"
+                                                        Width="22"
+                                                        Height="22"
                                                         Foreground="{DynamicResource OnPrimaryContainerBrush}"
                                                         HorizontalAlignment="Center"
                                                         VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1"
-                                    Spacing="4"
+                                    Spacing="2"
                                     VerticalAlignment="Center">
                             <TextBlock Text="{Binding UserName, Mode=OneWay}"
                                        Classes="mobile-title" />
@@ -126,7 +141,7 @@
                 </Border>
 
                 <!-- Giao diện (Hệ thống / Sáng / Tối) -->
-                <Border Classes="SurfaceCard" Padding="16,12">
+                <Border Classes="SurfaceCard" Padding="14,12">
                     <StackPanel Spacing="10">
                         <StackPanel Spacing="2">
                             <TextBlock Text="Giao diện"
@@ -141,7 +156,7 @@
                 </Border>
 
                 <!-- Thông tin ứng dụng & miễn trừ -->
-                <Border Classes="SurfaceCard">
+                <Border Classes="SurfaceCard" Padding="14,12">
                     <StackPanel Spacing="8">
                         <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
                             <TextBlock Grid.Column="0"
@@ -159,12 +174,12 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Đăng xuất -->
+                <!-- Đăng xuất (triggered cleanly after closing AccountSheet in code-behind) -->
                 <Button x:Name="AccountLogoutButton"
                         Classes="mobile-danger-tonal-btn"
                         HorizontalAlignment="Stretch"
-                        Command="{Binding LogoutCommand}"
-                        Click="OnAccountLogoutClick">
+                        Click="OnAccountLogoutClick"
+                        AutomationProperties.Name="Đăng xuất">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8"
                                 HorizontalAlignment="Center">

@@ -14,7 +14,7 @@
 
     <Style Selector="Button.mobile-primary-btn, Button.mobile-secondary-btn, Button.mobile-danger-btn, Button.mobile-danger-tonal-btn">
         <Setter Property="MinHeight" Value="44" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="11" />
     </Style>
 
     <Style Selector="Button.adaptive-sheet-handle-btn, ToggleSwitch, RadioButton, ComboBox, TextBox.mobile-touch-input">
@@ -41,7 +41,7 @@
         <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
         <Setter Property="BorderThickness" Value="0.5" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="14" />
         <Setter Property="BoxShadow" Value="none" />
     </Style>
 
@@ -49,9 +49,8 @@
         <Setter Property="Height" Value="0.5" />
     </Style>
 
-    <!-- ================= HIG NAVIGATION BAR (44pt INLINE / LARGE TITLE) ================= -->
+    <!-- ================= HIG NAVIGATION BAR ================= -->
     <Style Selector="controls|AdaptiveTopBar">
-        <Setter Property="MinHeight" Value="44" />
         <Setter Property="Padding" Value="12,6" />
         <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
@@ -74,21 +73,9 @@
         <Setter Property="TextAlignment" Value="Center" />
     </Style>
 
-    <Style Selector="controls|AdaptiveTopBar:large-title /template/ StackPanel#PART_InlineTitleBlock">
-        <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <Style Selector="controls|AdaptiveTopBar:large-title /template/ StackPanel#PART_LargeTitleBlock">
-        <Setter Property="IsVisible" Value="True" />
-    </Style>
-    <Style Selector="controls|AdaptiveTopBar:large-title /template/ TextBlock#PART_LargeTitle">
-        <Setter Property="FontSize" Value="28" />
-        <Setter Property="FontWeight" Value="Bold" />
-    </Style>
-
-    <!-- ================= HIG TAB BAR (49pt + HAIRLINE + TINTED ICON/LABEL) ================= -->
+    <!-- ================= HIG TAB BAR ================= -->
     <Style Selector="controls|AdaptiveNavigationShell /template/ Border#PART_BottomBar">
-        <Setter Property="MinHeight" Value="49" />
-        <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
         <Setter Property="BorderThickness" Value="0,0.5,0,0" />
         <Setter Property="Padding" Value="4,4,4,4" />
@@ -100,7 +87,7 @@
     </Style>
 
     <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem">
-        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="MinHeight" Value="46" />
         <Setter Property="MinWidth" Value="44" />
         <Setter Property="Padding" Value="2,2" />
     </Style>
@@ -137,7 +124,7 @@
 
     <!-- ================= HIG SHEET (14pt TOP CORNERS + GRABBER) ================= -->
     <Style Selector="Border.adaptive-sheet-surface.compact">
-        <Setter Property="CornerRadius" Value="14,14,0,0" />
+        <Setter Property="CornerRadius" Value="16,16,0,0" />
         <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
         <Setter Property="BorderThickness" Value="0,0.5,0,0" />
@@ -157,9 +144,9 @@
         <Setter Property="Padding" Value="3" />
     </Style>
     <Style Selector="ListBox.segmented-list ListBoxItem">
-        <Setter Property="MinHeight" Value="44" />
-        <Setter Property="MinWidth" Value="44" />
-        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="MinWidth" Value="42" />
+        <Setter Property="Padding" Value="12,5" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Background" Value="Transparent" />
@@ -173,13 +160,13 @@
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <!-- ================= HIG TOP BANNER & NOTIFICATION SAFE POSITIONING ================= -->
+    <!-- ================= HIG TOP BANNER & TOAST SAFE POSITIONING ================= -->
     <Style Selector="u|WindowNotificationManager">
-        <Setter Property="Margin" Value="12,12,12,68" />
+        <Setter Property="Margin" Value="12,8,12,68" />
     </Style>
 
     <Style Selector="u|WindowToastManager">
-        <Setter Property="Margin" Value="16,12,16,0" />
+        <Setter Property="Margin" Value="12,8,12,0" />
         <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
 </Styles>

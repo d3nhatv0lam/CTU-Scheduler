@@ -125,6 +125,13 @@ public class GradeChartsTests
         vm.IsDistributionByCourses = true;
         vm.IsDistributionByCredits.Should().BeFalse();
 
+        vm.SemesterTrends.Should().HaveCount(2);
+        vm.DistributionItems.Should().NotBeEmpty();
+        vm.MobileDistributionSeries.Should().NotBeEmpty();
+        vm.MobileCreditSeries.Should().HaveCount(2);
+        vm.FilteredCourseScorePoints.Should().HaveCount(4);
+        vm.MobileTrendChartWidth.Should().BeGreaterThanOrEqualTo(310);
+
         themeSubject.OnNext(AppTheme.Dark);
         vm.HasGpaData.Should().BeTrue();
     }

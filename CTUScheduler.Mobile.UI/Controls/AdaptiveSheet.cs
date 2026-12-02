@@ -10,6 +10,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Metadata;
+using Avalonia.Xaml.Interactivity;
 using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Shared.Behaviors;
 using CTUScheduler.Presentation.Shared.Models.Identifiers;
@@ -74,6 +75,7 @@ public class AdaptiveSheet : Control
             inherits: true);
 
     private SheetDialogContext? _activeContext;
+    private Task? _activePresentationTask;
     private bool _isPresenting;
     private bool _isUpdatingIsOpen;
 
@@ -167,6 +169,23 @@ public class AdaptiveSheet : Control
         SetIsOpenSafely(false);
     }
 
+    public async Task CloseAsync()
+    {
+        Task? pending = _activePresentationTask;
+        Close();
+        if (pending is not null)
+        {
+            try
+            {
+                await pending;
+            }
+            catch
+            {
+                // Ignore cancellation/cleanup faults while closing the sheet.
+            }
+        }
+    }
+
     public static async Task ShowContentAsync(
         Control anchorControl,
         object? content,
@@ -251,25 +270,30 @@ public class AdaptiveSheet : Control
         _isPresenting = true;
         Opened?.Invoke(this, EventArgs.Empty);
 
+        Task presentationTask = PresentSheetCoreAsync(
+            topLevel,
+            SheetContent,
+            ContentTemplate,
+            SheetDataContext ?? DataContext,
+            Title,
+            CanLightDismiss,
+            ShowDragHandle,
+            ShowCloseButton,
+            HostId,
+            DesktopMode,
+            MaxContentWidth,
+            BackNavigationCoordinator,
+            context => _activeContext = context);
+
+        _activePresentationTask = presentationTask;
+
         try
         {
-            await PresentSheetCoreAsync(
-                topLevel,
-                SheetContent,
-                ContentTemplate,
-                SheetDataContext ?? DataContext,
-                Title,
-                CanLightDismiss,
-                ShowDragHandle,
-                ShowCloseButton,
-                HostId,
-                DesktopMode,
-                MaxContentWidth,
-                BackNavigationCoordinator,
-                context => _activeContext = context);
+            await presentationTask;
         }
         finally
         {
+            _activePresentationTask = null;
             _activeContext = null;
             _isPresenting = false;
             SetIsOpenSafely(false);
@@ -434,6 +458,13 @@ public class AdaptiveSheet : Control
         if (isCompact)
         {
             surface.Padding = new Thickness(0, 0, 0, 12);
+            Interaction.GetBehaviors(surface).Add(new SafeAreaPaddingBehavior
+            {
+                ApplyTop = false,
+                ApplyBottom = true,
+                ApplyLeft = true,
+                ApplyRight = true
+            });
         }
         else
         {

@@ -86,6 +86,7 @@ public partial class MainViewModel : ViewModelBase, IScreen, IActivatableViewMod
 
         this.WhenActivated(disposables =>
         {
+            bool wasOffline = false;
             connectivityService.IsInternetAvailable
                 .DistinctUntilChanged()
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -95,11 +96,13 @@ public partial class MainViewModel : ViewModelBase, IScreen, IActivatableViewMod
 
                     if (!isAvailable)
                     {
-                        userInteractionService.Notification.Light.Warning("Mât kết nối internet!",
+                        wasOffline = true;
+                        userInteractionService.Notification.Light.Warning("Mất kết nối internet!",
                             in _internetNotificationOptions);
                     }
-                    else
+                    else if (wasOffline)
                     {
+                        wasOffline = false;
                         userInteractionService.Notification.Light.Success("Kết nối internet đã sẵn sàng!",
                             in _internetNotificationOptions);
                     }

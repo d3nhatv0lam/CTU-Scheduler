@@ -22,17 +22,14 @@
     </rxui:ReactiveUserControl.Resources>
 
     <rxui:ReactiveUserControl.Styles>
-        <Style Selector="Border.CourseGradeCard">
+        <Style Selector="Border.CourseGradeRow">
             <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Padding" Value="12" />
+            <Setter Property="Padding" Value="12,10" />
         </Style>
 
-        <Style Selector="Border.CourseGradeCard.failed">
+        <Style Selector="Border.CourseGradeRow.failed">
             <Setter Property="Background" Value="{DynamicResource DangerSurfaceBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource RedColor}" />
         </Style>
 
         <Style Selector="TextBlock.FailedText">
@@ -59,89 +56,72 @@
     </rxui:ReactiveUserControl.Styles>
 
     <Panel>
-        <StackPanel Spacing="12">
-            <!-- Filter Controls -->
-            <Border Classes="SurfaceCard" Padding="14">
-                <StackPanel Spacing="12">
-                    <!-- Search Box -->
-                    <TextBox Classes="mobile-touch-input"
-                             PlaceholderText="Tìm mã HP hoặc tên học phần..."
-                             Text="{Binding SearchText, Mode=TwoWay}"
-                             HorizontalAlignment="Stretch"
-                             VerticalContentAlignment="Center">
-                        <TextBox.InnerLeftContent>
-                            <materialIcons:MaterialIcon Kind="Magnify"
+        <StackPanel Spacing="10">
+            <!-- Compact Search + Filter Chip Strip -->
+            <StackPanel Spacing="8">
+                <TextBox Classes="mobile-touch-input"
+                         MinHeight="44"
+                         CornerRadius="12"
+                         Background="{DynamicResource SurfacePrimaryBrush}"
+                         BorderBrush="{DynamicResource DividerHairlineBrush}"
+                         BorderThickness="0.75"
+                         PlaceholderText="Tìm mã HP hoặc tên học phần..."
+                         Text="{Binding SearchText, Mode=TwoWay}"
+                         HorizontalAlignment="Stretch"
+                         VerticalContentAlignment="Center">
+                    <TextBox.InnerLeftContent>
+                        <materialIcons:MaterialIcon Kind="Magnify"
+                                                    Width="18"
+                                                    Height="18"
+                                                    Margin="10,0,0,0"
+                                                    Foreground="{DynamicResource SubTextColor}" />
+                    </TextBox.InnerLeftContent>
+                    <TextBox.InnerRightContent>
+                        <Button Classes="touch-icon-btn"
+                                IsVisible="{Binding SearchText, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Click="OnClearSearchClick"
+                                AutomationProperties.Name="Xóa từ khóa tìm kiếm">
+                            <materialIcons:MaterialIcon Kind="CloseCircleOutline"
                                                         Width="18"
                                                         Height="18"
-                                                        Margin="10,0,0,0"
                                                         Foreground="{DynamicResource SubTextColor}" />
-                        </TextBox.InnerLeftContent>
-                        <TextBox.InnerRightContent>
-                            <Button Classes="touch-icon-btn"
-                                    IsVisible="{Binding SearchText, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                    Click="OnClearSearchClick"
-                                    AutomationProperties.Name="Xóa từ khóa tìm kiếm">
-                                <materialIcons:MaterialIcon Kind="CloseCircleOutline"
-                                                            Width="18"
-                                                            Height="18"
-                                                            Foreground="{DynamicResource SubTextColor}" />
-                            </Button>
-                        </TextBox.InnerRightContent>
-                    </TextBox>
+                        </Button>
+                    </TextBox.InnerRightContent>
+                </TextBox>
 
-                    <!-- Semester Picker Trigger (opens AdaptiveSheet) -->
-                    <Button Classes="mobile-secondary-btn"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Stretch"
-                            MinHeight="48"
-                            Padding="14,10"
-                            Click="OnOpenSemesterSheetClick"
-                            AutomationProperties.Name="Chọn năm học và học kỳ">
-                        <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
-                            <materialIcons:MaterialIcon Grid.Column="0"
-                                                        Kind="CalendarRangeOutline"
-                                                        Width="20"
-                                                        Height="20"
-                                                        Foreground="{DynamicResource PrimaryBrush}"
-                                                        VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1"
-                                       Text="{Binding SelectedSemester.SelectedDisplayName, Mode=OneWay, FallbackValue='Tất cả học kỳ'}"
-                                       Classes="mobile-label"
-                                       VerticalAlignment="Center" />
-                            <materialIcons:MaterialIcon Grid.Column="2"
-                                                        Kind="ChevronDown"
-                                                        Width="20"
-                                                        Height="20"
-                                                        Foreground="{DynamicResource SubTextColor}"
-                                                        VerticalAlignment="Center" />
-                        </Grid>
-                    </Button>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="filter-chip active"
+                                Click="OnOpenSemesterSheetClick"
+                                AutomationProperties.Name="Chọn năm học và học kỳ">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <materialIcons:MaterialIcon Kind="CalendarRangeOutline"
+                                                            Width="16"
+                                                            Height="16"
+                                                            Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                                <TextBlock Text="{Binding SelectedSemester.SelectedDisplayName, Mode=OneWay, FallbackValue='Tất cả học kỳ'}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                                <materialIcons:MaterialIcon Kind="ChevronDown"
+                                                            Width="16"
+                                                            Height="16"
+                                                            Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                            </StackPanel>
+                        </Button>
 
-                    <Border Classes="DividerHairline" />
-
-                    <!-- Hide Advisory Courses Toggle -->
-                    <Grid ColumnDefinitions="*, Auto"
-                          ColumnSpacing="12"
-                          MinHeight="48">
-                        <StackPanel Grid.Column="0"
-                                    Spacing="2"
-                                    VerticalAlignment="Center">
-                            <TextBlock Text="Ẩn sinh hoạt lớp (SHCVHT)"
-                                       Classes="mobile-label" />
-                            <TextBlock Text="Lọc bớt học phần sinh hoạt cố vấn không tính tín chỉ"
-                                       Classes="mobile-caption" />
-                        </StackPanel>
-
-                        <ToggleSwitch Grid.Column="1"
-                                      MinHeight="48"
-                                      VerticalAlignment="Center"
-                                      IsChecked="{Binding HideAdvisoryCourses, Mode=TwoWay}"
-                                      OnContent="Ẩn"
-                                      OffContent="Hiện"
+                        <ToggleButton IsChecked="{Binding HideAdvisoryCourses, Mode=TwoWay}"
+                                      MinHeight="38"
+                                      Padding="12,6"
+                                      CornerRadius="19"
+                                      FontSize="12.5"
+                                      FontWeight="SemiBold"
+                                      Content="Ẩn SHCVHT"
                                       AutomationProperties.Name="Ẩn môn sinh hoạt cố vấn học tập" />
-                    </Grid>
-                </StackPanel>
-            </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </StackPanel>
 
             <!-- Empty Filter Result -->
             <Border Classes="SurfaceCard"
@@ -149,8 +129,8 @@
                     IsVisible="{Binding IsEmptyFilterResult, Mode=OneWay}">
                 <StackPanel Spacing="10" HorizontalAlignment="Center">
                     <materialIcons:MaterialIcon Kind="FileSearchOutline"
-                                                Width="34"
-                                                Height="34"
+                                                Width="32"
+                                                Height="32"
                                                 Foreground="{DynamicResource SubTextColor}"
                                                 HorizontalAlignment="Center" />
                     <TextBlock Text="Không tìm thấy học phần phù hợp"
@@ -169,10 +149,10 @@
                 </StackPanel>
             </Border>
 
-            <!-- Grouped Semester Cards (No DataGrid) -->
+            <!-- Grouped Semester Cards -->
             <ItemsRepeater ItemsSource="{Binding SemesterGroups, Mode=OneWay}">
                 <ItemsRepeater.Layout>
-                    <StackLayout Spacing="12" />
+                    <StackLayout Spacing="10" />
                 </ItemsRepeater.Layout>
                 <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="vm:SemesterGradeGroupViewModel">
@@ -180,12 +160,13 @@
                             <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
                                       Background="Transparent"
                                       BorderThickness="0"
-                                      Padding="14,12"
+                                      Padding="12,10"
                                       HorizontalAlignment="Stretch">
                                 <Expander.Header>
-                                    <StackPanel Spacing="4" Margin="0,2">
+                                    <StackPanel Spacing="2" Margin="0,2">
                                         <TextBlock Text="{Binding Title, Mode=OneWay}"
-                                                   Classes="mobile-title" />
+                                                   Classes="mobile-title"
+                                                   FontSize="16" />
                                         <TextBlock Text="{Binding SummaryText, Mode=OneWay}"
                                                    Classes="mobile-caption"
                                                    Foreground="{DynamicResource PrimaryBrush}"
@@ -194,16 +175,15 @@
                                 </Expander.Header>
 
                                 <ItemsRepeater ItemsSource="{Binding Courses, Mode=OneWay}"
-                                               Margin="0,10,0,2">
+                                               Margin="0,8,0,2">
                                     <ItemsRepeater.Layout>
                                         <StackLayout Spacing="8" />
                                     </ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="vm:CourseGradeItemViewModel">
-                                            <Border Classes="CourseGradeCard"
+                                            <Border Classes="CourseGradeRow"
                                                     Classes.failed="{Binding IsFailed, Mode=OneWay}">
-                                                <StackPanel Spacing="8">
-                                                    <!-- Top Row: Code, Credits, Flags + Letter Grade Badge -->
+                                                <StackPanel Spacing="6">
                                                     <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
                                                         <WrapPanel Grid.Column="0"
                                                                    Orientation="Horizontal"
@@ -216,27 +196,22 @@
                                                                        FontWeight="Bold"
                                                                        VerticalAlignment="Center" />
 
-                                                            <Border CornerRadius="6"
-                                                                    Padding="7,2"
-                                                                    Background="{DynamicResource SurfacePrimaryBrush}"
-                                                                    BorderBrush="{DynamicResource DividerHairlineBrush}"
-                                                                    BorderThickness="1">
-                                                                <TextBlock Text="{Binding Credits, Mode=OneWay, StringFormat='{}{0} TC'}"
-                                                                           Classes="mobile-caption"
-                                                                           FontWeight="SemiBold"
-                                                                           Foreground="{DynamicResource Grey}" />
-                                                            </Border>
+                                                            <TextBlock Text="{Binding Credits, Mode=OneWay, StringFormat='{}{0} TC'}"
+                                                                       Classes="mobile-caption"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource Grey}"
+                                                                       VerticalAlignment="Center" />
 
                                                             <TextBlock Text="{Binding GroupDisplay, Mode=OneWay, StringFormat='Nhóm {0}'}"
                                                                        Classes="mobile-caption"
                                                                        VerticalAlignment="Center" />
 
                                                             <Border CornerRadius="6"
-                                                                    Padding="7,2"
+                                                                    Padding="6,2"
                                                                     IsVisible="{Binding IsConditionCourse, Mode=OneWay}"
                                                                     Background="{DynamicResource SurfaceTonalBrush}">
                                                                 <TextBlock Text="Điều kiện"
-                                                                           Classes="mobile-caption"
+                                                                           FontSize="11"
                                                                            FontWeight="SemiBold"
                                                                            Foreground="{DynamicResource PrimaryBrush}" />
                                                             </Border>
@@ -245,8 +220,8 @@
                                                         <!-- Letter Grade Badge -->
                                                         <Border Grid.Column="1"
                                                                 CornerRadius="8"
-                                                                MinWidth="38"
-                                                                Padding="10,4"
+                                                                MinWidth="34"
+                                                                Padding="9,3"
                                                                 VerticalAlignment="Top"
                                                                 Background="{Binding LetterGrade, Mode=OneWay, Converter={StaticResource GradeLetterToBrushConverter}}">
                                                             <TextBlock Text="{Binding GradeLabel, Mode=OneWay}"
@@ -258,13 +233,11 @@
                                                         </Border>
                                                     </Grid>
 
-                                                    <!-- Course Title -->
                                                     <TextBlock Text="{Binding CourseName, Mode=OneWay}"
                                                                Classes="mobile-body"
                                                                Classes.FailedText="{Binding IsFailed, Mode=OneWay}"
                                                                FontWeight="SemiBold" />
 
-                                                    <!-- Bottom Row: 10-point score, 4-point score, accumulation indicator -->
                                                     <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
                                                         <WrapPanel Grid.Column="0"
                                                                    Orientation="Horizontal"
@@ -298,8 +271,8 @@
                                                                     VerticalAlignment="Center"
                                                                     IsVisible="{Binding IsAccumulated, Mode=OneWay}">
                                                             <materialIcons:MaterialIcon Kind="CheckCircleOutline"
-                                                                                        Width="16"
-                                                                                        Height="16"
+                                                                                        Width="15"
+                                                                                        Height="15"
                                                                                         Foreground="{DynamicResource PrimaryBrush}" />
                                                             <TextBlock Text="Tích lũy"
                                                                        Classes="mobile-caption"

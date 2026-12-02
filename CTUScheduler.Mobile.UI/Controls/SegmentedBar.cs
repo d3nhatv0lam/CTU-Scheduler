@@ -69,6 +69,7 @@ public class SegmentedBar : TemplatedControl
     {
         PseudoClasses.Set(":android", OperatingSystem.IsAndroid());
         PseudoClasses.Set(":ios", OperatingSystem.IsIOS());
+        PseudoClasses.Set(":equal", UseEqualSegments);
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -76,6 +77,7 @@ public class SegmentedBar : TemplatedControl
         if (_segmentList is not null)
         {
             _segmentList.SelectionChanged -= OnSegmentListSelectionChanged;
+            _segmentList = null;
         }
 
         base.OnApplyTemplate(e);
@@ -86,18 +88,15 @@ public class SegmentedBar : TemplatedControl
             _segmentList.SelectionChanged += OnSegmentListSelectionChanged;
         }
 
+        PseudoClasses.Set(":equal", UseEqualSegments);
         SyncFromIndexOrItem(preferIndex: SelectedIndex >= 0);
     }
 
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        if (_segmentList is not null)
-        {
-            _segmentList.SelectionChanged -= OnSegmentListSelectionChanged;
-            _segmentList = null;
-        }
-
-        base.OnDetachedFromVisualTree(e);
+        base.OnAttachedToVisualTree(e);
+        PseudoClasses.Set(":equal", UseEqualSegments);
+        SyncFromIndexOrItem(preferIndex: SelectedIndex >= 0);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

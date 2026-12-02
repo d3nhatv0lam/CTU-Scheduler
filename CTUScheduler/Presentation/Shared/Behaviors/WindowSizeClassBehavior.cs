@@ -8,6 +8,7 @@ namespace CTUScheduler.Presentation.Shared.Behaviors;
 public sealed class WindowSizeClassBehavior : Behavior<Control>
 {
     private IDisposable? _boundsSubscription;
+    private IDisposable? _topLevelSizeSubscription;
 
     protected override void OnAttached()
     {
@@ -22,6 +23,7 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
             .GetObservable(Visual.BoundsProperty)
             .Subscribe(_ => UpdateClasses());
 
+        AttachTopLevelObserver();
         ApplyPlatformClasses(isAttached: true);
         UpdateAccessibilityClasses(isAttached: true);
         UpdateClasses();
@@ -31,6 +33,8 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
     {
         _boundsSubscription?.Dispose();
         _boundsSubscription = null;
+        _topLevelSizeSubscription?.Dispose();
+        _topLevelSizeSubscription = null;
         AccessibilityPreferences.ReduceMotionChanged -= OnReduceMotionChanged;
 
         if (AssociatedObject is not null)
@@ -45,6 +49,7 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
 
     private void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
+        AttachTopLevelObserver();
         ApplyPlatformClasses(isAttached: true);
         UpdateAccessibilityClasses(isAttached: true);
         UpdateClasses();
@@ -57,10 +62,30 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
 
     private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
+        _topLevelSizeSubscription?.Dispose();
+        _topLevelSizeSubscription = null;
+
         if (AssociatedObject is not null)
         {
             ClearAllClasses(AssociatedObject);
         }
+    }
+
+    private void AttachTopLevelObserver()
+    {
+        _topLevelSizeSubscription?.Dispose();
+        _topLevelSizeSubscription = null;
+
+        if (AssociatedObject is null)
+            return;
+
+        TopLevel? topLevel = TopLevel.GetTopLevel(AssociatedObject);
+        if (topLevel is null)
+            return;
+
+        _topLevelSizeSubscription = topLevel
+            .GetObservable(TopLevel.ClientSizeProperty)
+            .Subscribe(_ => UpdateClasses());
     }
 
     private void ApplyPlatformClasses(bool isAttached)
@@ -87,18 +112,13 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
         if (AssociatedObject is null)
             return;
 
-        Rect bounds = AssociatedObject.Bounds;
-        if (bounds.Width <= 0d || bounds.Height <= 0d)
-        {
-            TopLevel? topLevel = TopLevel.GetTopLevel(AssociatedObject);
-            if (topLevel is not null && topLevel.ClientSize.Width > 0d && topLevel.ClientSize.Height > 0d)
-            {
-                bounds = new Rect(topLevel.ClientSize);
-            }
-        }
+        TopLevel? topLevel = TopLevel.GetTopLevel(AssociatedObject);
+        Size viewportSize = topLevel is not null && topLevel.ClientSize.Width > 0d && topLevel.ClientSize.Height > 0d
+            ? topLevel.ClientSize
+            : AssociatedObject.Bounds.Size;
 
-        WindowSizeClass sizeClass = WindowSizeClassHelper.GetSizeClass(bounds.Width);
-        WindowOrientation orientation = WindowSizeClassHelper.GetOrientation(bounds.Width, bounds.Height);
+        WindowSizeClass sizeClass = WindowSizeClassHelper.GetSizeClass(viewportSize.Width);
+        WindowOrientation orientation = WindowSizeClassHelper.GetOrientation(viewportSize.Width, viewportSize.Height);
 
         AssociatedObject.Classes.Set(WindowSizeClassHelper.CompactClass, sizeClass == WindowSizeClass.Compact);
         AssociatedObject.Classes.Set(WindowSizeClassHelper.MediumClass, sizeClass == WindowSizeClass.Medium);

@@ -8,6 +8,7 @@ using Avalonia.Styling;
 using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.AppServices.Services.UserSettingService;
 using CTUScheduler.Core.Models.Settings;
+using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Shells.AppShell.ViewModels;
 
 namespace CTUScheduler.Mobile.UI.Views.Shells.AppShell;
@@ -16,6 +17,7 @@ public partial class SingleView : UserControl
 {
     private readonly IAppBootstrapService? _bootstrapService;
     private readonly IUserSettingService? _userSettingService;
+    private readonly IThemeService? _themeService;
     private CancellationTokenSource? _bootstrapCts;
     private bool _bootstrapCompleted;
     private bool _bootstrapRunning;
@@ -29,7 +31,8 @@ public partial class SingleView : UserControl
         MainViewModel mainViewModel,
         IAppBootstrapService bootstrapService,
         Control? rootContent = null,
-        IUserSettingService? userSettingService = null) : this()
+        IUserSettingService? userSettingService = null,
+        IThemeService? themeService = null) : this()
     {
         ArgumentNullException.ThrowIfNull(mainViewModel);
         ArgumentNullException.ThrowIfNull(bootstrapService);
@@ -37,6 +40,7 @@ public partial class SingleView : UserControl
         DataContext = mainViewModel;
         _bootstrapService = bootstrapService;
         _userSettingService = userSettingService;
+        _themeService = themeService;
 
         Control content = rootContent ?? new MainView();
         if (content.DataContext is null)
@@ -118,6 +122,12 @@ public partial class SingleView : UserControl
             return;
 
         AppTheme persistedTheme = _userSettingService.CurrentAppearanceSettings.Theme;
+        if (_themeService is not null)
+        {
+            _themeService.SetTheme(persistedTheme);
+            return;
+        }
+
         Application.Current.RequestedThemeVariant = persistedTheme switch
         {
             AppTheme.Dark => ThemeVariant.Dark,

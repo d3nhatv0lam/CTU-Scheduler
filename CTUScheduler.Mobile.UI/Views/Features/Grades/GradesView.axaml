@@ -29,7 +29,7 @@
 
         <Style Selector="TextBlock.KpiValue">
             <Setter Property="FontFamily" Value="{StaticResource Ctu-Title-Font}" />
-            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontSize" Value="21" />
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
             <Setter Property="TextWrapping" Value="Wrap" />
@@ -88,19 +88,15 @@
                           RefreshRequested="OnRefreshRequested">
             <ScrollViewer VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Spacing="14"
-                            Margin="16,12,16,24">
+                <StackPanel Spacing="12"
+                            Margin="14,10,14,24">
 
                     <!-- Sync timestamp & quick reload button -->
-                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
-                        <StackPanel Grid.Column="0"
-                                    Spacing="2"
-                                    VerticalAlignment="Center">
-                            <TextBlock Text="Tổng quan kết quả học tập"
-                                       Classes="mobile-title" />
-                            <TextBlock Text="{Binding LastUpdatedDisplay, Mode=OneWay}"
-                                       Classes="mobile-caption" />
-                        </StackPanel>
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding LastUpdatedDisplay, Mode=OneWay}"
+                                   Classes="mobile-caption"
+                                   VerticalAlignment="Center" />
 
                         <Button Grid.Column="1"
                                 Classes="touch-icon-btn"
@@ -108,48 +104,48 @@
                                 IsEnabled="{Binding !IsLoading, Mode=OneWay}"
                                 AutomationProperties.Name="Tải lại bảng điểm">
                             <materialIcons:MaterialIcon Kind="Refresh"
-                                                        Width="22"
-                                                        Height="22"
+                                                        Width="20"
+                                                        Height="20"
                                                         Foreground="{DynamicResource PrimaryBrush}" />
                         </Button>
                     </Grid>
 
-                    <!-- 4 KPI Cards: 2x2 on Compact, 4-col on Medium/Expanded -->
+                    <!-- Compact 2x2 KPI Strip -->
                     <Grid Classes="KpiGrid"
                           ColumnDefinitions="*, *, *, *"
                           RowDefinitions="Auto, Auto"
                           ColumnSpacing="10"
                           RowSpacing="10">
-                        <Border Classes="SurfaceCard kpi-1" Padding="14">
+                        <Border Classes="SurfaceCard kpi-1" Padding="12,10">
                             <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="True">
-                                <StackPanel Spacing="4">
+                                <StackPanel Spacing="2">
                                     <TextBlock Classes="KpiLabel" Text="GPA tích lũy" />
                                     <TextBlock Classes="KpiValue" Text="{Binding CumulativeGpaDisplay, Mode=OneWay}" />
                                 </StackPanel>
                             </u:Skeleton>
                         </Border>
 
-                        <Border Classes="SurfaceCard kpi-2" Padding="14">
+                        <Border Classes="SurfaceCard kpi-2" Padding="12,10">
                             <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="True">
-                                <StackPanel Spacing="4">
+                                <StackPanel Spacing="2">
                                     <TextBlock Classes="KpiLabel" Text="Tín chỉ tích lũy" />
                                     <TextBlock Classes="KpiValue" Text="{Binding TotalCreditsDisplay, Mode=OneWay}" />
                                 </StackPanel>
                             </u:Skeleton>
                         </Border>
 
-                        <Border Classes="SurfaceCard kpi-3" Padding="14">
+                        <Border Classes="SurfaceCard kpi-3" Padding="12,10">
                             <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="True">
-                                <StackPanel Spacing="4">
+                                <StackPanel Spacing="2">
                                     <TextBlock Classes="KpiLabel" Text="ĐRL gần nhất" />
                                     <TextBlock Classes="KpiValue" Text="{Binding ConductScoreDisplay, Mode=OneWay}" />
                                 </StackPanel>
                             </u:Skeleton>
                         </Border>
 
-                        <Border Classes="SurfaceCard kpi-4" Padding="14">
+                        <Border Classes="SurfaceCard kpi-4" Padding="12,10">
                             <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="True">
-                                <StackPanel Spacing="4">
+                                <StackPanel Spacing="2">
                                     <TextBlock Classes="KpiLabel" Text="Môn đã có điểm" />
                                     <TextBlock Classes="KpiValue" Text="{Binding GradedCourseCountDisplay, Mode=OneWay}" />
                                 </StackPanel>
@@ -161,7 +157,7 @@
                     <Border Classes="SurfaceCard"
                             IsVisible="{Binding IsInitialLoading, Mode=OneWay}">
                         <u:Skeleton IsLoading="True" IsActive="True">
-                            <StackPanel Spacing="12" MinHeight="220">
+                            <StackPanel Spacing="12" MinHeight="200">
                                 <TextBlock Text="Đang tải dữ liệu bảng điểm..." Classes="mobile-subtitle" />
                             </StackPanel>
                         </u:Skeleton>
@@ -213,7 +209,7 @@
                     </Border>
 
                     <!-- Main Tabs Content -->
-                    <StackPanel Spacing="14">
+                    <StackPanel Spacing="12">
                         <StackPanel.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
                                 <Binding Path="!IsInitialLoading" Mode="OneWay" />

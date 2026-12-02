@@ -4,6 +4,7 @@ using System.Reactive.Linq;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using CTUScheduler.Presentation.Features.Scheduling.Models;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;
 using CTUScheduler.Presentation.Shared.Behaviors;
 using ReactiveUI;
@@ -65,11 +66,10 @@ public partial class TimetableSchedulerView : ReactiveUserControl<TimetableSched
 
     private void UpdateRepeaterLayout()
     {
-        double width = LayoutRoot.Bounds.Width;
-        if (width <= 0d)
-        {
-            width = TopLevel.GetTopLevel(this)?.ClientSize.Width ?? 412d;
-        }
+        double topLevelWidth = TopLevel.GetTopLevel(this)?.ClientSize.Width ?? 0d;
+        double width = topLevelWidth > 0d
+            ? topLevelWidth
+            : (LayoutRoot.Bounds.Width > 0d ? LayoutRoot.Bounds.Width : 412d);
 
         bool isCompact = WindowSizeClassHelper.GetSizeClass(width) == WindowSizeClass.Compact;
         if (_isCompactLayout == isCompact)
@@ -82,7 +82,7 @@ public partial class TimetableSchedulerView : ReactiveUserControl<TimetableSched
             TimetablesRepeater.Layout = new StackLayout
             {
                 Orientation = Orientation.Vertical,
-                Spacing = 12d
+                Spacing = 10d
             };
         }
         else
@@ -104,6 +104,21 @@ public partial class TimetableSchedulerView : ReactiveUserControl<TimetableSched
         EmptyResultsPanel.IsVisible = !_isGenerating && _hasNoResults;
         ResultsScrollViewer.IsVisible = !_isGenerating && !_hasNoResults && _totalPages > 0;
         InitialReadyPanel.IsVisible = !_isGenerating && !_hasNoResults && _totalPages == 0;
+    }
+
+    private void OnOpenPresetSheetClick(object? sender, RoutedEventArgs e)
+    {
+        PresetSheet.Open();
+    }
+
+    private void OnSelectPresetClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: SchedulingPreset preset } && ViewModel is not null)
+        {
+            ViewModel.SelectedPreset = preset;
+        }
+
+        PresetSheet.Close();
     }
 
     private void OnOpenAvoidanceSheetClick(object? sender, RoutedEventArgs e)

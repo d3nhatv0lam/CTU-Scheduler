@@ -1,10 +1,14 @@
 using System;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
+using Avalonia;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using CTUScheduler.Mobile.UI.Helpers;
 using CTUScheduler.Presentation.Features.Authentication.ViewModels;
+using CTUScheduler.Presentation.Services.Theme;
 using Material.Icons;
+using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI;
 using ReactiveUI.Avalonia;
 
@@ -12,12 +16,27 @@ namespace CTUScheduler.Mobile.UI.Views.Features.Authentication;
 
 public partial class LoginView : ReactiveUserControl<LoginViewModel>
 {
+    private readonly IThemeService? _themeService;
+
     public LoginView()
     {
         InitializeComponent();
 
         this.WhenActivated(disposables =>
         {
+            UpdateThemeToggleIcon();
+
+            if (Application.Current is { } app)
+            {
+                Observable.FromEvent<EventHandler, EventArgs>(
+                        h => (_, e) => h(e),
+                        h => app.ActualThemeVariantChanged += h,
+                        h => app.ActualThemeVariantChanged -= h)
+                    .ObserveOn(RxSchedulers.MainThreadScheduler)
+                    .Subscribe(_ => UpdateThemeToggleIcon())
+                    .DisposeWith(disposables);
+            }
+
             if (ViewModel is not { } vm)
                 return;
 
@@ -42,6 +61,25 @@ public partial class LoginView : ReactiveUserControl<LoginViewModel>
                 })
                 .DisposeWith(disposables);
         });
+    }
+
+    [ActivatorUtilitiesConstructor]
+    public LoginView(IThemeService? themeService = null) : this()
+    {
+        _themeService = themeService;
+    }
+
+    private void OnToggleThemeClick(object? sender, RoutedEventArgs e)
+    {
+        ThemeSegmentedPickerHelper.CycleLightDark(_themeService);
+        UpdateThemeToggleIcon();
+    }
+
+    private void UpdateThemeToggleIcon()
+    {
+        ThemeToggleIcon.Kind = ThemeSegmentedPickerHelper.IsDarkActive()
+            ? MaterialIconKind.WhiteBalanceSunny
+            : MaterialIconKind.WeatherNight;
     }
 
     private void OnTogglePasswordVisibilityClick(object? sender, RoutedEventArgs e)

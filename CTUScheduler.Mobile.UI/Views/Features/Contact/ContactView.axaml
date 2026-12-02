@@ -19,10 +19,10 @@
 
     <rxui:ReactiveUserControl.Styles>
         <Style Selector="Button.SocialTouchButton">
-            <Setter Property="MinWidth" Value="48" />
-            <Setter Property="MinHeight" Value="48" />
-            <Setter Property="Width" Value="48" />
-            <Setter Property="Height" Value="48" />
+            <Setter Property="MinWidth" Value="44" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="BorderThickness" Value="0" />
@@ -57,48 +57,6 @@
         <Style Selector="Button.GroupedRowButton:pressed">
             <Setter Property="Opacity" Value="0.78" />
         </Style>
-
-        <!-- Contributor card layout: vertical stack (Compact/Medium) -> side-by-side (Expanded) -->
-        <Style Selector="Grid.ContributorLayout > Border.AvatarFrame">
-            <Setter Property="Grid.Row" Value="0" />
-            <Setter Property="Grid.Column" Value="0" />
-            <Setter Property="Grid.ColumnSpan" Value="2" />
-            <Setter Property="HorizontalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Grid.ContributorLayout > StackPanel.ContributorInfo">
-            <Setter Property="Grid.Row" Value="1" />
-            <Setter Property="Grid.Column" Value="0" />
-            <Setter Property="Grid.ColumnSpan" Value="2" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-        </Style>
-        <Style Selector="Grid.ContributorLayout TextBlock.ContributorName, Grid.ContributorLayout TextBlock.ContributorNickname, Grid.ContributorLayout TextBlock.ContributorBio">
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="TextAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Grid.ContributorLayout ItemsRepeater.SocialLinksList">
-            <Setter Property="HorizontalAlignment" Value="Center" />
-        </Style>
-
-        <Style Selector="Grid.RootContainer.expanded Grid.ContributorLayout > Border.AvatarFrame">
-            <Setter Property="Grid.Row" Value="0" />
-            <Setter Property="Grid.Column" Value="0" />
-            <Setter Property="Grid.ColumnSpan" Value="1" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Grid.RootContainer.expanded Grid.ContributorLayout > StackPanel.ContributorInfo">
-            <Setter Property="Grid.Row" Value="0" />
-            <Setter Property="Grid.Column" Value="1" />
-            <Setter Property="Grid.ColumnSpan" Value="1" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Grid.RootContainer.expanded Grid.ContributorLayout TextBlock.ContributorName, Grid.RootContainer.expanded Grid.ContributorLayout TextBlock.ContributorNickname, Grid.RootContainer.expanded Grid.ContributorLayout TextBlock.ContributorBio">
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="TextAlignment" Value="Left" />
-        </Style>
-        <Style Selector="Grid.RootContainer.expanded Grid.ContributorLayout ItemsRepeater.SocialLinksList">
-            <Setter Property="HorizontalAlignment" Value="Left" />
-        </Style>
     </rxui:ReactiveUserControl.Styles>
 
     <Panel>
@@ -109,18 +67,10 @@
 
             <ScrollViewer VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Spacing="16"
+                <StackPanel Spacing="14"
                             Margin="16,12,16,24"
                             MaxWidth="780"
                             HorizontalAlignment="Stretch">
-
-                    <!-- Page Intro -->
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="Đội ngũ phát triển"
-                                   Classes="mobile-headline" />
-                        <TextBlock Text="Dự án nghiên cứu khoa học sinh viên — Trường Đại học Cần Thơ"
-                                   Classes="mobile-subtitle" />
-                    </StackPanel>
 
                     <!-- Unofficial Student Project Disclaimer -->
                     <Border Classes="TonalCard" Padding="14">
@@ -133,103 +83,106 @@
                                                         VerticalAlignment="Top"
                                                         Margin="0,2,0,0" />
                             <TextBlock Grid.Column="1"
-                                       Text="CTU Scheduler là dự án nghiên cứu khoa học sinh viên mã nguồn mở (giấy phép MIT), hoàn toàn phi lợi nhuận và không phải sản phẩm chính thức của Trường Đại học Cần Thơ."
+                                       Text="CTU Scheduler là dự án NCKH sinh viên mã nguồn mở (MIT), phi lợi nhuận và không phải sản phẩm chính thức của Trường Đại học Cần Thơ."
                                        Classes="mobile-body" />
                         </Grid>
                     </Border>
 
-                    <!-- Contributors List -->
-                    <ItemsRepeater ItemsSource="{Binding Contributors, Mode=OneWay}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="12" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ContributorViewModel">
-                                <Border Classes="SurfaceCard" Padding="16">
-                                    <Grid Classes="ContributorLayout"
-                                          RowDefinitions="Auto, Auto"
-                                          ColumnDefinitions="Auto, *"
-                                          ColumnSpacing="18"
-                                          RowSpacing="12">
+                    <!-- Contributors Section -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Đội ngũ phát triển"
+                                   Classes="mobile-label"
+                                   Foreground="{DynamicResource SubTextColor}"
+                                   Margin="4,0" />
 
-                                        <!-- 92dp Circular Avatar -->
-                                        <Border Classes="AvatarFrame"
-                                                Width="92"
-                                                Height="92"
-                                                CornerRadius="46"
-                                                BorderBrush="{DynamicResource SecondaryBrush}"
-                                                BorderThickness="2.5"
-                                                ClipToBounds="True"
-                                                Background="{DynamicResource SurfaceSecondaryBrush}">
-                                            <Panel>
-                                                <TextBlock Text="{Binding FallbackLetter, Mode=OneWay}"
-                                                           FontSize="30"
-                                                           FontWeight="Bold"
-                                                           Foreground="{DynamicResource SubTextColor}"
-                                                           HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center" />
+                        <ItemsRepeater ItemsSource="{Binding Contributors, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="10" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ContributorViewModel">
+                                    <Border Classes="SurfaceCard" Padding="14">
+                                        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
+                                            <!-- Compact 56dp Circular Avatar -->
+                                            <Border Grid.Column="0"
+                                                    Width="56"
+                                                    Height="56"
+                                                    CornerRadius="28"
+                                                    BorderBrush="{DynamicResource SecondaryBrush}"
+                                                    BorderThickness="2"
+                                                    ClipToBounds="True"
+                                                    VerticalAlignment="Top"
+                                                    Background="{DynamicResource SurfaceSecondaryBrush}">
+                                                <Panel>
+                                                    <TextBlock Text="{Binding FallbackLetter, Mode=OneWay}"
+                                                               FontSize="20"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource SubTextColor}"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" />
 
-                                                <Ellipse Width="87" Height="87">
-                                                    <Ellipse.Fill>
-                                                        <ImageBrush Source="{Binding AvatarImage, Mode=OneWay}"
-                                                                    Stretch="UniformToFill" />
-                                                    </Ellipse.Fill>
-                                                </Ellipse>
-                                            </Panel>
-                                        </Border>
+                                                    <Ellipse Width="52" Height="52">
+                                                        <Ellipse.Fill>
+                                                            <ImageBrush Source="{Binding AvatarImage, Mode=OneWay}"
+                                                                        Stretch="UniformToFill" />
+                                                        </Ellipse.Fill>
+                                                    </Ellipse>
+                                                </Panel>
+                                            </Border>
 
-                                        <!-- Contributor Info + Social Buttons -->
-                                        <StackPanel Classes="ContributorInfo" Spacing="6">
-                                            <TextBlock Classes="ContributorName mobile-title"
-                                                       Text="{Binding Name, Mode=OneWay}"
-                                                       Foreground="{DynamicResource PrimaryBrush}" />
+                                            <!-- Contributor Info + Social Buttons -->
+                                            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                                <TextBlock Classes="mobile-title"
+                                                           FontSize="16"
+                                                           Text="{Binding Name, Mode=OneWay}"
+                                                           Foreground="{DynamicResource PrimaryBrush}" />
 
-                                            <TextBlock Classes="ContributorNickname mobile-subtitle"
-                                                       Text="{Binding Nickname, Mode=OneWay}"
-                                                       FontWeight="SemiBold"
-                                                       IsVisible="{Binding Nickname, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                <TextBlock Classes="mobile-caption"
+                                                           Text="{Binding Nickname, Mode=OneWay}"
+                                                           FontWeight="SemiBold"
+                                                           IsVisible="{Binding Nickname, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-                                            <TextBlock Classes="ContributorBio mobile-caption"
-                                                       Text="{Binding Bio, Mode=OneWay}"
-                                                       IsVisible="{Binding Bio, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                <TextBlock Classes="mobile-caption"
+                                                           Text="{Binding Bio, Mode=OneWay}"
+                                                           IsVisible="{Binding Bio, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-                                            <ItemsRepeater Classes="SocialLinksList"
-                                                           ItemsSource="{Binding SocialLinks, Mode=OneWay}"
-                                                           Margin="0,6,0,0">
-                                                <ItemsRepeater.Layout>
-                                                    <WrapLayout Orientation="Horizontal"
-                                                                HorizontalSpacing="10"
-                                                                VerticalSpacing="10" />
-                                                </ItemsRepeater.Layout>
-                                                <ItemsRepeater.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:SocialLinkItem">
-                                                        <Button Classes="SocialTouchButton"
-                                                                Background="{Binding BackgroundColor, Mode=OneWay}"
-                                                                Command="{Binding $parent[local:ContactView].((vm:ContactViewModel)DataContext).OpenUrlCommand}"
-                                                                CommandParameter="{Binding Url, Mode=OneWay}"
-                                                                AutomationProperties.Name="{Binding Title, Mode=OneWay, StringFormat='Mở liên kết {0}'}">
-                                                            <Panel>
-                                                                <materialIcons:MaterialIcon Kind="{Binding Icon, Mode=OneWay}"
-                                                                                            Width="22"
-                                                                                            Height="22"
-                                                                                            Foreground="White"
-                                                                                            IsVisible="{Binding HasNormalIcon, Mode=OneWay}" />
-                                                                <PathIcon Width="20"
-                                                                          Height="20"
-                                                                          Foreground="White"
-                                                                          Data="{Binding CustomIconData, Mode=OneWay}"
-                                                                          IsVisible="{Binding HasCustomIcon, Mode=OneWay}" />
-                                                            </Panel>
-                                                        </Button>
-                                                    </DataTemplate>
-                                                </ItemsRepeater.ItemTemplate>
-                                            </ItemsRepeater>
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
+                                                <ItemsRepeater ItemsSource="{Binding SocialLinks, Mode=OneWay}"
+                                                               Margin="0,6,0,0">
+                                                    <ItemsRepeater.Layout>
+                                                        <WrapLayout Orientation="Horizontal"
+                                                                    HorizontalSpacing="8"
+                                                                    VerticalSpacing="8" />
+                                                    </ItemsRepeater.Layout>
+                                                    <ItemsRepeater.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:SocialLinkItem">
+                                                            <Button Classes="SocialTouchButton"
+                                                                    Background="{Binding BackgroundColor, Mode=OneWay}"
+                                                                    Command="{Binding $parent[local:ContactView].((vm:ContactViewModel)DataContext).OpenUrlCommand}"
+                                                                    CommandParameter="{Binding Url, Mode=OneWay}"
+                                                                    AutomationProperties.Name="{Binding Title, Mode=OneWay, StringFormat='Mở liên kết {0}'}">
+                                                                <Panel>
+                                                                    <materialIcons:MaterialIcon Kind="{Binding Icon, Mode=OneWay}"
+                                                                                                Width="20"
+                                                                                                Height="20"
+                                                                                                Foreground="White"
+                                                                                                IsVisible="{Binding HasNormalIcon, Mode=OneWay}" />
+                                                                    <PathIcon Width="18"
+                                                                              Height="18"
+                                                                              Foreground="White"
+                                                                              Data="{Binding CustomIconData, Mode=OneWay}"
+                                                                              IsVisible="{Binding HasCustomIcon, Mode=OneWay}" />
+                                                                </Panel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsRepeater.ItemTemplate>
+                                                </ItemsRepeater>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
 
                     <!-- Feedback & Legal Links -->
                     <StackPanel Spacing="8">
@@ -238,9 +191,8 @@
                                    Foreground="{DynamicResource SubTextColor}"
                                    Margin="4,0" />
 
-                        <Border Classes="SurfaceCard" Padding="0" ClipToBounds="True">
+                        <Border Classes="FlatGroupCard">
                             <StackPanel>
-                                <!-- Feedback Form Link -->
                                 <Button Classes="GroupedRowButton"
                                         Command="{Binding OpenUrlCommand}"
                                         CommandParameter="https://docs.google.com/forms/d/e/1FAIpQLSfjU3UmQCetqDPxXowysP-OyfJc_QOscjXvdLepzJszug5u7w/viewform"
@@ -269,7 +221,6 @@
 
                                 <Border Classes="DividerHairline" Margin="16,0" />
 
-                                <!-- GitHub Repository -->
                                 <Button Classes="GroupedRowButton"
                                         Command="{Binding OpenUrlCommand}"
                                         CommandParameter="https://github.com/d3nhatv0lam/CTU-Scheduler"
@@ -298,7 +249,6 @@
 
                                 <Border Classes="DividerHairline" Margin="16,0" />
 
-                                <!-- Terms of Use & Disclaimer -->
                                 <Button Classes="GroupedRowButton"
                                         Click="OnOpenTermsSheetClick"
                                         AutomationProperties.Name="Xem điều khoản sử dụng và miễn trừ trách nhiệm">

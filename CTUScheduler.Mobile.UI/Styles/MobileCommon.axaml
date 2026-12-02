@@ -2,13 +2,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
         xmlns:models="clr-namespace:CTUScheduler.Presentation.Shells.MainShell.Models;assembly=CTUScheduler"
+        xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
         xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
         xmlns:u="https://irihi.tech/ursa">
 
     <!-- ================= TYPOGRAPHY SCALE (Dynamic / Wrap-Before-Clip) ================= -->
     <Style Selector="TextBlock.mobile-display">
         <Setter Property="FontFamily" Value="{StaticResource Ctu-Title-Font}" />
-        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontSize" Value="28" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource Grey}" />
         <Setter Property="TextWrapping" Value="Wrap" />
@@ -16,7 +17,7 @@
 
     <Style Selector="TextBlock.mobile-headline">
         <Setter Property="FontFamily" Value="{StaticResource Ctu-Title-Font}" />
-        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontSize" Value="21" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource Grey}" />
         <Setter Property="TextWrapping" Value="Wrap" />
@@ -57,26 +58,71 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <!-- ================= SURFACES & DIVIDERS ================= -->
+    <!-- ================= FLAT TONAL SURFACES & DIVIDERS (No Box-in-Box) ================= -->
     <Style Selector="Border.SurfaceCard">
         <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="16" />
+        <Setter Property="BorderThickness" Value="0.5" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="14" />
+    </Style>
+
+    <Style Selector="Border.FlatGroupCard">
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+        <Setter Property="BorderThickness" Value="0.5" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="ClipToBounds" Value="True" />
     </Style>
 
     <Style Selector="Border.TonalCard">
         <Setter Property="Background" Value="{DynamicResource SurfaceTonalBrush}" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="16" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="14" />
     </Style>
 
     <Style Selector="Border.DividerHairline">
-        <Setter Property="Height" Value="1" />
+        <Setter Property="Height" Value="0.75" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Background" Value="{DynamicResource DividerHairlineBrush}" />
+    </Style>
+
+    <!-- ================= COMPACT FILTER CHIPS ================= -->
+    <Style Selector="Button.filter-chip">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="CornerRadius" Value="19" />
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource Grey}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.filter-chip /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.filter-chip:pressed">
+        <Setter Property="Opacity" Value="0.76" />
+    </Style>
+    <Style Selector="Button.filter-chip.active">
+        <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.filter-chip.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
     </Style>
 
     <!-- ================= INTERACTIVE TOUCH BUTTONS ================= -->
@@ -114,9 +160,9 @@
     </Style>
 
     <Style Selector="Button.mobile-primary-btn">
-        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="MinHeight" Value="46" />
         <Setter Property="Padding" Value="16,10" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
         <Setter Property="Foreground" Value="White" />
         <Setter Property="BorderThickness" Value="0" />
@@ -147,12 +193,11 @@
 
     <Style Selector="Button.mobile-secondary-btn">
         <Setter Property="MinHeight" Value="44" />
-        <Setter Property="Padding" Value="16,10" />
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="Padding" Value="14,9" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource Grey}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -164,10 +209,10 @@
         </Setter>
     </Style>
     <Style Selector="Button.mobile-secondary-btn /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
     </Style>
     <Style Selector="Button.mobile-secondary-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceTonalBrush}" />
     </Style>
     <Style Selector="Button.mobile-secondary-btn:pressed">
         <Setter Property="Opacity" Value="0.78" />
@@ -177,9 +222,9 @@
     </Style>
 
     <Style Selector="Button.mobile-danger-btn">
-        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="MinHeight" Value="46" />
         <Setter Property="Padding" Value="16,10" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Background" Value="{DynamicResource RedColor}" />
         <Setter Property="Foreground" Value="White" />
         <Setter Property="BorderThickness" Value="0" />
@@ -206,9 +251,9 @@
     </Style>
 
     <Style Selector="Button.mobile-danger-tonal-btn">
-        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="MinHeight" Value="46" />
         <Setter Property="Padding" Value="16,10" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Background" Value="{DynamicResource DangerSurfaceBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource RedColor}" />
         <Setter Property="BorderThickness" Value="0" />
@@ -286,13 +331,13 @@
     <Style Selector="Border.adaptive-sheet-surface">
         <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="BorderThickness" Value="0.5" />
+        <Setter Property="CornerRadius" Value="18" />
         <Setter Property="BoxShadow" Value="0 8 28 0 #24000000" />
     </Style>
     <Style Selector="Border.adaptive-sheet-surface.compact">
         <Setter Property="CornerRadius" Value="24,24,0,0" />
-        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="BorderThickness" Value="0,0.5,0,0" />
         <Setter Property="BoxShadow" Value="0 -4 20 0 #22000000" />
     </Style>
     <Style Selector="Border.adaptive-sheet-handle-pill">
@@ -308,80 +353,70 @@
         <Setter Property="Foreground" Value="{DynamicResource Grey}" />
     </Style>
 
-    <!-- ================= ADAPTIVE TOP BAR (DEFAULT TEMPLATE) ================= -->
+    <!-- ================= ADAPTIVE TOP BAR (EDGE-TO-EDGE SAFE AREA TOP) ================= -->
     <Style Selector="controls|AdaptiveTopBar">
         <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
-        <Setter Property="BorderThickness" Value="0,0,0,1" />
-        <Setter Property="Padding" Value="12,8" />
-        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="BorderThickness" Value="0,0,0,0.75" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="MinHeight" Value="52" />
         <Setter Property="Template">
             <ControlTemplate TargetType="controls:AdaptiveTopBar">
                 <Border Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
-                        Padding="{TemplateBinding Padding}"
-                        MinHeight="{TemplateBinding MinHeight}">
-                    <Grid RowDefinitions="Auto, Auto">
-                        <Grid Grid.Row="0"
-                              ColumnDefinitions="Auto, *, Auto"
-                              ColumnSpacing="8"
-                              MinHeight="44">
-                            <StackPanel Grid.Column="0"
-                                        Orientation="Horizontal"
-                                        Spacing="4"
-                                        VerticalAlignment="Center">
-                                <Button Name="PART_BackButton"
-                                        Classes="touch-icon-btn"
-                                        IsVisible="False"
-                                        Command="{TemplateBinding BackCommand}"
-                                        CommandParameter="{TemplateBinding BackCommandParameter}"
-                                        AutomationProperties.Name="{TemplateBinding BackAutomationName}">
-                                    <materialIcons:MaterialIcon Name="PART_BackIcon"
-                                                                Kind="ArrowLeft"
-                                                                Width="22"
-                                                                Height="22" />
-                                </Button>
-                                <ContentPresenter Name="PART_LeadingHost"
-                                                  Content="{TemplateBinding LeadingContent}"
-                                                  VerticalAlignment="Center" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1"
-                                        Name="PART_InlineTitleBlock"
-                                        VerticalAlignment="Center"
-                                        Spacing="2">
-                                <TextBlock Name="PART_InlineTitle"
-                                           Text="{TemplateBinding Title}"
-                                           Classes="mobile-title"
-                                           MaxLines="2" />
-                                <TextBlock Name="PART_InlineSubtitle"
-                                           Text="{TemplateBinding Subtitle}"
-                                           Classes="mobile-caption"
-                                           IsVisible="False"
-                                           MaxLines="1" />
-                            </StackPanel>
-
-                            <ContentPresenter Grid.Column="2"
-                                              Name="PART_TrailingHost"
-                                              Content="{TemplateBinding TrailingContent}"
-                                              VerticalAlignment="Center"
-                                              HorizontalAlignment="Right" />
-                        </Grid>
-
-                        <StackPanel Grid.Row="1"
-                                    Name="PART_LargeTitleBlock"
+                        Padding="{TemplateBinding Padding}">
+                    <Interaction.Behaviors>
+                        <sharedBehaviors:SafeAreaPaddingBehavior ApplyTop="True"
+                                                                 ApplyBottom="False"
+                                                                 ApplyLeft="True"
+                                                                 ApplyRight="True" />
+                    </Interaction.Behaviors>
+                    <Grid ColumnDefinitions="Auto, *, Auto"
+                          ColumnSpacing="8"
+                          MinHeight="46">
+                        <StackPanel Grid.Column="0"
+                                    Orientation="Horizontal"
+                                    Spacing="4"
+                                    VerticalAlignment="Center">
+                            <Button Name="PART_BackButton"
+                                    Classes="touch-icon-btn"
                                     IsVisible="False"
-                                    Spacing="2"
-                                    Margin="4,2,4,4">
-                            <TextBlock Name="PART_LargeTitle"
-                                       Text="{TemplateBinding Title}"
-                                       Classes="mobile-display" />
-                            <TextBlock Name="PART_LargeSubtitle"
-                                       Text="{TemplateBinding Subtitle}"
-                                       Classes="mobile-subtitle"
-                                       IsVisible="False" />
+                                    Command="{TemplateBinding BackCommand}"
+                                    CommandParameter="{TemplateBinding BackCommandParameter}"
+                                    AutomationProperties.Name="{TemplateBinding BackAutomationName}">
+                                <materialIcons:MaterialIcon Name="PART_BackIcon"
+                                                            Kind="ArrowLeft"
+                                                            Width="22"
+                                                            Height="22" />
+                            </Button>
+                            <ContentPresenter Name="PART_LeadingHost"
+                                              Content="{TemplateBinding LeadingContent}"
+                                              VerticalAlignment="Center" />
                         </StackPanel>
+
+                        <StackPanel Grid.Column="1"
+                                    Name="PART_InlineTitleBlock"
+                                    VerticalAlignment="Center"
+                                    Spacing="1">
+                            <TextBlock Name="PART_InlineTitle"
+                                       Text="{TemplateBinding Title}"
+                                       Classes="mobile-title"
+                                       MaxLines="1"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Name="PART_InlineSubtitle"
+                                       Text="{TemplateBinding Subtitle}"
+                                       Classes="mobile-caption"
+                                       IsVisible="False"
+                                       MaxLines="1"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <ContentPresenter Grid.Column="2"
+                                          Name="PART_TrailingHost"
+                                          Content="{TemplateBinding TrailingContent}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Right" />
                     </Grid>
                 </Border>
             </ControlTemplate>
@@ -393,25 +428,28 @@
     <Style Selector="controls|AdaptiveTopBar:has-subtitle /template/ TextBlock#PART_InlineSubtitle">
         <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Style Selector="controls|AdaptiveTopBar:has-subtitle /template/ TextBlock#PART_LargeSubtitle">
-        <Setter Property="IsVisible" Value="True" />
-    </Style>
 
-    <!-- ================= ADAPTIVE NAVIGATION SHELL ================= -->
+    <!-- ================= ADAPTIVE NAVIGATION SHELL (EDGE-TO-EDGE) ================= -->
     <Style Selector="controls|AdaptiveNavigationShell">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
             <ControlTemplate TargetType="controls:AdaptiveNavigationShell">
                 <SplitView Name="PART_SplitView"
-                           OpenPaneLength="250"
+                           OpenPaneLength="240"
                            CompactPaneLength="76"
                            PaneBackground="{DynamicResource SurfacePrimaryBrush}">
                     <SplitView.Pane>
                         <Border Name="PART_SidePaneBorder"
                                 Background="{DynamicResource SurfacePrimaryBrush}"
                                 BorderBrush="{DynamicResource DividerHairlineBrush}"
-                                BorderThickness="0,0,1,0">
+                                BorderThickness="0,0,0.75,0">
+                            <Interaction.Behaviors>
+                                <sharedBehaviors:SafeAreaPaddingBehavior ApplyTop="True"
+                                                                         ApplyBottom="True"
+                                                                         ApplyLeft="True"
+                                                                         ApplyRight="False" />
+                            </Interaction.Behaviors>
                             <DockPanel>
                                 <ContentPresenter Name="PART_HeaderHost"
                                                   DockPanel.Dock="Top"
@@ -480,11 +518,17 @@
 
                         <Border Name="PART_BottomBar"
                                 Grid.Row="2"
-                                Background="{DynamicResource SurfaceSecondaryBrush}"
+                                Background="{DynamicResource SurfacePrimaryBrush}"
                                 BorderBrush="{DynamicResource DividerHairlineBrush}"
-                                BorderThickness="0,1,0,0"
-                                Padding="4,6"
+                                BorderThickness="0,0.75,0,0"
+                                Padding="4,4,4,4"
                                 IsVisible="False">
+                            <Interaction.Behaviors>
+                                <sharedBehaviors:SafeAreaPaddingBehavior ApplyTop="False"
+                                                                         ApplyBottom="True"
+                                                                         ApplyLeft="True"
+                                                                         ApplyRight="True" />
+                            </Interaction.Behaviors>
                             <ListBox Name="PART_BottomNavList"
                                      Classes="adaptive-bottom-nav"
                                      ItemsSource="{TemplateBinding ItemsSource}"
@@ -502,7 +546,7 @@
                                     <DataTemplate x:DataType="models:NavigationItem">
                                         <StackPanel Classes="bottom-nav-item-layout"
                                                     Orientation="Vertical"
-                                                    Spacing="4"
+                                                    Spacing="3"
                                                     HorizontalAlignment="Center"
                                                     VerticalAlignment="Center">
                                             <Border Name="PART_ActivePill"
@@ -510,8 +554,8 @@
                                                     HorizontalAlignment="Center">
                                                 <materialIcons:MaterialIcon Classes="nav-item-icon"
                                                                             Kind="{Binding Kind}"
-                                                                            Width="22"
-                                                                            Height="22"
+                                                                            Width="21"
+                                                                            Height="21"
                                                                             HorizontalAlignment="Center"
                                                                             VerticalAlignment="Center" />
                                             </Border>
@@ -519,8 +563,8 @@
                                                        Text="{Binding Title}"
                                                        HorizontalAlignment="Center"
                                                        TextAlignment="Center"
-                                                       TextWrapping="Wrap"
-                                                       MaxLines="2" />
+                                                       MaxLines="1"
+                                                       TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
@@ -553,9 +597,9 @@
         <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="ListBox.adaptive-bottom-nav Border.bottom-nav-pill">
-        <Setter Property="Width" Value="56" />
-        <Setter Property="Height" Value="28" />
-        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Width" Value="54" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="CornerRadius" Value="13" />
         <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="ListBox.adaptive-bottom-nav materialIcons|MaterialIcon.nav-item-icon">
@@ -643,14 +687,14 @@
         <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
     </Style>
 
-    <!-- ================= SEGMENTED BAR (DEFAULT TEMPLATE) ================= -->
+    <!-- ================= SEGMENTED BAR (DEFAULT FLAT PILL TRACK) ================= -->
     <Style Selector="controls|SegmentedBar">
         <Setter Property="Template">
             <ControlTemplate TargetType="controls:SegmentedBar">
                 <Border Name="PART_Track"
-                        Background="Transparent"
+                        Background="{DynamicResource SurfaceSecondaryBrush}"
                         CornerRadius="12"
-                        Padding="0">
+                        Padding="4">
                     <ScrollViewer Name="PART_SegmentScroller"
                                   HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Disabled">
@@ -665,7 +709,7 @@
                                  ScrollViewer.VerticalScrollBarVisibility="Disabled">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" Spacing="8" />
+                                    <StackPanel Orientation="Horizontal" Spacing="4" />
                                 </ItemsPanelTemplate>
                             </ListBox.ItemsPanel>
                         </ListBox>
@@ -687,14 +731,13 @@
     </Style>
 
     <Style Selector="ListBox.segmented-list ListBoxItem">
-        <Setter Property="MinHeight" Value="44" />
-        <Setter Property="MinWidth" Value="44" />
-        <Setter Property="Padding" Value="14,8" />
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Foreground" Value="{DynamicResource Grey}" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="MinWidth" Value="42" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource SubTextColor}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -704,14 +747,21 @@
         <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="ListBox.segmented-list ListBoxItem:selected">
-        <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="ListBox.segmented-list ListBoxItem TextBlock">
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+
+    <!-- ================= COMPACT MOBILE TOASTS ================= -->
+    <Style Selector="u|ToastCard">
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="Margin" Value="0,4" />
+        <Setter Property="MaxWidth" Value="360" />
     </Style>
 
     <!-- ================= ADAPTIVE INPUT & SHEET HANDLE TOUCH FLOOR ================= -->

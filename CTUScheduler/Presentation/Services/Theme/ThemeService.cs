@@ -9,10 +9,14 @@ namespace CTUScheduler.Presentation.Services.Theme;
 
 public class ThemeService : IThemeService, IDisposable
 {
+    private readonly IUserSettingService _userSettingService;
     private readonly IDisposable _disposable;
+    private bool _isApplyingTheme;
 
     public ThemeService(IUserSettingService userSettingService)
     {
+        _userSettingService = userSettingService ?? throw new ArgumentNullException(nameof(userSettingService));
+
         if (Application.Current is null)
         {
             throw new InvalidOperationException("Application.Current is null.");
@@ -32,21 +36,51 @@ public class ThemeService : IThemeService, IDisposable
             .GetObservable(Application.RequestedThemeVariantProperty)
             .Select(variant => MapToAppTheme(variant ?? ThemeVariant.Default))
             .DistinctUntilChanged()
-            .Where(newTheme => userSettingService.CurrentAppearanceSettings.Theme != newTheme)
-            .Subscribe(newTheme =>
-                userSettingService.UpdateSettings(settings =>
-                    settings with
-                    {
-                        Appearance = settings.Appearance with { Theme = newTheme }
-                    }));
+            .Where(newTheme => !_isApplyingTheme && userSettingService.CurrentAppearanceSettings.Theme != newTheme)
+            .Subscribe(PersistTheme);
     }
 
     public AppTheme CurrentTheme => MapToAppTheme(Application.Current!.ActualThemeVariant);
+    public AppTheme RequestedTheme => MapToAppTheme(Application.Current!.RequestedThemeVariant ?? ThemeVariant.Default);
     public IObservable<AppTheme> ThemeChanged { get; }
+
+    public void SetTheme(AppTheme theme)
+    {
+        if (Application.Current is null)
+            return;
+
+        ThemeVariant targetVariant = MapToAvaloniaTheme(theme);
+        _isApplyingTheme = true;
+        try
+        {
+            if (Application.Current.RequestedThemeVariant != targetVariant)
+            {
+                Application.Current.RequestedThemeVariant = targetVariant;
+            }
+
+            if (_userSettingService.CurrentAppearanceSettings.Theme != theme)
+            {
+                PersistTheme(theme);
+            }
+        }
+        finally
+        {
+            _isApplyingTheme = false;
+        }
+    }
 
     private void LoadTheme(AppTheme theme)
     {
         Application.Current!.RequestedThemeVariant = MapToAvaloniaTheme(theme);
+    }
+
+    private void PersistTheme(AppTheme theme)
+    {
+        _userSettingService.UpdateSettings(settings =>
+            settings with
+            {
+                Appearance = settings.Appearance with { Theme = theme }
+            });
     }
 
     private static ThemeVariant MapToAvaloniaTheme(AppTheme theme)

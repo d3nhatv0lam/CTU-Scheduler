@@ -10,5 +10,7 @@ namespace CTUScheduler.Presentation.Services.Theme;
 public interface IThemeService
 {
     AppTheme CurrentTheme { get; }
-    IObservable<AppTheme> ThemeChanged { get; } 
+    AppTheme RequestedTheme { get; }
+    IObservable<AppTheme> ThemeChanged { get; }
+    void SetTheme(AppTheme theme);
 }

@@ -12,12 +12,12 @@
     </Style>
 
     <Style Selector="Button.mobile-primary-btn, Button.mobile-secondary-btn, Button.mobile-danger-btn, Button.mobile-danger-tonal-btn">
-        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="MinHeight" Value="46" />
         <Setter Property="CornerRadius" Value="12" />
     </Style>
 
     <Style Selector="Button.adaptive-sheet-handle-btn, ToggleSwitch, RadioButton, ComboBox, TextBox.mobile-touch-input">
-        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="MinHeight" Value="46" />
     </Style>
 
     <!-- Material 3 FAB -->
@@ -39,18 +39,17 @@
     <Style Selector="Border.SurfaceCard">
         <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="0.5" />
         <Setter Property="CornerRadius" Value="16" />
         <Setter Property="BoxShadow" Value="none" />
     </Style>
 
-    <!-- ================= M3 TOP APP BAR (64dp LEFT-ALIGNED) ================= -->
+    <!-- ================= M3 TOP APP BAR (COMPACT LEFT-ALIGNED) ================= -->
     <Style Selector="controls|AdaptiveTopBar">
-        <Setter Property="MinHeight" Value="64" />
-        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="Padding" Value="12,6" />
         <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
-        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="BorderThickness" Value="0,0,0,0.75" />
     </Style>
     <Style Selector="controls|AdaptiveTopBar /template/ materialIcons|MaterialIcon#PART_BackIcon">
         <Setter Property="Kind" Value="ArrowLeft" />
@@ -59,25 +58,20 @@
         <Setter Property="Foreground" Value="{DynamicResource Grey}" />
     </Style>
     <Style Selector="controls|AdaptiveTopBar /template/ StackPanel#PART_InlineTitleBlock">
-        <Setter Property="IsVisible" Value="True" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
-    <Style Selector="controls|AdaptiveTopBar /template/ StackPanel#PART_LargeTitleBlock">
-        <Setter Property="IsVisible" Value="False" />
-    </Style>
     <Style Selector="controls|AdaptiveTopBar /template/ TextBlock#PART_InlineTitle">
-        <Setter Property="FontSize" Value="20" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="TextAlignment" Value="Left" />
     </Style>
 
-    <!-- ================= M3 NAVIGATION BAR (80dp + 16dp PILL) ================= -->
+    <!-- ================= M3 NAVIGATION BAR (COMPACT PILL) ================= -->
     <Style Selector="controls|AdaptiveNavigationShell /template/ Border#PART_BottomBar">
-        <Setter Property="MinHeight" Value="80" />
-        <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
-        <Setter Property="BorderThickness" Value="0,1,0,0" />
-        <Setter Property="Padding" Value="6,8" />
+        <Setter Property="BorderThickness" Value="0,0.75,0,0" />
+        <Setter Property="Padding" Value="4,6,4,6" />
     </Style>
     <Style Selector="controls|AdaptiveNavigationShell /template/ ContentPresenter#PART_PrimaryActionHost">
         <Setter Property="HorizontalAlignment" Value="Right" />
@@ -86,13 +80,13 @@
     </Style>
 
     <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem">
-        <Setter Property="MinHeight" Value="64" />
+        <Setter Property="MinHeight" Value="54" />
         <Setter Property="MinWidth" Value="48" />
     </Style>
     <Style Selector="ListBox.adaptive-bottom-nav Border.bottom-nav-pill">
-        <Setter Property="Width" Value="64" />
-        <Setter Property="Height" Value="32" />
-        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Width" Value="58" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="CornerRadius" Value="14" />
     </Style>
     <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem:selected Border.bottom-nav-pill">
         <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
@@ -101,7 +95,7 @@
         <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
     </Style>
     <Style Selector="ListBox.adaptive-bottom-nav TextBlock.bottom-nav-label">
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontSize" Value="11.5" />
     </Style>
     <Style Selector="ListBox.adaptive-bottom-nav ListBoxItem:selected TextBlock.bottom-nav-label">
         <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
@@ -122,37 +116,19 @@
         <Setter Property="Opacity" Value="0.45" />
     </Style>
 
-    <!-- ================= M3 FILTER CHIPS / SEGMENTED PILLS ================= -->
-    <Style Selector="controls|SegmentedBar /template/ Border#PART_Track">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Padding" Value="0" />
-    </Style>
-    <Style Selector="ListBox.segmented-list ListBoxItem">
-        <Setter Property="MinHeight" Value="48" />
-        <Setter Property="MinWidth" Value="48" />
-        <Setter Property="Padding" Value="16,8" />
-        <Setter Property="Margin" Value="0,0,8,0" />
-        <Setter Property="CornerRadius" Value="20" />
-        <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-    </Style>
-    <Style Selector="controls|SegmentedBar:equal ListBox.segmented-list ListBoxItem">
-        <Setter Property="Margin" Value="3,0" />
-    </Style>
+    <!-- ================= M3 SEGMENTED TABS ================= -->
     <Style Selector="ListBox.segmented-list ListBoxItem:selected">
         <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
     </Style>
 
-    <!-- ================= M3 SNACKBAR & NOTIFICATIONS ABOVE BOTTOM NAV BAR ================= -->
+    <!-- ================= M3 TOP SAFE TOAST POSITIONING ================= -->
     <Style Selector="u|WindowNotificationManager">
-        <Setter Property="Margin" Value="12,8,12,96" />
+        <Setter Property="Margin" Value="12,8,12,78" />
     </Style>
 
     <Style Selector="u|WindowToastManager">
-        <Setter Property="Margin" Value="16,0,16,96" />
-        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Margin" Value="12,8,12,0" />
+        <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
 </Styles>

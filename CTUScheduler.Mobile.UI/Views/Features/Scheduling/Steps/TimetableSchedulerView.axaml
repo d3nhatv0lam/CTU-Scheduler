@@ -108,21 +108,32 @@
         </Style>
 
         <Style Selector="Button.preview-tap-btn">
-            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Padding" Value="8" />
-            <Setter Property="MinHeight" Value="150" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
         </Style>
         <Style Selector="Button.preview-tap-btn /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+            <Setter Property="Background" Value="Transparent" />
         </Style>
         <Style Selector="Button.preview-tap-btn:pressed">
-            <Setter Property="Opacity" Value="0.82" />
+            <Setter Property="Opacity" Value="0.78" />
+        </Style>
+
+        <Style Selector="Button.SheetPresetButton">
+            <Setter Property="MinHeight" Value="54" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.SheetPresetButton:pressed">
+            <Setter Property="Opacity" Value="0.78" />
         </Style>
     </rxui:ReactiveUserControl.Styles>
 
@@ -139,16 +150,16 @@
                     Grid.Row="0"
                     Grid.RowSpan="3"
                     Grid.Column="0"
-                    Width="330"
+                    Width="320"
                     Background="{DynamicResource SurfaceSecondaryBrush}"
                     BorderBrush="{DynamicResource DividerHairlineBrush}"
-                    BorderThickness="0,0,1,0"
+                    BorderThickness="0,0,0.75,0"
                     IsVisible="False">
                 <Grid RowDefinitions="Auto, *">
                     <Border Grid.Row="0"
                             Background="{DynamicResource SurfacePrimaryBrush}"
                             BorderBrush="{DynamicResource DividerHairlineBrush}"
-                            BorderThickness="0,0,0,1"
+                            BorderThickness="0,0,0,0.75"
                             Padding="14,12">
                         <StackPanel Spacing="10">
                             <StackPanel Spacing="4">
@@ -177,7 +188,7 @@
                             </StackPanel>
 
                             <Button Classes="mobile-secondary-btn"
-                                    MinHeight="48"
+                                    MinHeight="44"
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Stretch"
                                     Click="OnOpenAvoidanceSheetClick">
@@ -204,7 +215,7 @@
                             </Button>
 
                             <Button Classes="mobile-primary-btn"
-                                    MinHeight="48"
+                                    MinHeight="46"
                                     HorizontalAlignment="Stretch"
                                     Command="{Binding GenerateTimeTableCommand}">
                                 <StackPanel Orientation="Horizontal"
@@ -240,113 +251,89 @@
                 </Grid>
             </Border>
 
-            <!-- Thanh điều khiển thu gọn trên đầu (Compact / Medium) -->
+            <!-- Compact Filter Chip Strip + Generate CTA (~96dp total) -->
             <Border x:Name="CompactHeaderPanel"
                     Grid.Row="0"
                     Grid.Column="1"
                     Background="{DynamicResource SurfacePrimaryBrush}"
                     BorderBrush="{DynamicResource DividerHairlineBrush}"
-                    BorderThickness="0,0,0,1"
-                    Padding="14,12">
-                <StackPanel Spacing="10">
-                    <!-- Preset Selector -->
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="Tiêu chí ưu tiên"
-                                   Classes="mobile-caption" />
-                        <ComboBox HorizontalAlignment="Stretch"
-                                  MinHeight="48"
-                                  ItemsSource="{Binding Presets, Mode=OneWay}"
-                                  SelectedItem="{Binding SelectedPreset, Mode=TwoWay}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="schedulingModels:SchedulingPreset">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <materialIcons:MaterialIcon Kind="{Binding ., Mode=OneTime, Converter={x:Static local:SchedulingConverters.PresetIcon}}"
-                                                                    Width="18"
-                                                                    Height="18"
-                                                                    Foreground="{DynamicResource PrimaryBrush}"
-                                                                    VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding Name, Mode=OneTime}"
-                                                   TextWrapping="Wrap"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                        <TextBlock Text="{Binding SelectedPreset.Description, Mode=OneWay}"
-                                   Classes="mobile-caption" />
-                    </StackPanel>
-
-                    <!-- Pill Tránh học & Cấu hình môn -->
-                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                        <Button Grid.Column="0"
-                                Classes="mobile-secondary-btn"
-                                MinHeight="48"
-                                Padding="12,8"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch"
-                                Click="OnOpenAvoidanceSheetClick">
-                            <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="8">
-                                <materialIcons:MaterialIcon Grid.Column="0"
-                                                            Kind="CalendarRemoveOutline"
-                                                            Width="20"
-                                                            Height="20"
-                                                            Foreground="{DynamicResource PrimaryBrush}"
-                                                            VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Tránh ngày / buổi"
-                                               Classes="mobile-caption" />
-                                    <TextBlock Text="{Binding AvoidanceFilterVM.SummaryText, Mode=OneWay}"
-                                               Classes="mobile-label" />
+                    BorderThickness="0,0,0,0.75"
+                    Padding="12,8">
+                <StackPanel Spacing="8">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Classes="filter-chip active"
+                                    Click="OnOpenPresetSheetClick"
+                                    AutomationProperties.Name="Chọn tiêu chí ưu tiên xếp lịch">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <materialIcons:MaterialIcon Kind="TuneVariant"
+                                                                Width="16"
+                                                                Height="16"
+                                                                Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                                    <TextBlock Text="{Binding SelectedPreset.Name, Mode=OneWay, FallbackValue='Ưu tiên'}"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                    <materialIcons:MaterialIcon Kind="ChevronDown"
+                                                                Width="16"
+                                                                Height="16"
+                                                                Foreground="{DynamicResource OnPrimaryContainerBrush}" />
                                 </StackPanel>
-                                <Border Grid.Column="2"
-                                        Background="{DynamicResource DangerSurfaceBrush}"
-                                        CornerRadius="8"
-                                        Padding="6,2"
-                                        IsVisible="{Binding AvoidanceFilterVM.HasActiveFilters, Mode=OneWay}"
-                                        VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding AvoidanceFilterVM.ActiveSlotsCount, Mode=OneWay}"
-                                               FontSize="12"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource RedColor}" />
-                                </Border>
-                                <materialIcons:MaterialIcon Grid.Column="3"
-                                                            Kind="ChevronRight"
-                                                            Width="20"
-                                                            Height="20"
-                                                            Foreground="{DynamicResource SubTextColor}"
-                                                            VerticalAlignment="Center" />
-                            </Grid>
-                        </Button>
+                            </Button>
 
-                        <Button Grid.Column="1"
-                                Classes="mobile-secondary-btn"
-                                MinHeight="48"
-                                Padding="12,8"
-                                Click="OnOpenCoursesConfigSheetClick"
-                                AutomationProperties.Name="Cấu hình môn chính và môn thay thế">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <materialIcons:MaterialIcon Kind="BookCogOutline"
-                                                            Width="20"
-                                                            Height="20"
-                                                            Foreground="{DynamicResource PrimaryBrush}" />
-                                <TextBlock Text="{Binding SchedulingCourseCoordinatorVM.SchedulingCourses.Count, Mode=OneWay, StringFormat={}{0} môn}"
-                                           TextWrapping="Wrap"
-                                           VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                    </Grid>
+                            <Button Classes="filter-chip"
+                                    Classes.active="{Binding AvoidanceFilterVM.HasActiveFilters, Mode=OneWay}"
+                                    Click="OnOpenAvoidanceSheetClick"
+                                    AutomationProperties.Name="Bộ lọc tránh ngày và buổi học">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <materialIcons:MaterialIcon Kind="CalendarRemoveOutline"
+                                                                Width="16"
+                                                                Height="16"
+                                                                Foreground="{DynamicResource PrimaryBrush}" />
+                                    <TextBlock Text="Tránh buổi"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                    <Border Background="{DynamicResource DangerSurfaceBrush}"
+                                            CornerRadius="8"
+                                            Padding="5,1"
+                                            IsVisible="{Binding AvoidanceFilterVM.HasActiveFilters, Mode=OneWay}">
+                                        <TextBlock Text="{Binding AvoidanceFilterVM.ActiveSlotsCount, Mode=OneWay}"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource RedColor}" />
+                                    </Border>
+                                </StackPanel>
+                            </Button>
 
-                    <!-- Nút Tạo TKB -->
+                            <Button Classes="filter-chip"
+                                    Click="OnOpenCoursesConfigSheetClick"
+                                    AutomationProperties.Name="Cấu hình môn chính và môn thay thế">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <materialIcons:MaterialIcon Kind="BookCogOutline"
+                                                                Width="16"
+                                                                Height="16"
+                                                                Foreground="{DynamicResource PrimaryBrush}" />
+                                    <TextBlock Text="{Binding SchedulingCourseCoordinatorVM.SchedulingCourses.Count, Mode=OneWay, StringFormat={}{0} môn}"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
+
                     <Button Classes="mobile-primary-btn"
-                            MinHeight="48"
+                            MinHeight="44"
                             HorizontalAlignment="Stretch"
                             Command="{Binding GenerateTimeTableCommand}">
                         <StackPanel Orientation="Horizontal"
                                     Spacing="8"
                                     HorizontalAlignment="Center">
                             <materialIcons:MaterialIcon Kind="CalendarPlus"
-                                                        Width="20"
-                                                        Height="20"
+                                                        Width="19"
+                                                        Height="19"
                                                         Foreground="White" />
                             <TextBlock Text="Tạo thời khóa biểu"
                                        TextWrapping="Wrap"
@@ -362,96 +349,65 @@
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalScrollBarVisibility="Auto"
                               IsVisible="False">
-                    <StackPanel Spacing="12" Margin="14,12,14,12">
+                    <StackPanel Spacing="10" Margin="14,12,14,12">
                         <!-- Thanh đếm số lượng đã chọn -->
-                        <Border Classes="TonalCard" Padding="12,8">
-                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                                <TextBlock Grid.Column="0"
-                                           Text="Các phương án đề xuất"
-                                           Classes="mobile-label"
-                                           VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1"
-                                           Classes="mobile-label"
-                                           Foreground="{DynamicResource PrimaryBrush}"
-                                           VerticalAlignment="Center">
-                                    <Run Text="Đã chọn " />
-                                    <Run Text="{Binding PaginationTimeTableViewModel.SelectedItemCount, Mode=OneWay}" />
-                                    <Run Text="/" />
-                                    <Run Text="{Binding PaginationTimeTableViewModel.MaxItemCanSelect, Mode=OneWay}" />
-                                </TextBlock>
-                            </Grid>
-                        </Border>
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                            <TextBlock Grid.Column="0"
+                                       Text="Các phương án đề xuất"
+                                       Classes="mobile-label"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1"
+                                       Classes="mobile-label"
+                                       Foreground="{DynamicResource PrimaryBrush}"
+                                       VerticalAlignment="Center">
+                                <Run Text="Đã chọn " />
+                                <Run Text="{Binding PaginationTimeTableViewModel.SelectedItemCount, Mode=OneWay}" />
+                                <Run Text="/" />
+                                <Run Text="{Binding PaginationTimeTableViewModel.MaxItemCanSelect, Mode=OneWay}" />
+                            </TextBlock>
+                        </Grid>
 
                         <!-- Danh sách phương án TKB -->
                         <ItemsRepeater x:Name="TimetablesRepeater"
                                        ItemsSource="{Binding PaginationTimeTableViewModel.PagedData, Mode=OneWay}">
                             <ItemsRepeater.Layout>
-                                <StackLayout Orientation="Vertical" Spacing="12" />
+                                <StackLayout Orientation="Vertical" Spacing="10" />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="timetableModel:SelectableTimetableLayout">
                                     <Border Classes="SurfaceCard" Padding="12">
-                                        <StackPanel Spacing="10">
+                                        <StackPanel Spacing="8">
                                             <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
                                                 <CheckBox Grid.Column="0"
-                                                          MinWidth="48"
-                                                          MinHeight="48"
+                                                          MinWidth="44"
+                                                          MinHeight="44"
                                                           IsEnabled="{Binding IsEnabled, Mode=OneWay}"
                                                           IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                           VerticalAlignment="Center">
-                                                    <TextBlock Text="Chọn phương án này"
+                                                    <TextBlock Text="Chọn phương án"
                                                                Classes="mobile-label" />
                                                 </CheckBox>
 
                                                 <Border Grid.Column="1"
                                                         Background="{DynamicResource PrimaryContainerBrush}"
                                                         CornerRadius="8"
-                                                        Padding="10,5"
+                                                        Padding="9,4"
                                                         VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Item.TotalScore, Mode=OneWay, StringFormat=Điểm: {0:F2}}"
+                                                    <TextBlock Text="{Binding Item.TotalScore, Mode=OneWay, StringFormat=Điểm {0:F2}}"
                                                                FontSize="12"
                                                                FontWeight="Bold"
                                                                Foreground="{DynamicResource OnPrimaryContainerBrush}" />
                                                 </Border>
                                             </Grid>
 
-                                            <WrapPanel Orientation="Horizontal">
-                                                <Border Background="{DynamicResource SurfaceSecondaryBrush}"
-                                                        CornerRadius="6"
-                                                        Padding="8,4"
-                                                        Margin="0,0,8,4">
-                                                    <TextBlock Text="{Binding Item.SubjectsCount, Mode=OneWay, StringFormat={}{0} môn học}"
-                                                               Classes="mobile-caption"
-                                                               Foreground="{DynamicResource Grey}" />
-                                                </Border>
-                                                <Border Background="{DynamicResource SurfaceSecondaryBrush}"
-                                                        CornerRadius="6"
-                                                        Padding="8,4"
-                                                        Margin="0,0,0,4">
-                                                    <TextBlock Text="{Binding Item.TotalCredits, Mode=OneWay, StringFormat={}{0} tín chỉ}"
-                                                               Classes="mobile-caption"
-                                                               Foreground="{DynamicResource Grey}" />
-                                                </Border>
-                                            </WrapPanel>
-
                                             <Border Background="{DynamicResource DangerSurfaceBrush}"
                                                     CornerRadius="8"
-                                                    Padding="10,8"
+                                                    Padding="10,7"
                                                     IsVisible="{Binding Item.HasFullSections, Mode=OneWay}">
-                                                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
-                                                    <materialIcons:MaterialIcon Grid.Column="0"
-                                                                                Kind="AlertCircleOutline"
-                                                                                Width="18"
-                                                                                Height="18"
-                                                                                Foreground="{DynamicResource RedColor}"
-                                                                                VerticalAlignment="Top"
-                                                                                Margin="0,1,0,0" />
-                                                    <TextBlock Grid.Column="1"
-                                                               Text="{Binding Item.FullSectionsWarningText, Mode=OneWay}"
-                                                               FontSize="12"
-                                                               Foreground="{DynamicResource RedColor}"
-                                                               TextWrapping="Wrap" />
-                                                </Grid>
+                                                <TextBlock Text="{Binding Item.FullSectionsWarningText, Mode=OneWay}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource RedColor}"
+                                                           TextWrapping="Wrap" />
                                             </Border>
 
                                             <Button Classes="preview-tap-btn"
@@ -459,17 +415,19 @@
                                                     CommandParameter="{Binding .}"
                                                     AutomationProperties.Name="Xem chi tiết thời khóa biểu">
                                                 <StackPanel Spacing="8">
-                                                    <Image Source="{Binding Item.PreviewImage, Mode=OneWay}"
-                                                           Stretch="Uniform"
-                                                           MaxHeight="220"
-                                                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                    <controls:MiniTimetableStrip
+                                                        Cells="{Binding Item.VisualizerVM.ScheduleCells, Mode=OneWay}"
+                                                        Height="96" />
+
                                                     <Grid ColumnDefinitions="*, Auto">
                                                         <TextBlock Grid.Column="0"
-                                                                   Text="Chạm để xem chi tiết"
-                                                                   FontSize="12"
-                                                                   FontWeight="SemiBold"
-                                                                   Foreground="{DynamicResource PrimaryBrush}"
-                                                                   VerticalAlignment="Center" />
+                                                                   Classes="mobile-caption"
+                                                                   VerticalAlignment="Center">
+                                                            <Run Text="{Binding Item.SubjectsCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                                            <Run Text=" môn · " />
+                                                            <Run Text="{Binding Item.TotalCredits, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                                            <Run Text=" tín chỉ · Chạm xem chi tiết" />
+                                                        </TextBlock>
                                                         <materialIcons:MaterialIcon Grid.Column="1"
                                                                                     Kind="ChevronRight"
                                                                                     Width="18"
@@ -497,7 +455,7 @@
                             MaxWidth="420"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
-                        <StackPanel Spacing="12" HorizontalAlignment="Center">
+                        <StackPanel Spacing="10" HorizontalAlignment="Center">
                             <Border Width="52"
                                     Height="52"
                                     CornerRadius="26"
@@ -514,7 +472,7 @@
                                        Classes="mobile-title"
                                        TextAlignment="Center"
                                        HorizontalAlignment="Center" />
-                            <TextBlock Text="Chọn tiêu chí ưu tiên và bộ lọc tránh học nếu cần, sau đó bấm &quot;Tạo thời khóa biểu&quot; để hệ thống đề xuất lịch học."
+                            <TextBlock Text="Điều chỉnh tiêu chí hoặc tránh buổi ở thanh trên nếu cần, rồi bấm &quot;Tạo thời khóa biểu&quot;."
                                        Classes="mobile-subtitle"
                                        TextAlignment="Center"
                                        HorizontalAlignment="Center" />
@@ -544,7 +502,7 @@
                                    TextAlignment="Center"
                                    HorizontalAlignment="Center" />
                         <Button Classes="mobile-danger-tonal-btn"
-                                MinHeight="48"
+                                MinHeight="46"
                                 HorizontalAlignment="Center"
                                 MinWidth="160"
                                 Command="{Binding CancelGenerationCommand}">
@@ -566,8 +524,8 @@
                             VerticalAlignment="Center">
                         <StackPanel Spacing="12" HorizontalAlignment="Center">
                             <Image Source="avares://CTUScheduler/Assets/Images/Course/EmptyScheduleTable.png"
-                                   MaxWidth="180"
-                                   MaxHeight="135"
+                                   MaxWidth="170"
+                                   MaxHeight="130"
                                    Stretch="Uniform"
                                    HorizontalAlignment="Center" />
                             <TextBlock Text="Không có thời khóa biểu nào hợp lệ"
@@ -579,7 +537,7 @@
                                        TextAlignment="Center"
                                        HorizontalAlignment="Center" />
                             <Button Classes="mobile-secondary-btn"
-                                    MinHeight="48"
+                                    MinHeight="46"
                                     HorizontalAlignment="Center"
                                     Click="OnOpenAvoidanceSheetClick">
                                 <TextBlock Text="Điều chỉnh bộ lọc tránh học" TextWrapping="Wrap" />
@@ -598,6 +556,36 @@
                                                   HorizontalAlignment="Center" />
             </Border>
         </Grid>
+
+        <!-- Sheet chọn tiêu chí ưu tiên -->
+        <controls:AdaptiveSheet x:Name="PresetSheet"
+                                Title="Tiêu chí ưu tiên xếp lịch">
+            <ItemsControl ItemsSource="{Binding Presets, Mode=OneWay}"
+                          Margin="16,4,16,20">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="schedulingModels:SchedulingPreset">
+                        <Button Classes="SheetPresetButton"
+                                Margin="0,0,0,8"
+                                Click="OnSelectPresetClick">
+                            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
+                                <materialIcons:MaterialIcon Grid.Column="0"
+                                                            Kind="{Binding ., Mode=OneTime, Converter={x:Static local:SchedulingConverters.PresetIcon}}"
+                                                            Width="22"
+                                                            Height="22"
+                                                            Foreground="{DynamicResource PrimaryBrush}"
+                                                            VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name, Mode=OneTime}"
+                                               Classes="mobile-label" />
+                                    <TextBlock Text="{Binding Description, Mode=OneTime}"
+                                               Classes="mobile-caption" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </controls:AdaptiveSheet>
 
         <!-- Sheet bộ lọc tránh học -->
         <controls:AdaptiveSheet x:Name="AvoidanceSheet"
