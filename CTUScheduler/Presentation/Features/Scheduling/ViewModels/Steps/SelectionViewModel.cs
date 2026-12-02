@@ -10,41 +10,40 @@ using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Shared.Models.Identifiers;
 using ReactiveUI;
 
-namespace CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps
+namespace CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;
+
+public class SelectionViewModel : ViewModelBase, IRoutableViewModel, IDisposable
 {
-    public class SelectionViewModel : ViewModelBase, IRoutableViewModel, IDisposable
+    private readonly CompositeDisposable _disposables = new();
+    private readonly INavigationRegionManager _navigationRegionManager;
+
+    public string UrlPathSegment => nameof(SelectionViewModel);
+    public IScreen HostScreen { get; }
+    public ReactiveCommand<Unit, Unit> ManualSelectionCommand { get; }
+    public ReactiveCommand<Unit, Unit> QuickSelectionCommand { get; }
+
+    public SelectionViewModel(IScreen hostScreen,
+        INavigationRegionManager navigationRegionManager,
+        ManualSchedulingStrategy manualStrategy,
+        QuickSchedulingStrategy quickStrategy)
     {
-        private readonly CompositeDisposable _disposables = new();
-        private readonly INavigationRegionManager _navigationRegionManager;
+        HostScreen = hostScreen;
+        _navigationRegionManager = navigationRegionManager;
 
-        public string UrlPathSegment => nameof(SelectionViewModel);
-        public IScreen HostScreen { get; }
-        public ReactiveCommand<Unit, Unit> ManualSelectionCommand { get; }
-        public ReactiveCommand<Unit, Unit> QuickSelectionCommand { get; }
+        ManualSelectionCommand = ReactiveCommand.Create(() => NavigateToSelection(manualStrategy))
+            .DisposeWith(_disposables);
 
-        public SelectionViewModel(IScreen hostScreen,
-            INavigationRegionManager navigationRegionManager,
-            ManualSchedulingStrategy manualStrategy,
-            QuickSchedulingStrategy quickStrategy)
-        {
-            HostScreen = hostScreen;
-            _navigationRegionManager = navigationRegionManager;
+        QuickSelectionCommand = ReactiveCommand.Create(() => NavigateToSelection(quickStrategy))
+            .DisposeWith(_disposables);
+    }
 
-            ManualSelectionCommand = ReactiveCommand.Create(() => NavigateToSelection(manualStrategy))
-                .DisposeWith(_disposables);
+    private void NavigateToSelection(SchedulingStrategy strategy)
+    {
+        _navigationRegionManager.NavigateTo<SchedulingWizardViewModel>(RegionIds.Scheduling, strategy);
+    }
 
-            QuickSelectionCommand = ReactiveCommand.Create(() => NavigateToSelection(quickStrategy))
-                .DisposeWith(_disposables);
-        }
-
-        private void NavigateToSelection(SchedulingStrategy strategy)
-        {
-            _navigationRegionManager.NavigateTo<SchedulingWizardViewModel>(RegionIds.Scheduling, strategy);
-        }
-
-        public void Dispose()
-        {
-            _disposables.Dispose();
-        }
+    public void Dispose()
+    {
+        _disposables.Dispose();
     }
 }

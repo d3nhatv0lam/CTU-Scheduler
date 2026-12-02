@@ -465,7 +465,7 @@
                                     IsHitTestVisible="False"
                                     IsVisible="{Binding IsEmptyTimetableLayouts}"
                                     Spacing="12">
-                            <Image Source="/Assets/Images/Course/EmptyScheduleTable.png" Stretch="None" />
+                            <Image Source="avares://CTUScheduler/Assets/Images/Course/EmptyScheduleTable.png" Stretch="None" />
                             <TextBlock Text="Thêm thời khóa biểu của bạn!" Classes="EmptyStateTitle" />
                             <TextBlock Text="Dễ lắm hehe" Classes="EmptyStateSubtitle" />
                         </StackPanel>

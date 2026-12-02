@@ -1,13 +1,12 @@
 ﻿using System;
 using System.Threading.Tasks;
 
-namespace CTUScheduler.Presentation.Services.Navigation
+namespace CTUScheduler.Presentation.Services.Navigation;
+
+public interface ICachingNavigationService
 {
-    public interface ICachingNavigationService
-    {
-        Task NavigateTo(Type vmType, object? args = null);
-        Task NavigateAndResetTo(Type vmType , object? args = null);
-        void ClearCache(Type vmType);
-        void ClearAllCache();
-    }
+    Task NavigateTo(Type vmType, object? args = null);
+    Task NavigateAndResetTo(Type vmType , object? args = null);
+    void ClearCache(Type vmType);
+    void ClearAllCache();
 }

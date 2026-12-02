@@ -425,7 +425,7 @@
                                         IsHitTestVisible="False"
                                         IsVisible="{Binding HasNoResults}"
                                         Spacing="12">
-                                <Image Source="/Assets/Images/Course/EmptyScheduleTable.png" Stretch="None" />
+                                <Image Source="avares://CTUScheduler/Assets/Images/Course/EmptyScheduleTable.png" Stretch="None" />
                                 <TextBlock Text="Không có thời khóa biểu nào hợp lệ" Classes="EmptyStateTitle" />
                                 <TextBlock Text="Vui lòng thử điều chỉnh lại nhóm môn học hoặc tiêu chí ưu tiên" Classes="EmptyStateSubtitle" />
                             </StackPanel>
