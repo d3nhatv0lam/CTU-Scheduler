@@ -164,8 +164,8 @@ Bảng màu sử dụng xanh CTU làm trục nhận diện và giữ phần lớ
 - **Bảng màu Ô Thời Khóa Biểu (`CourseColorProvider.cs`)**: 11 màu pastel cố định xoay vòng theo mã học phần (`#ffe8ed`, `#d6ecf3`, `#FFFBD9`, `#F1CECD`, `#e2a8c6`, `#eafdeb`, `#daf9f4`, `#c1d5f3`, `#c6eac2`, `#e3f5e0`, `#d1fff4`). Do nền ô luôn sáng, chữ trong ô khóa cố định tương phản tối (`#051c3b` cho tiêu đề chính và `#343A40` cho chi tiết/icon trong `TimetableView.axaml`) ở cả hai theme.
 - **Bảng màu Điểm Chữ (`GradeVisualHelper.cs`)**: Map cố định theo xếp loại: `A` (`#2CAFFE`), `B+` (`#544FC5`), `B` (`#00E272`), `C+` (`#FE6A35`), `C` (`#6B8ABC`), `D+` (`#D568FB`), `D` (`#2EE0CA`), `F` (`#FA4B42`), `M` (`#8C8C8C`), `I` (`#FAAD14`), mặc định (`#9CA3AF`).
 
-### Mở rộng Semantic Surface Tokens cho Mobile (Kế hoạch Phase 3)
-Khi triển khai `CTUScheduler.Mobile.UI`, bổ sung 7 token ngữ nghĩa vào `ThemeDictionaries` (Light & Dark) trong `Colors.axaml` để tách bạch tầng bề mặt theo Android M3 Tonal Elevation và iOS Semantic Surfaces *(giá trị hex/alpha cụ thể sẽ được khóa trong `Colors.axaml` ở Phase 3, ánh xạ từ hệ màu nền Semi và màu nhấn CTU hiện hữu)*:
+### Semantic Surface Tokens cho Mobile (`CTUScheduler.Mobile.UI`)
+Hệ thống giao diện di động định nghĩa 7 token ngữ nghĩa theo `ThemeDictionaries` (Light & Dark) trong `CTUScheduler.Mobile.UI/Styles/` để tách bạch tầng bề mặt theo Android M3 Tonal Elevation và iOS Semantic Surfaces:
 - `SurfacePrimary` (`SurfacePrimaryBrush`): Bề mặt card/nội dung nổi chính (ánh xạ từ `SemiColorBackground1`).
 - `SurfaceSecondary` (`SurfaceSecondaryBrush`): Bề mặt nhóm phụ hoặc thanh đáy/sidebar (ánh xạ từ `BaseBackgroundColor` / `SemiColorBackground2`).
 - `SurfaceTonal` (`SurfaceTonalBrush`): Bề mặt nhấn tonal nhẹ cho chip đang chọn, thẻ tóm tắt hoặc M3 tonal card.

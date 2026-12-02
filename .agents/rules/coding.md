@@ -1,5 +1,5 @@
 ---
-description: "C# implementation practices, xUnit/FluentAssertions testing conventions, Serilog logging, and performance guidelines."
+description: "Reuse-first policy, method/SRP design, C# implementation practices, xUnit testing, Serilog logging, and threading guidelines."
 trigger: glob
 globs: "**/CTUScheduler*/**/*.cs, **/CTUScheduler*/**/*.axaml, **/tests/**/*.cs, **/benchmarks/**/*.cs"
 ---
@@ -7,50 +7,29 @@ globs: "**/CTUScheduler*/**/*.cs, **/CTUScheduler*/**/*.axaml, **/tests/**/*.cs,
 # Coding Conventions & Quality Guidelines
 
 > [!IMPORTANT]
-> **Scope**: Applies strictly to handwritten source code. Automatically ignore compiler-generated files (`*.g.cs`, `*.AssemblyInfo.cs`), build output directories (`bin/**`, `obj/**`, `artifacts/**`), and vendor/third-party assets.
+> **Scope**: Handwritten source code only. Ignore generated files (`*.g.cs`, `*.AssemblyInfo.cs`), build outputs (`bin/**`, `obj/**`, `artifacts/**`), and third-party assets.
 
-## 1. C# Implementation Standards
+## 1. Reuse-First (No Reinventing the Wheel)
+- **Search Before Create**: Before adding a `Helper`, `Extension`, `Converter`, `Behavior`, `Control`, or `Service`, search `Core/Extensions`, `Core/Helpers`, `AppServices/Helpers`, `Presentation/Shared` (via CodeGraph/search) and prefer built-in .NET 10 BCL, Avalonia, and ReactiveUI APIs.
+- **Shared Over Duplicated**: Never copy-paste converters, formatters, or UI logic between `CTUScheduler.Desktop.UI` and `CTUScheduler.Mobile.UI`. Place reusable cross-platform logic in `CTUScheduler` under the proper layer.
+- **Justified New Code**: Introduce new custom utilities only when required by layer boundaries, OS-specific APIs, or measured performance needs.
 
-- **Syntax & Formatting**:
-  - `.editorconfig` is the single source of truth (file-scoped namespaces, `I*` interface naming, `_camelCase` private fields, `var` usage rules, automatic unused `using` removal).
-- **Types & Collections**:
-  - `record`: Preferred for immutable domain models, DTOs, and state snapshots. Use standard `class` when managing mutable entity state.
-  - `IReadOnlyList<T>`: Default contract for public APIs exposing read-only indexed collections.
-  - `IList<T>`, `ISet<T>`: Used when the API contract genuinely requires element mutation or uniqueness guarantees.
-  - `Span<T>` / `ReadOnlySpan<T>`: Adhere to `ref struct` rules under C# 13 / .NET 10. Reserved for contiguous memory processing and high-performance parsing. Permitted inside `async` methods provided variables do not cross suspension points (`await`, `yield`).
-- **Async Safety**:
-  - `ConfigureAwait(false)`: Apply in non-UI layers (Core, Infrastructure, AppServices) when appropriate to prevent unnecessary context capture; do not apply blindly where context synchronization is required.
-  - Never use `async void` (except for UI event handler signatures mandated by the framework; must be documented with a comment).
-  - Never use `.Result` or `.Wait()` — always `await`.
-  - Null-safety: Avoid `!` (null-forgiving operator) unless accompanied by an explanatory comment.
+## 2. Method & Function Design
+- **SRP & Side Effects**: One clear responsibility and one abstraction level per method. Query methods (`Get*`, `Find*`, `Is*`, `Can*`, `Calculate*`) must never mutate state.
+- **Size & Complexity**: Target `<= 35` lines and `<= 3–4` parameters (group cohesive inputs into a `readonly record struct` or options object). Use guard clauses (`return` early) to keep nesting `<= 2–3` levels; decompose long render/parse/mapping methods into named private step helpers.
+- **Naming & Async Signatures**: Use specific `PascalCase` `VerbNoun` names (`BuildConflictMatrix`, `TryParseSemesterRow`; avoid vague `Process`, `Handle`, `DoWork`). Append `Async` to Task-returning methods (unless framework signatures forbid) and take `CancellationToken cancellationToken = default` last on cancellable I/O or CPU work.
+- **No Silent Stubs**: Never return fake no-ops (`Task.CompletedTask`, `false`, `null`) for unimplemented interface methods; implement properly or throw `NotSupportedException`.
 
-## 2. Unit Testing
+## 3. C# Implementation Standards
+- **Formatting**: `.editorconfig` is the single source of truth (`file_scoped` namespaces, `I*` interfaces, `_camelCase` private fields, `var` preferences, unused `using` removal).
+- **Types & Collections**: Prefer `record` for immutable models/DTOs/snapshots (`class` for mutable state). Expose `IReadOnlyList<T>` by default (`IList<T>`/`ISet<T>` only when mutation/uniqueness is part of the contract). Follow C# 13 `ref struct` rules for `Span<T>`/`ReadOnlySpan<T>` (never cross `await`/`yield`).
+- **Async & Null Safety**: Use `ConfigureAwait(false)` in non-UI layers (`Core`, `Infrastructure`, `AppServices`) where context capture is unnecessary. Never use `.Result`/`.Wait()` or `async void` (except documented UI event handlers). Avoid `!` without an explanatory comment.
 
-- **Testing Stack**: `xUnit` + `FluentAssertions` + `NSubstitute` (as configured in `tests/CTUScheduler.Tests/CTUScheduler.Tests.csproj`).
-- **Naming Convention**: `MethodName_StateUnderTest_ExpectedBehavior`.
-- **Structure**: Clear Arrange / Act / Assert blocks separated by blank lines.
-- **Scope**: Focus unit tests on scheduling algorithms, business rules, validators, state machines, converters, and edge cases. Do not mandate boilerplate tests for trivial getters/setters or simple DTOs.
-- **Isolation**: Unit tests must produce zero external side effects (no real network calls, no real filesystem mutations).
+## 4. Unit Testing
+- **Stack & Naming**: `xUnit` + `FluentAssertions` + `NSubstitute`; name tests `MethodName_StateUnderTest_ExpectedBehavior` with blank-line-separated Arrange / Act / Assert blocks.
+- **Scope & Isolation**: Cover scheduling algorithms, business rules, validators, state machines, converters, edge cases, and bug-fix regressions (skip trivial DTO getters/setters). Zero external side effects (no real network or disk writes).
 
-## 3. Structured Logging (Serilog)
-
-- Inject `ILogger<T>` via constructor.
-- Static message templates with named properties are mandatory:
-  ```csharp
-  Log.Information("Loaded {CourseCount} courses for semester {SemesterId}", count, semesterId);
-  ```
-- String interpolation and concatenation are strictly prohibited inside logging message templates.
-- *Note*: String interpolation (`$""`) remains completely valid in regular C# logic outside logging calls.
-
-## 4. Performance & Threading
-
-- **CPU-Bound Work** (schedule permutation solving, scoring matrices): Run on `Task.Run()` to keep the UI thread responsive.
-- **Asynchronous I/O** (HTTP network requests, file reading, PDF parsing): Use standard `async/await` without wrapping in redundant `Task.Run()`.
-- **UI Thread Dispatching from Rx**: Use `.ObserveOn(RxApp.MainThreadScheduler)`. Use `Dispatcher.UIThread.InvokeAsync()` or `Post()` only when interacting directly with Avalonia controls outside observable streams.
-- **Resource Management**: Dispose imaging objects (`Bitmap`) promptly. Prevent closure captures of large objects inside long-lived Rx subscriptions.
-
-## 5. Comments & Documentation
-
-- **Comment "Why", Not "What"**: Document non-obvious steps, magic numbers, technical workarounds, or constraints unexpressed in code.
-- Mark intentional shortcuts with `// ponytail: <rationale and upgrade path>`.
-- **XML Docs (`///`)**: Provide on public/internal members in `Core` and `AppServices` only when names do not convey parameter constraints, exceptions, or algorithms. Skip when self-explanatory (`IsLoading`, `Dispose()`).
+## 5. Logging, Threading & Comments
+- **Serilog**: Inject `ILogger<T>` via constructor. Use static templates with named properties (`_logger.LogInformation("Loaded {CourseCount} courses for {SemesterId}", count, semesterId)`); never interpolate (`$""`) inside log templates.
+- **Threading & Disposal**: Run CPU-bound solving/scoring on `Task.Run()`; keep async I/O (`HttpClient`, file/PDF) pure `async/await`. Dispatch Rx to UI via `.ObserveOn(RxApp.MainThreadScheduler)` (or `Dispatcher.UIThread` outside Rx). Dispose `Bitmap` and transient resources promptly.
+- **Comments**: Document *why* (constraints, workarounds, magic numbers), not *what*. Tag deliberate shortcuts with `// ponytail: <rationale>`. Add XML docs (`///`) only where public contracts are non-obvious.

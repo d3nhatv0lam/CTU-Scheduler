@@ -18,7 +18,7 @@ Thành công là giúp sinh viên lên phương án lịch học nhanh, chính x
 
 ## Positioning
 
-Ứng dụng mã nguồn mở hoạt động thuần phía client (Desktop đa nền tảng Windows/macOS/Linux, định hướng mở rộng Android/iOS trên cùng codebase Avalonia), kết nối trực tiếp tới hệ thống MyCTU/HTQL mà không đi qua máy chủ trung gian của nhóm phát triển và không lưu mật khẩu người dùng.
+Ứng dụng mã nguồn mở hoạt động thuần phía client trên cùng codebase Avalonia (Desktop Windows/macOS/Linux và Mobile Android/iOS), kết nối trực tiếp tới hệ thống MyCTU/HTQL mà không đi qua máy chủ trung gian của nhóm phát triển và không lưu mật khẩu người dùng.
 
 ## Operating Context
 

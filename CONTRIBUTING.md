@@ -58,17 +58,18 @@ Build và test phải **pass hoàn toàn** trước khi bắt đầu thay đổi
 
 ## Quy tắc kiến trúc
 
-Project tuân theo **Clean Architecture** với hướng phụ thuộc một chiều:
+Project tuân theo **Clean Architecture** đa nền tảng với hướng phụ thuộc một chiều:
 
 ```
-Desktop → Presentation → AppServices → Core ← Infrastructure
+Heads (Desktop / Android / iOS) → Platform UI (Desktop.UI / Mobile.UI) → Shared Presentation → AppServices → Core ← Infrastructure
 ```
 
 Các nguyên tắc bắt buộc:
 
 - **`Core` độc lập hoàn toàn**: Không được import Avalonia, ReactiveUI, hoặc bất kỳ infrastructure framework nào vào layer `Core`. Chỉ chứa business logic, domain model, interfaces trừu tượng.
+- **`Presentation` dùng chung không phụ thuộc OS**: Các ViewModel, navigation và contracts dùng chung nằm trong `CTUScheduler`; giao diện và dịch vụ đặc thù từng nền tảng tách riêng tại `CTUScheduler.Desktop.UI`, `CTUScheduler.Mobile.UI` và các head tương ứng.
 - **DI qua constructor**: Constructor injection là bắt buộc. Nghiêm cấm Service Locator (`App.Current.Services`, static resolver).
-- **Composition Root tại `Desktop`**: Mọi DI registration tập trung tại `CTUScheduler.Desktop`, các layer expose extension methods (`AddAppServices()`, `AddInfrastructure()`).
+- **Composition Root tại từng Platform Head**: Mọi DI registration tập trung tại head thực thi (`CTUScheduler.Desktop`, `CTUScheduler.Android`, `CTUScheduler.iOS`), các layer expose extension methods (`AddAppServices()`, `AddInfrastructure()`, `AddSharedPresentation()`, `AddDesktopUi()`, `AddMobileUi()`).
 - **Navigation qua `INavigationRegionManager`**: Không gọi `Router.Navigate` trực tiếp.
 - **Error handling**: Dùng `OperationResult` (tại `Core/Models/Shared/Results/`) cho các lỗi domain có thể dự đoán (đụng lịch, lớp đầy, dữ liệu không hợp lệ). Exception vẫn dùng cho lỗi kỹ thuật không phục hồi được (network drop, I/O crash).
 
