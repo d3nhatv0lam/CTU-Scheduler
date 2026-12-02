@@ -375,11 +375,27 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
         [
             new Axis
             {
+                Name = "TC kỳ",
+                NameTextSize = 10,
+                NamePaint = CreatePaint(palette.SecondaryHex),
                 MinLimit = 0,
-                TextSize = 10.5,
-                LabelsPaint = CreatePaint(palette.SubTextHex),
+                MinStep = 1,
+                TextSize = 10,
+                LabelsPaint = CreatePaint(palette.SecondaryHex),
                 SeparatorsPaint = CreatePaint(palette.SeparatorHex, 1),
                 Position = AxisPosition.Start
+            },
+            new Axis
+            {
+                Name = "Tích lũy",
+                NameTextSize = 10,
+                NamePaint = CreatePaint(palette.PrimaryHex),
+                MinLimit = 0,
+                MinStep = 1,
+                TextSize = 10,
+                LabelsPaint = CreatePaint(palette.PrimaryHex),
+                SeparatorsPaint = null,
+                Position = AxisPosition.End
             }
         ];
 
@@ -473,6 +489,7 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
             Values = trends.Select(t => t.SemesterAccumulatedCredits).ToArray(),
             Fill = CreatePaint(palette.SecondaryHex),
             MaxBarWidth = maxBarWidth,
+            ScalesYAt = 0,
             YToolTipLabelFormatter = p => $"{(int)p.Coordinate.PrimaryValue} TC kỳ"
         },
         new LineSeries<int>
@@ -485,6 +502,7 @@ public sealed partial class GradeChartsViewModel : ViewModelBase, IDisposable
             GeometryFill = CreatePaint(palette.SurfaceHex),
             GeometryStroke = CreatePaint(palette.PrimaryHex, 2.5f),
             LineSmoothness = 0.2,
+            ScalesYAt = 1,
             YToolTipLabelFormatter = p => $"Tổng: {(int)p.Coordinate.PrimaryValue} TC"
         }
     ];
