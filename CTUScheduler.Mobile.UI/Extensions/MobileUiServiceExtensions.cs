@@ -25,7 +25,9 @@ public static class MobileUiServiceExtensions
         services.AddSingleton<IToastService>(sp => sp.GetRequiredService<MobileToastService>());
         services.AddSingleton<INotificationService>(sp => sp.GetRequiredService<MobileToastService>());
         services.AddSingleton<IUiDisposable>(sp => sp.GetRequiredService<MobileToastService>());
-        services.AddSingleton<IDialogService, MobileDialogService>();
+        services.AddSingleton<MobileDialogService>();
+        services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<MobileDialogService>());
+        services.AddSingleton<IMobileModalStackHost>(sp => sp.GetRequiredService<MobileDialogService>());
 
         services.AddMobileShellViews();
         services.AddAuthHomeMobileViews();

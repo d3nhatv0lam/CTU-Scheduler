@@ -1,7 +1,10 @@
 using System;
 using System.Linq;
+using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using CTUScheduler.Mobile.UI.Controls;
+using CTUScheduler.Mobile.UI.Services.Dialogs;
+using CTUScheduler.Presentation.Features.Authentication.ViewModels;
 using CTUScheduler.Presentation.Features.CrashReport.ViewModels;
 using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Shared.Dialogs.ViewModels;
@@ -16,6 +19,7 @@ namespace CTUScheduler.Mobile.UI.Views.Shells.AppShell;
 public partial class MainView : ReactiveUserControl<MainViewModel>
 {
     private readonly IBackNavigationCoordinator? _backNavigationCoordinator;
+    private readonly IMobileModalStackHost? _modalStackHost;
 
     public MainView()
     {
@@ -27,6 +31,18 @@ public partial class MainView : ReactiveUserControl<MainViewModel>
                     ViewModel,
                     x => x.Router,
                     x => x.RoutedViewHost.Router!)
+                .DisposeWith(disposables);
+
+            _modalStackHost?.AttachHost(FullScreenModalHost);
+            Disposable.Create(() => _modalStackHost?.DetachHost(FullScreenModalHost))
+                .DisposeWith(disposables);
+
+            ViewModel?.Router.CurrentViewModel
+                .Subscribe(vm =>
+                {
+                    if (vm is LoginViewModel)
+                        _modalStackHost?.ClearAll();
+                })
                 .DisposeWith(disposables);
 
             if (_backNavigationCoordinator is not null)
@@ -43,9 +59,12 @@ public partial class MainView : ReactiveUserControl<MainViewModel>
     }
 
     [ActivatorUtilitiesConstructor]
-    public MainView(IBackNavigationCoordinator? backNavigationCoordinator = null) : this()
+    public MainView(
+        IBackNavigationCoordinator? backNavigationCoordinator = null,
+        IMobileModalStackHost? modalStackHost = null) : this()
     {
         _backNavigationCoordinator = backNavigationCoordinator;
+        _modalStackHost = modalStackHost;
         SetValue(AdaptiveSheet.BackNavigationCoordinatorProperty, backNavigationCoordinator);
     }
 

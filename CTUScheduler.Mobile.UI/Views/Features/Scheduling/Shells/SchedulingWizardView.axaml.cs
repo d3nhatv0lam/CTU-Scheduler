@@ -48,7 +48,7 @@ public partial class SchedulingWizardView : ReactiveUserControl<SchedulingWizard
             if (_backNavigationCoordinator is not null)
             {
                 _backNavigationCoordinator
-                    .RegisterHandler(295, HandleWizardBack)
+                    .RegisterHandler(200, HandleWizardBack)
                     .DisposeWith(disposables);
             }
         });

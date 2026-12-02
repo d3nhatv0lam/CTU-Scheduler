@@ -7,10 +7,12 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CTUScheduler.Mobile.UI.Controls;
+using CTUScheduler.Mobile.UI.Services.Dialogs;
 using CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;
 using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Shared.Behaviors;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using ReactiveUI;
 using ReactiveUI.Avalonia;
 using Ursa.Controls.OverlayShared;
@@ -23,6 +25,8 @@ public partial class TimetableLayoutView : ReactiveUserControl<TimetableLayoutBa
     private const string ShowOverviewClass = "show-overview";
 
     private readonly IFileExportService? _fileExportService;
+    private readonly IMobileModalStackHost? _modalStackHost;
+    private readonly ILogger<TimetableLayoutView>? _logger;
 
     public TimetableLayoutView()
     {
@@ -80,8 +84,9 @@ public partial class TimetableLayoutView : ReactiveUserControl<TimetableLayoutBa
                             var exportResult = await _fileExportService.ExportImageAsync(fileName, stream.ToArray());
                             context.SetOutput(exportResult.IsSuccess);
                         }
-                        catch
+                        catch (Exception ex)
                         {
+                            _logger?.LogWarning(ex, "Failed to render or export timetable image for {LayoutName}", currentVm.Name);
                             context.SetOutput(false);
                         }
                         finally
@@ -98,13 +103,21 @@ public partial class TimetableLayoutView : ReactiveUserControl<TimetableLayoutBa
     }
 
     [ActivatorUtilitiesConstructor]
-    public TimetableLayoutView(IFileExportService? fileExportService = null) : this()
+    public TimetableLayoutView(
+        IFileExportService? fileExportService = null,
+        IMobileModalStackHost? modalStackHost = null,
+        ILogger<TimetableLayoutView>? logger = null) : this()
     {
         _fileExportService = fileExportService;
+        _modalStackHost = modalStackHost;
+        _logger = logger;
     }
 
     private void OnCloseClick(object? sender, RoutedEventArgs e)
     {
+        if (_modalStackHost?.TryClose(this) == true)
+            return;
+
         if (this.FindAncestorOfType<OverlayFeedbackElement>() is { } overlay)
         {
             overlay.Close();

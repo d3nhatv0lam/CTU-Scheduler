@@ -58,6 +58,10 @@
         <Style Selector="Border.ConfirmCard.Warning materialIcons|MaterialIcon.ConfirmIcon">
             <Setter Property="Foreground" Value="{DynamicResource RedColor}" />
         </Style>
+        <Style Selector="Grid.ConfirmActions.alert-only > Button.confirm-action">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
     </rxui:ReactiveUserControl.Styles>
 
     <Border Classes="ConfirmCard"
@@ -96,9 +100,13 @@
                            Classes="mobile-caption" />
             </CheckBox>
 
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+            <Grid Classes="ConfirmActions"
+                  Classes.alert-only="{Binding CancelText, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                  ColumnDefinitions="*, *"
+                  ColumnSpacing="10">
                 <Button Grid.Column="0"
                         Classes="mobile-secondary-btn"
+                        IsVisible="{Binding CancelText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                         HorizontalAlignment="Stretch"
                         Command="{Binding CancelCommand}">
                     <TextBlock Text="{Binding CancelText}"
@@ -107,7 +115,7 @@
                 </Button>
 
                 <Button Grid.Column="1"
-                        Classes="mobile-primary-btn"
+                        Classes="mobile-primary-btn confirm-action"
                         IsVisible="{Binding !IsDestructive}"
                         HorizontalAlignment="Stretch"
                         Command="{Binding AcceptCommand}">
@@ -117,7 +125,7 @@
                 </Button>
 
                 <Button Grid.Column="1"
-                        Classes="mobile-danger-btn"
+                        Classes="mobile-danger-btn confirm-action"
                         IsVisible="{Binding IsDestructive}"
                         HorizontalAlignment="Stretch"
                         Command="{Binding AcceptCommand}">

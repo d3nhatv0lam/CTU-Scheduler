@@ -21,6 +21,11 @@
                              VerticalContentAlignment="Stretch"
                              HorizontalContentAlignment="Stretch" />
 
+        <Panel x:Name="FullScreenModalHost"
+               IsVisible="False"
+               HorizontalAlignment="Stretch"
+               VerticalAlignment="Stretch" />
+
         <u:OverlayDialogHost x:Name="RootDialogHost"
                              HostId="{x:Static ids:DialogIds.Root}">
             <u:OverlayDialogHost.Styles>
