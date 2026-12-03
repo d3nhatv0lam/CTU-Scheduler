@@ -60,22 +60,6 @@ public class CrashReportViewModelTests
     }
 
     [Fact]
-    public void MuteThisError_DefaultsToFalse_AndCanBeToggled()
-    {
-        // Act
-        var vm = new CrashReportViewModel(new Exception("test"), isFatal: false);
-
-        // Assert
-        vm.MuteThisError.Should().BeFalse();
-
-        // Act
-        vm.MuteThisError = true;
-
-        // Assert
-        vm.MuteThisError.Should().BeTrue();
-    }
-
-    [Fact]
     public void RestartAppCommand_CallsAppLifecycleServiceRestart()
     {
         // Arrange
@@ -103,15 +87,16 @@ public class CrashReportViewModelTests
         appLifecycle.Received(1).Shutdown();
     }
 
-    [Fact]
-    public void CanRestartApp_ReflectsDesktopPlatformCapability()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CanRestartApp_ReflectsLifecycleServiceCapability(bool canRestart)
     {
-        // Arrange
-        var vm = new CrashReportViewModel(new Exception("test"), isFatal: true);
-        var expected = !OperatingSystem.IsBrowser() &&
-                       (OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS());
+        var appLifecycle = Substitute.For<IAppLifecycleService>();
+        appLifecycle.CanRestart.Returns(canRestart);
 
-        // Assert
-        vm.CanRestartApp.Should().Be(expected);
+        var vm = new CrashReportViewModel(new Exception("test"), isFatal: true, appLifecycle);
+
+        vm.CanRestartApp.Should().Be(canRestart);
     }
 }

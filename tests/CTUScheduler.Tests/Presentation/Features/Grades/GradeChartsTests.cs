@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using System.Reactive.Threading.Tasks;
+using System.Threading.Tasks;
 using CTUScheduler.Core.Models.Academic.Grades;
 using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Presentation.Features.Grades.Helpers;
@@ -10,6 +13,7 @@ using FluentAssertions;
 using LiveChartsCore.Measure;
 using LiveChartsCore.SkiaSharpView;
 using NSubstitute;
+using ReactiveUI;
 using ReactiveUI.Builder;
 using Xunit;
 
@@ -103,7 +107,7 @@ public class GradeChartsTests
     }
 
     [Fact]
-    public void GradeChartsViewModel_UpdatesSeriesWhenTranscriptModeOrThemeChanges()
+    public async Task GradeChartsViewModel_UpdatesSeriesWhenTranscriptModeOrThemeChanges()
     {
         using var themeSubject = new Subject<AppTheme>();
         var themeService = Substitute.For<IThemeService>();
@@ -142,8 +146,17 @@ public class GradeChartsTests
         vm.FilteredCourseScorePoints.Should().HaveCount(4);
         vm.MobileTrendChartWidth.Should().BeGreaterThanOrEqualTo(310);
 
+        var lightLegendColor = vm.LegendTextPaint.Color;
+        var lightTooltipBgColor = vm.TooltipBackgroundPaint.Color;
+        var themeUpdated = vm.WhenAnyValue(x => x.LegendTextPaint)
+            .FirstAsync(p => p.Color != lightLegendColor)
+            .ToTask();
+
         themeSubject.OnNext(AppTheme.Dark);
-        vm.HasGpaData.Should().BeTrue();
+        await themeUpdated.WaitAsync(TimeSpan.FromSeconds(2));
+
+        vm.LegendTextPaint.Color.Should().NotBe(lightLegendColor);
+        vm.TooltipBackgroundPaint.Color.Should().NotBe(lightTooltipBgColor);
     }
 
     [Fact]
