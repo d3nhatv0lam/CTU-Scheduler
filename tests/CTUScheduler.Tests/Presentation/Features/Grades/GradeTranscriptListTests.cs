@@ -1,10 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
 using CTUScheduler.Core.Models.Academic.Grades;
 using CTUScheduler.Presentation.Features.Grades.Helpers;
 using CTUScheduler.Presentation.Features.Grades.ViewModels.Components;
 using FluentAssertions;
+using ReactiveUI;
 using ReactiveUI.Builder;
 using Xunit;
 
@@ -14,9 +14,15 @@ public class GradeTranscriptListTests
 {
     static GradeTranscriptListTests()
     {
-        RxAppBuilder.CreateReactiveUIBuilder()
-            .WithCoreServices()
-            .BuildApp();
+        try
+        {
+            RxAppBuilder.CreateReactiveUIBuilder()
+                .WithCoreServices()
+                .BuildApp();
+        }
+        catch (InvalidOperationException)
+        {
+        }
     }
     private static GradeTranscript CreateSampleTranscript()
     {
@@ -102,6 +108,10 @@ public class GradeTranscriptListTests
         using var vm = new GradeTranscriptListViewModel();
         vm.UpdateTranscript(CreateSampleTranscript());
 
+        var filtered = vm.WhenAnyValue(x => x.SemesterGroups)
+            .FirstAsync(groups => groups.Count == 1)
+            .ToTask();
+
         vm.SearchText = "CT";
         vm.SearchText = "CT2";
         vm.SearchText = "CT287";
@@ -109,7 +119,7 @@ public class GradeTranscriptListTests
         // Chưa hết thời gian debounce 300ms thì chưa lọc lại ngay
         vm.SemesterGroups.Should().HaveCount(3);
 
-        await Task.Delay(500);
+        await filtered.WaitAsync(TimeSpan.FromSeconds(3));
 
         vm.SemesterGroups.Should().ContainSingle();
         vm.SemesterGroups[0].Courses.Should().ContainSingle(c => c.CourseCode == "CT287");
