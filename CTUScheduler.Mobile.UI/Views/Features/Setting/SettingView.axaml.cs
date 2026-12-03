@@ -1,3 +1,4 @@
+using System;
 using System.Reactive.Disposables.Fluent;
 using CTUScheduler.Mobile.UI.Helpers;
 using CTUScheduler.Presentation.Features.Setting.ViewModels;
@@ -25,8 +26,9 @@ public partial class SettingView : ReactiveUserControl<SettingViewModel>
     }
 
     [ActivatorUtilitiesConstructor]
-    public SettingView(IThemeService? themeService = null) : this()
+    public SettingView(IThemeService themeService) : this()
     {
+        ArgumentNullException.ThrowIfNull(themeService);
         _themeService = themeService;
     }
 }

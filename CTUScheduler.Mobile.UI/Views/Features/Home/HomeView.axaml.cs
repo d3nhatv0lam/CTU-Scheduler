@@ -112,13 +112,11 @@ public partial class HomeView : ReactiveUserControl<HomeViewModel>
     }
 
     [ActivatorUtilitiesConstructor]
-    public HomeView(IBackNavigationCoordinator? backNavigationCoordinator = null) : this()
+    public HomeView(IBackNavigationCoordinator backNavigationCoordinator) : this()
     {
-        if (backNavigationCoordinator is not null)
-        {
-            CreditFeeSheet.BackNavigationCoordinator = backNavigationCoordinator;
-            TimelineDetailSheet.BackNavigationCoordinator = backNavigationCoordinator;
-        }
+        ArgumentNullException.ThrowIfNull(backNavigationCoordinator);
+        CreditFeeSheet.BackNavigationCoordinator = backNavigationCoordinator;
+        TimelineDetailSheet.BackNavigationCoordinator = backNavigationCoordinator;
     }
 
     private void UpdateRegistrationInfoDisplay(RegistrationInformation? info)

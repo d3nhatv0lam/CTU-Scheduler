@@ -44,12 +44,10 @@ public partial class GradesView : ReactiveUserControl<GradesViewModel>
     }
 
     [ActivatorUtilitiesConstructor]
-    public GradesView(IBackNavigationCoordinator? backNavigationCoordinator = null) : this()
+    public GradesView(IBackNavigationCoordinator backNavigationCoordinator) : this()
     {
-        if (backNavigationCoordinator is not null)
-        {
-            SetValue(AdaptiveSheet.BackNavigationCoordinatorProperty, backNavigationCoordinator);
-        }
+        ArgumentNullException.ThrowIfNull(backNavigationCoordinator);
+        SetValue(AdaptiveSheet.BackNavigationCoordinatorProperty, backNavigationCoordinator);
     }
 
     private void ScheduleActiveTabMount(bool isInitialLoading, bool hasNoTranscriptData, int tabIndex)

@@ -55,8 +55,9 @@ public partial class SchedulingWizardView : ReactiveUserControl<SchedulingWizard
     }
 
     [ActivatorUtilitiesConstructor]
-    public SchedulingWizardView(IBackNavigationCoordinator? backNavigationCoordinator = null) : this()
+    public SchedulingWizardView(IBackNavigationCoordinator backNavigationCoordinator) : this()
     {
+        ArgumentNullException.ThrowIfNull(backNavigationCoordinator);
         _backNavigationCoordinator = backNavigationCoordinator;
     }
 

@@ -107,10 +107,14 @@ public partial class TimetableLayoutView : ReactiveUserControl<TimetableLayoutBa
 
     [ActivatorUtilitiesConstructor]
     public TimetableLayoutView(
-        IFileExportService? fileExportService = null,
-        IMobileModalStackHost? modalStackHost = null,
-        ILogger<TimetableLayoutView>? logger = null) : this()
+        IFileExportService fileExportService,
+        IMobileModalStackHost modalStackHost,
+        ILogger<TimetableLayoutView> logger) : this()
     {
+        ArgumentNullException.ThrowIfNull(fileExportService);
+        ArgumentNullException.ThrowIfNull(modalStackHost);
+        ArgumentNullException.ThrowIfNull(logger);
+
         _fileExportService = fileExportService;
         _modalStackHost = modalStackHost;
         _logger = logger;

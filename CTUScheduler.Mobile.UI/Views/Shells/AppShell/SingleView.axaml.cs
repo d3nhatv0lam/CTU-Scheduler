@@ -30,25 +30,27 @@ public partial class SingleView : UserControl
     public SingleView(
         MainViewModel mainViewModel,
         IAppBootstrapService bootstrapService,
-        Control? rootContent = null,
-        IUserSettingService? userSettingService = null,
-        IThemeService? themeService = null) : this()
+        Control rootContent,
+        IUserSettingService userSettingService,
+        IThemeService themeService) : this()
     {
         ArgumentNullException.ThrowIfNull(mainViewModel);
         ArgumentNullException.ThrowIfNull(bootstrapService);
+        ArgumentNullException.ThrowIfNull(rootContent);
+        ArgumentNullException.ThrowIfNull(userSettingService);
+        ArgumentNullException.ThrowIfNull(themeService);
 
         DataContext = mainViewModel;
         _bootstrapService = bootstrapService;
         _userSettingService = userSettingService;
         _themeService = themeService;
 
-        Control content = rootContent ?? new MainView();
-        if (content.DataContext is null)
+        if (rootContent.DataContext is null)
         {
-            content.DataContext = mainViewModel;
+            rootContent.DataContext = mainViewModel;
         }
 
-        MainContentHost.Content = content;
+        MainContentHost.Content = rootContent;
     }
 
     protected override void OnLoaded(RoutedEventArgs e)

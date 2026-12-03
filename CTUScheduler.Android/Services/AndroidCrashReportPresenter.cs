@@ -27,9 +27,12 @@ public sealed class AndroidCrashReportPresenter : ICrashReportPresenter
 
     [ActivatorUtilitiesConstructor]
     public AndroidCrashReportPresenter(
-        IViewLocator? viewLocator = null,
-        ILogger<AndroidCrashReportPresenter>? logger = null)
+        IViewLocator viewLocator,
+        ILogger<AndroidCrashReportPresenter> logger)
     {
+        ArgumentNullException.ThrowIfNull(viewLocator);
+        ArgumentNullException.ThrowIfNull(logger);
+
         _viewLocator = viewLocator;
         _logger = logger;
     }

@@ -60,9 +60,12 @@ public partial class MainView : ReactiveUserControl<MainViewModel>
 
     [ActivatorUtilitiesConstructor]
     public MainView(
-        IBackNavigationCoordinator? backNavigationCoordinator = null,
-        IMobileModalStackHost? modalStackHost = null) : this()
+        IBackNavigationCoordinator backNavigationCoordinator,
+        IMobileModalStackHost modalStackHost) : this()
     {
+        ArgumentNullException.ThrowIfNull(backNavigationCoordinator);
+        ArgumentNullException.ThrowIfNull(modalStackHost);
+
         _backNavigationCoordinator = backNavigationCoordinator;
         _modalStackHost = modalStackHost;
         SetValue(AdaptiveSheet.BackNavigationCoordinatorProperty, backNavigationCoordinator);

@@ -64,8 +64,9 @@ public partial class LoginView : ReactiveUserControl<LoginViewModel>
     }
 
     [ActivatorUtilitiesConstructor]
-    public LoginView(IThemeService? themeService = null) : this()
+    public LoginView(IThemeService themeService) : this()
     {
+        ArgumentNullException.ThrowIfNull(themeService);
         _themeService = themeService;
     }
 

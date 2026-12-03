@@ -1,3 +1,4 @@
+using System;
 using Avalonia.Interactivity;
 using CTUScheduler.Mobile.UI.Controls;
 using CTUScheduler.Presentation.Features.Contact.ViewModels;
@@ -15,12 +16,10 @@ public partial class ContactView : ReactiveUserControl<ContactViewModel>
     }
 
     [ActivatorUtilitiesConstructor]
-    public ContactView(IBackNavigationCoordinator? backNavigationCoordinator = null) : this()
+    public ContactView(IBackNavigationCoordinator backNavigationCoordinator) : this()
     {
-        if (backNavigationCoordinator is not null)
-        {
-            TermsSheet.BackNavigationCoordinator = backNavigationCoordinator;
-        }
+        ArgumentNullException.ThrowIfNull(backNavigationCoordinator);
+        TermsSheet.BackNavigationCoordinator = backNavigationCoordinator;
     }
 
     private void OnOpenTermsSheetClick(object? sender, RoutedEventArgs e)

@@ -56,15 +56,15 @@ public partial class MainShellView : ReactiveUserControl<MainShellViewModel>
 
     [ActivatorUtilitiesConstructor]
     public MainShellView(
-        IBackNavigationCoordinator? backNavigationCoordinator = null,
-        IThemeService? themeService = null) : this()
+        IBackNavigationCoordinator backNavigationCoordinator,
+        IThemeService themeService) : this()
     {
+        ArgumentNullException.ThrowIfNull(backNavigationCoordinator);
+        ArgumentNullException.ThrowIfNull(themeService);
+
         _backNavigationCoordinator = backNavigationCoordinator;
         _themeService = themeService;
-        if (backNavigationCoordinator is not null)
-        {
-            AccountSheet.BackNavigationCoordinator = backNavigationCoordinator;
-        }
+        AccountSheet.BackNavigationCoordinator = backNavigationCoordinator;
     }
 
     private void OnOpenAccountSheetClick(object? sender, RoutedEventArgs e)

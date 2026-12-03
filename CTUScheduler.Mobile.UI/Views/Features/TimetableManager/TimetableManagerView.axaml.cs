@@ -26,12 +26,14 @@ public partial class TimetableManagerView : ReactiveUserControl<TimetableManager
 
     [ActivatorUtilitiesConstructor]
     public TimetableManagerView(
-        IBackNavigationCoordinator? backNavigationCoordinator = null,
-        ILogger<TimetableManagerView>? logger = null) : this()
+        IBackNavigationCoordinator backNavigationCoordinator,
+        ILogger<TimetableManagerView> logger) : this()
     {
+        ArgumentNullException.ThrowIfNull(backNavigationCoordinator);
+        ArgumentNullException.ThrowIfNull(logger);
+
         _logger = logger;
-        if (backNavigationCoordinator is not null)
-            ActionsSheet.BackNavigationCoordinator = backNavigationCoordinator;
+        ActionsSheet.BackNavigationCoordinator = backNavigationCoordinator;
     }
 
     private void OnToggleSelectionModeClick(object? sender, RoutedEventArgs e)
