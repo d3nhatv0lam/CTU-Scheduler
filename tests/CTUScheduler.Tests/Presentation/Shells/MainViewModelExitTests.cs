@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
+using System.Reactive.Threading.Tasks;
 using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.AppServices.Abstractions;
@@ -10,8 +12,10 @@ using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Services.Navigation.Models;
+using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
+using CTUScheduler.Presentation.Services.UserInteractionService.Models;
 using CTUScheduler.Presentation.Services.UserInteractionService.Models.Dialogs;
 using CTUScheduler.Presentation.Services.ViewContext.Interfaces;
 using CTUScheduler.Presentation.Shared.Dialogs.ViewModels;
@@ -33,6 +37,7 @@ public class MainViewModelExitTests
     private readonly IDialogService _dialogService;
     private readonly IUserSettingService _userSettingService;
     private readonly IAppLifecycleService _appLifecycleService;
+    private readonly IExternalLauncherService _externalLauncherService;
     private readonly IThemeService _themeService;
     private readonly ILogger<MainViewModel> _logger;
 
@@ -62,6 +67,7 @@ public class MainViewModelExitTests
         _appLifecycleService = Substitute.For<IAppLifecycleService>();
         _appLifecycleService.ApplicationStopping.Returns(CancellationToken.None);
 
+        _externalLauncherService = Substitute.For<IExternalLauncherService>();
         _themeService = Substitute.For<IThemeService>();
         _logger = Substitute.For<ILogger<MainViewModel>>();
     }
@@ -75,6 +81,7 @@ public class MainViewModelExitTests
             _userInteractionService,
             _userSettingService,
             _appLifecycleService,
+            _externalLauncherService,
             _themeService,
             _logger);
     }
@@ -197,5 +204,48 @@ public class MainViewModelExitTests
         };
         var updatedPrefs = updateFunc(initialPrefs);
         updatedPrefs.Behavior.ConfirmBeforeExit.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Activation_DoesNotEmitStartupInternetNotificationWhenInitiallyOnline_AndNotifiesOnDropAndRecovery()
+    {
+        // Arrange
+        using var connectivitySubject = new BehaviorSubject<bool>(true);
+        _connectivityService.IsInternetAvailable.Returns(connectivitySubject);
+
+        var warningReceived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var recoveryReceived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var notificationProxy = Substitute.For<INotificationTypeAccessor>();
+        notificationProxy
+            .When(x => x.Warning("Mất kết nối internet!", Arg.Any<NotificationOptions>()))
+            .Do(_ => warningReceived.TrySetResult());
+        notificationProxy
+            .When(x => x.Success("Kết nối internet đã sẵn sàng!", Arg.Any<NotificationOptions>()))
+            .Do(_ => recoveryReceived.TrySetResult());
+
+        var notificationService = Substitute.For<INotificationService>();
+        notificationService.Light.Returns(notificationProxy);
+        _userInteractionService.Notification.Returns(notificationService);
+
+        using var vm = CreateViewModel();
+
+        // Act 1: Activate while online
+        using var activation = vm.Activator.Activate();
+        await Observable.Return(System.Reactive.Unit.Default).ObserveOn(RxSchedulers.MainThreadScheduler).ToTask();
+
+        // Assert 1: No startup spam
+        notificationProxy.DidNotReceiveWithAnyArgs().Success(default!, default(NotificationOptions));
+        notificationProxy.DidNotReceiveWithAnyArgs().Warning(default!, default(NotificationOptions));
+
+        // Act 2: Drop connection
+        connectivitySubject.OnNext(false);
+        await warningReceived.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        notificationProxy.Received(1).Warning("Mất kết nối internet!", Arg.Any<NotificationOptions>());
+
+        // Act 3: Recover connection
+        connectivitySubject.OnNext(true);
+        await recoveryReceived.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        notificationProxy.Received(1).Success("Kết nối internet đã sẵn sàng!", Arg.Any<NotificationOptions>());
     }
 }

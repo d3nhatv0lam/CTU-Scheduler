@@ -30,31 +30,24 @@ internal sealed class LegacyAuthClient : IAuthClient
 {
     private readonly HttpClient _pingHttpClient;
     private readonly ILogger<LegacyAuthClient> _logger;
-    private readonly Func<CookieContainer, HttpMessageHandler> _authHandlerFactory;
+    private readonly ICtuHttpHandlerFactory _handlerFactory;
     private readonly CtuHttpClientOptions _httpOptions;
 
     public LegacyAuthClient(
         HttpClient pingHttpClient,
         ILogger<LegacyAuthClient> logger,
-        IOptions<CtuHttpClientOptions>? httpOptions = null)
-        : this(
-            pingHttpClient,
-            logger,
-            cookies => new HttpClientHandler { CookieContainer = cookies },
-            httpOptions)
+        IOptions<CtuHttpClientOptions> httpOptions,
+        ICtuHttpHandlerFactory handlerFactory)
     {
-    }
+        ArgumentNullException.ThrowIfNull(pingHttpClient);
+        ArgumentNullException.ThrowIfNull(logger);
+        ArgumentNullException.ThrowIfNull(httpOptions);
+        ArgumentNullException.ThrowIfNull(handlerFactory);
 
-    internal LegacyAuthClient(
-        HttpClient pingHttpClient,
-        ILogger<LegacyAuthClient> logger,
-        Func<CookieContainer, HttpMessageHandler> authHandlerFactory,
-        IOptions<CtuHttpClientOptions>? httpOptions = null)
-    {
         _pingHttpClient = pingHttpClient;
         _logger = logger;
-        _authHandlerFactory = authHandlerFactory;
-        _httpOptions = httpOptions?.Value ?? new CtuHttpClientOptions();
+        _httpOptions = httpOptions.Value;
+        _handlerFactory = handlerFactory;
     }
 
     public async Task<AuthServerStatus> PingAuthServerAsync(CancellationToken cancellationToken = default)
@@ -105,7 +98,7 @@ internal sealed class LegacyAuthClient : IAuthClient
         _logger.LogInformation("Bắt đầu xác thực cơ chế cũ (Legacy Direct Form) cho tài khoản {Username}...", username);
 
         var cookiesContainer = new CookieContainer();
-        using var httpHandler = _authHandlerFactory(cookiesContainer);
+        using var httpHandler = _handlerFactory.CreateHandler(cookiesContainer);
         using var httpClient = new HttpClient(httpHandler);
         _httpOptions.ApplyBrowserHeaders(httpClient.DefaultRequestHeaders);
 

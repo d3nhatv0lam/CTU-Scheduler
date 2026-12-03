@@ -6,12 +6,16 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using CTUScheduler.AppServices.Extensions;
 using CTUScheduler.Desktop.Configs;
+using CTUScheduler.Desktop.Extensions;
+using CTUScheduler.Desktop.Services;
+using CTUScheduler.Desktop.UI.Extensions;
+using CTUScheduler.Desktop.UI.Styles;
+using CTUScheduler.Desktop.UI.Templates;
 using CTUScheduler.Infrastructure.Extensions;
 using CTUScheduler.Presentation.Extensions;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.ApplicationStartup;
 using CTUScheduler.Presentation.Services.CrashReport;
-using CTUScheduler.Presentation.Shared.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI.Avalonia.Splat;
 using Serilog;
@@ -34,6 +38,7 @@ class Program
     public static void Main(string[] args)
     {
         LoggingConfig.Init();
+        CrashReporter.EmergencyPresenter = new DesktopCrashReportPresenter();
         VelopackApp.Build()
             .SetLogger(new VelopackSerilogAdapter())
             .Run();
@@ -107,7 +112,12 @@ class Program
 
                 var serviceProvider = _serviceProvider!;
 
+                app.Styles.Add(new DesktopStyles());
+                app.DataTemplates.Add(serviceProvider.GetRequiredService<DesktopLayoutTemplate>());
                 app.Startup = serviceProvider.GetRequiredService<IAppStartup>();
+#if DEBUG
+                app.AttachDeveloperTools();
+#endif
             });
 
 
@@ -119,7 +129,9 @@ class Program
 
         services.AddInfrastructureServices();
         services.AddApplicationServices();
-        services.AddPresentationServices();
+        services.AddSharedPresentationServices();
+        services.AddDesktopUiViews();
+        services.AddDesktopHeadServices();
     }
 
     private static void DisposeServices()

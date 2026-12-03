@@ -54,6 +54,41 @@ public class WorkspaceRepository : IWorkspaceRepository
         }
     }
 
+    public async Task<OperationResult> SaveAsync(WorkspaceSnapshot snapshot, Stream stream, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentNullException.ThrowIfNull(stream);
+
+        if (!stream.CanWrite)
+        {
+            return OperationResult.Failed("Luồng ghi không hợp lệ.", "Storage.InvalidStream", OperationFailureReason.Validation);
+        }
+
+        await _lock.WaitAsync(ct);
+        try
+        {
+            if (stream.CanSeek)
+            {
+                stream.Position = 0;
+                stream.SetLength(0);
+            }
+
+            await JsonHelper.SerializeToStreamAsync(stream, snapshot, _jsonSerializerOptions, ct)
+                .ConfigureAwait(false);
+            await stream.FlushAsync(ct).ConfigureAwait(false);
+            return OperationResult.Success();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error saving workspace to stream");
+            return MapException<WorkspaceSnapshot>(ex);
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
     public async Task<OperationResult<WorkspaceSnapshot>> LoadAsync(string filePath, CancellationToken ct = default)
     {
         if (!PathUtils.IsValidFilePath(filePath, out var errorMessage))
@@ -80,6 +115,50 @@ public class WorkspaceRepository : IWorkspaceRepository
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error loading workspace from {FilePath}", filePath);
+            return MapException<WorkspaceSnapshot>(ex);
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    public async Task<OperationResult<WorkspaceSnapshot>> LoadAsync(Stream stream, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+
+        if (!stream.CanRead)
+        {
+            return OperationResult<WorkspaceSnapshot>.Failed(
+                "Luồng đọc không hợp lệ.",
+                "Storage.InvalidStream",
+                OperationFailureReason.Validation);
+        }
+
+        await _lock.WaitAsync(ct);
+        try
+        {
+            if (stream.CanSeek)
+            {
+                stream.Position = 0;
+            }
+
+            var workspace = await JsonHelper.DeserializeFromStreamAsync<WorkspaceSnapshot>(stream, _jsonSerializerOptions, ct)
+                .ConfigureAwait(false);
+
+            if (workspace is null)
+            {
+                return OperationResult<WorkspaceSnapshot>.Failed(
+                    "Không thể đọc dữ liệu workspace",
+                    "Storage.FormatError",
+                    OperationFailureReason.Validation);
+            }
+
+            return workspace;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error loading workspace from stream");
             return MapException<WorkspaceSnapshot>(ex);
         }
         finally

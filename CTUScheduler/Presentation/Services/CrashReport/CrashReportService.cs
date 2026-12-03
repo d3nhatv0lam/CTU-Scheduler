@@ -1,14 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
-using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using CTUScheduler.Presentation.Features.CrashReport.ViewModels;
-using CTUScheduler.Presentation.Features.CrashReport.Views;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
+using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Services.ViewContext.Interfaces;
 using Microsoft.Extensions.Logging;
 
@@ -17,20 +13,26 @@ namespace CTUScheduler.Presentation.Services.CrashReport;
 public class CrashReportService : ICrashReportService
 {
     private readonly ILogger<CrashReportService> _logger;
-    private readonly IViewContextService _viewContextService;
+    private readonly ICrashReportPresenter _presenter;
     private readonly IAppLifecycleService _appLifecycleService;
+    private readonly IExternalLauncherService _externalLauncherService;
+    private readonly IViewContextService? _viewContextService;
     private readonly HashSet<string> _mutedSignatures = [];
     private readonly Lock _lock = new();
     private bool _isWindowOpen;
 
     public CrashReportService(
         ILogger<CrashReportService> logger,
-        IViewContextService viewContextService,
-        IAppLifecycleService appLifecycleService)
+        ICrashReportPresenter presenter,
+        IAppLifecycleService appLifecycleService,
+        IExternalLauncherService externalLauncherService,
+        IViewContextService? viewContextService = null)
     {
         _logger = logger;
-        _viewContextService = viewContextService;
+        _presenter = presenter;
         _appLifecycleService = appLifecycleService;
+        _externalLauncherService = externalLauncherService;
+        _viewContextService = viewContextService;
     }
 
     public bool IsMuted(Exception exception)
@@ -74,55 +76,32 @@ public class CrashReportService : ICrashReportService
 
         Dispatcher.UIThread.Post(async () =>
         {
+            var vm = new CrashReportViewModel(exception, isFatal, _appLifecycleService, _externalLauncherService, _viewContextService);
             try
             {
-                var vm = new CrashReportViewModel(exception, isFatal, _appLifecycleService);
-                var window = new CrashReportWindow { DataContext = vm };
-
-                window.Closed += (_, _) =>
-                {
-                    lock (_lock)
-                    {
-                        if (vm.MuteThisError && !isFatal)
-                        {
-                            Mute(exception);
-                        }
-                        _isWindowOpen = false;
-                    }
-
-                    waitHandle.Set();
-
-                    if (isFatal)
-                    {
-                        _appLifecycleService.Shutdown();
-                    }
-                };
-
-                Window? owner = _viewContextService.CurrentTopLevel as Window;
-                if (owner == null && Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-                {
-                    owner = desktop.Windows.FirstOrDefault(w => w.IsVisible && w is not CrashReportWindow)
-                           ?? desktop.MainWindow;
-                }
-
-                if (owner is { IsVisible: true })
-                {
-                    await window.ShowDialog(owner);
-                }
-                else
-                {
-                    window.Show();
-                    window.Activate();
-                }
+                await _presenter.ShowCrashAsync(vm, isFatal);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to display CrashReportWindow.");
+                _logger.LogError(ex, "Failed to display crash report UI.");
+            }
+            finally
+            {
                 lock (_lock)
                 {
+                    if (vm.MuteThisError && !isFatal)
+                    {
+                        Mute(exception);
+                    }
                     _isWindowOpen = false;
                 }
+
                 waitHandle.Set();
+
+                if (isFatal)
+                {
+                    _appLifecycleService.Shutdown();
+                }
             }
         });
 

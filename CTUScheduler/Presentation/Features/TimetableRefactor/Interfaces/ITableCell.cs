@@ -1,10 +1,9 @@
-﻿namespace CTUScheduler.Presentation.Features.TimetableRefactor.Interfaces
+﻿namespace CTUScheduler.Presentation.Features.TimetableRefactor.Interfaces;
+
+public interface ITableCell
 {
-    public interface ITableCell
-    {
-        int Row { get;  }
-        int Column { get;  }
-        int RowSpan { get; }
-        int ColumnSpan { get; }
-    }
+    int Row { get;  }
+    int Column { get;  }
+    int RowSpan { get; }
+    int ColumnSpan { get; }
 }

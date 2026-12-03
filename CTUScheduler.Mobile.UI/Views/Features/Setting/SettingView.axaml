@@ -1,0 +1,160 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="vm:SettingViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="760"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+    xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.Setting.ViewModels;assembly=CTUScheduler"
+    x:DataType="vm:SettingViewModel"
+    x:CompileBindings="True"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.Setting.SettingView">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="18"
+                    Margin="16,12,16,24"
+                    MaxWidth="680"
+                    HorizontalAlignment="Stretch">
+
+            <!-- Header -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Cài đặt"
+                           Classes="mobile-headline" />
+                <TextBlock Text="Tùy chỉnh hiển thị và thông tin cấu hình ứng dụng"
+                           Classes="mobile-subtitle" />
+            </StackPanel>
+
+            <!-- Section: Giao diện (Grouped Inset List / M3 Preference Section) -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Giao diện"
+                           Classes="mobile-label"
+                           Foreground="{DynamicResource SubTextColor}"
+                           Margin="4,0" />
+
+                <Border Classes="SurfaceCard" Padding="0" ClipToBounds="True">
+                    <StackPanel>
+                        <StackPanel Spacing="10" Margin="16,12">
+                            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
+                                <materialIcons:MaterialIcon Grid.Column="0"
+                                                            Kind="ThemeLightDark"
+                                                            Width="22"
+                                                            Height="22"
+                                                            Foreground="{DynamicResource PrimaryBrush}"
+                                                            VerticalAlignment="Center" />
+
+                                <StackPanel Grid.Column="1"
+                                            Spacing="2"
+                                            VerticalAlignment="Center">
+                                    <TextBlock Text="Giao diện"
+                                               Classes="mobile-label" />
+                                    <TextBlock Text="Theo hệ thống hoặc chọn cố định Sáng / Tối"
+                                               Classes="mobile-caption" />
+                                </StackPanel>
+                            </Grid>
+
+                            <controls:SegmentedBar x:Name="ThemeSegmentedBar"
+                                                   UseEqualSegments="True"
+                                                   AutomationProperties.Name="Chọn chế độ giao diện Hệ thống, Sáng hoặc Tối" />
+                        </StackPanel>
+
+                        <Border Classes="DividerHairline" Margin="16,0" />
+
+                        <Grid ColumnDefinitions="Auto, *, Auto"
+                              ColumnSpacing="12"
+                              MinHeight="52"
+                              Margin="16,10">
+                            <materialIcons:MaterialIcon Grid.Column="0"
+                                                        Kind="Translate"
+                                                        Width="22"
+                                                        Height="22"
+                                                        Foreground="{DynamicResource SubTextColor}"
+                                                        VerticalAlignment="Center" />
+
+                            <StackPanel Grid.Column="1"
+                                        Spacing="2"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="Ngôn ngữ"
+                                           Classes="mobile-label" />
+                                <TextBlock Text="Ngôn ngữ hiển thị mặc định của ứng dụng"
+                                           Classes="mobile-caption" />
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="2"
+                                       Text="Tiếng Việt"
+                                       Classes="mobile-subtitle"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Section: Dữ liệu & Phiên -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Dữ liệu &amp; Hệ thống"
+                           Classes="mobile-label"
+                           Foreground="{DynamicResource SubTextColor}"
+                           Margin="4,0" />
+
+                <Border Classes="SurfaceCard" Padding="0" ClipToBounds="True">
+                    <StackPanel>
+                        <Grid ColumnDefinitions="Auto, *"
+                              ColumnSpacing="12"
+                              MinHeight="52"
+                              Margin="16,10">
+                            <materialIcons:MaterialIcon Grid.Column="0"
+                                                        Kind="ShieldLockOutline"
+                                                        Width="22"
+                                                        Height="22"
+                                                        Foreground="{DynamicResource PrimaryBrush}"
+                                                        VerticalAlignment="Center" />
+
+                            <StackPanel Grid.Column="1"
+                                        Spacing="2"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="Lưu trữ cục bộ"
+                                           Classes="mobile-label" />
+                                <TextBlock Text="Thời khóa biểu và tùy chọn chỉ lưu trực tiếp trên thiết bị, không đồng bộ ra máy chủ ngoài."
+                                           Classes="mobile-caption" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Classes="DividerHairline" Margin="16,0" />
+
+                        <Grid ColumnDefinitions="Auto, *, Auto"
+                              ColumnSpacing="12"
+                              MinHeight="52"
+                              Margin="16,10">
+                            <materialIcons:MaterialIcon Grid.Column="0"
+                                                        Kind="SchoolOutline"
+                                                        Width="22"
+                                                        Height="22"
+                                                        Foreground="{DynamicResource SecondaryBrush}"
+                                                        VerticalAlignment="Center" />
+
+                            <StackPanel Grid.Column="1"
+                                        Spacing="2"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="Nguồn dữ liệu học vụ"
+                                           Classes="mobile-label" />
+                                <TextBlock Text="Kết nối trực tiếp cổng MyCTU"
+                                           Classes="mobile-caption" />
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="2"
+                                       Text="htql.ctu.edu.vn"
+                                       Classes="mobile-caption"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</rxui:ReactiveUserControl>

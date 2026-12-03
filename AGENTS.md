@@ -1,29 +1,30 @@
 # CTU Scheduler — Agent Core Guidelines
 
 ## 1. Project Overview & Identity
-- **Repository**: CTU-Scheduler (Desktop application for Can Tho University course scheduling and timetable generation).
+- **Repository**: CTU-Scheduler (Cross-platform client application for Can Tho University course scheduling, timetable generation, and academic tracking).
 - **Core Stack**: .NET 10 · C# latest · Avalonia 12 · ReactiveUI · Microsoft.Extensions.DependencyInjection · Serilog.
-- **Solution Layout**: Single primary project `CTUScheduler` (divided by namespaces: `Core`, `Infrastructure`, `AppServices`, `Presentation`), `CTUScheduler.Desktop` (bootstrapper executable), and `tests/CTUScheduler.Tests`.
+- **Solution Layout** (`CTU Scheduler.slnx`): Shared project `CTUScheduler` (`Core`, `Infrastructure`, `AppServices`, shared `Presentation`), platform UI libraries (`CTUScheduler.Desktop.UI`, `CTUScheduler.Mobile.UI`), platform heads (`CTUScheduler.Desktop`, `CTUScheduler.Android`, `CTUScheduler.iOS`), `tests/CTUScheduler.Tests`, and `benchmarks/CTUScheduler.Benchmarks`.
 
 ## 2. Decision-Making & Behavioral Policy
-- **Autonomous Technical Decisions**:
-  - Autonomously choose standard, low-risk technical solutions following existing project patterns.
-  - Ask the user only when: requirements are ambiguous, a major architectural tradeoff is involved, a new dependency is required, or a breaking change is proposed.
-- **Scope Discipline**:
-  - Modify only files directly related to the assigned task.
-  - Never perform unrelated refactoring. Note out-of-scope improvements at the end of the response.
-- **Evidence & Objectivity**:
-  - Verify codebase assertions using CodeGraph, XERJ, or direct file reads before stating facts.
-  - Always cite specific sources as `file:line` or `Folder/File.cs`. Never invent or assume implementations.
-- **Git Commit Policy**:
-  - Never run `git commit` or `git push` autonomously. Always leave changes in the working tree for user inspection.
-  - Suggest a Conventional Commit message upon completing a task or plan. Execute the commit only when explicitly commanded by the user.
+- **Reuse-First (No Reinvention)**: Search existing helpers, extensions, converters, controls, and services in `CTUScheduler` plus standard .NET 10 / Avalonia / ReactiveUI APIs before creating new abstractions.
+- **Autonomous Technical Decisions**: Choose standard, low-risk solutions matching repo patterns. Ask only on ambiguous requirements, major architectural tradeoffs, new dependencies, or breaking changes.
+- **Scope Discipline**: Modify only task-related files. Never perform unrelated refactoring; note out-of-scope improvements at the end of the reply.
+- **Evidence & Objectivity**: Verify claims via CodeGraph, XERJ, or file reads before stating facts. Always cite `file:line` or `Folder/File.cs`.
 
-## 3. Specialized Rules Organization
-Detailed rules are modularized under `.agents/rules/` and activated conditionally via YAML frontmatter triggers:
+## 3. Git Branch & Atomic Commit Policy
+- **Branching**:
+  - Never edit or commit directly on `master`. If on `master` (or given a `{base}` branch), create `<type>/<kebab-case-intent>` (`feat/`, `fix/`, `refactor/`, `perf/`, `test/`, `docs/`, `chore/`) from `{base}` first.
+  - On an active work branch (`feat/*`, `fix/*`), continue if the task shares its goal; if unrelated, ask briefly whether to branch from `master` or the current branch.
+  - Use lowercase semantic names (never phase numbers like `p1`/`phase-2` or uppercase). Delete temporary `subagent-*` branches right after merging.
+- **Two-Mode Commit Execution**:
+  - **Default (Unauthorised to Auto-Commit)**: Never run `git commit` autonomously; leave changes in the working tree for user trace and suggest Conventional Commit message(s). When later asked to commit, split multi-concern working trees into separate **atomic commits** (`git add <files>`, never blind `git add .` / `-A`).
+  - **Opt-In Auto-Commit (When Explicitly Permitted by User)**: Immediately create an **atomic commit** after each completed sub-task passes `build + test` (staging only that sub-task's files) before starting the next sub-task.
+  - **Push**: Never run `git push` unless explicitly commanded.
+- **Commit Format**: `<type>(<scope>): <imperative summary>` (`<= 72` chars; `scope` in `core|app|infra|presentation|desktop|mobile|android|ios|tests|ci|docs`; diff must 100% match summary).
 
-- [.agents/rules/architecture.md](.agents/rules/architecture.md): Layer dependency invariants (`Desktop → Presentation → AppServices → Core ← Infrastructure`), Core independence, Composition Root, ReactiveUI MVVM, DI lifetimes, `OperationResult`, and schedule algorithm preservation.
-- [.agents/rules/coding.md](.agents/rules/coding.md): C# standards (following `.editorconfig`), C# 13 `Span<T>` handling, xUnit/FluentAssertions/NSubstitute testing conventions, Serilog structured logging, and performance threading.
-- [.agents/rules/tools.md](.agents/rules/tools.md): Verification Loop (Definition of Done: build + test), RTK CLI proxy (optional with transparent fallback), and CodeGraph / XERJ navigation with standard fallbacks.
-- [.agents/rules/planning.md](.agents/rules/planning.md): Complex task planning, Implementation Plan Artifacts, persistent workspace plans in `docs/plans/`, and state drift recovery protocols.
-- [.agents/rules/communication.md](.agents/rules/communication.md): Direct, anti-AI communication style, no filler, and natural language matching (Vietnamese by default when prompted in Vietnamese).
+## 4. Specialized Rules (`.agents/rules/`)
+- [.agents/rules/architecture.md](.agents/rules/architecture.md): Multi-head Clean Architecture invariants, Core independence, DI, `OperationResult`, schedule preservation, and targeted doc sync.
+- [.agents/rules/coding.md](.agents/rules/coding.md): Reuse-first rules, method/SRP design, C#/.editorconfig standards, xUnit testing, Serilog, and threading.
+- [.agents/rules/tools.md](.agents/rules/tools.md): Multi-project verification loop, RTK fallback, artifact staging hygiene, and CodeGraph/XERJ navigation.
+- [.agents/rules/planning.md](.agents/rules/planning.md): Two-tier planning, atomic sub-task decomposition, checkpoints, and state drift recovery.
+- [.agents/rules/communication.md](.agents/rules/communication.md): Direct, anti-AI tone and natural language matching.

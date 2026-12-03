@@ -1,8 +1,8 @@
 using System.Collections.Generic;
+using CTUScheduler.AppServices.Services.ScheduleExport;
 using CTUScheduler.Core.Interfaces;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 using CTUScheduler.Core.Models.Shared;
-using CTUScheduler.Infrastructure.Excel;
 using CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;
 using CTUScheduler.Presentation.Services.ControlRenderer;
 using CTUScheduler.Presentation.Services.Theme;
@@ -15,7 +15,7 @@ namespace CTUScheduler.Tests.Presentation.Features.TimetableRefactor;
 
 public class TimetablePreviewViewModelTests
 {
-    private readonly IExcelExporterService _excelExporter = Substitute.For<IExcelExporterService>();
+    private readonly IScheduleExportService _scheduleExportService = Substitute.For<IScheduleExportService>();
     private readonly IControlRendererService _controlRendererService = Substitute.For<IControlRendererService>();
     private readonly ITimetablePreviewRenderer _timetablePreviewRenderer = Substitute.For<ITimetablePreviewRenderer>();
     private readonly IUserInteractionService _userInteractionService = Substitute.For<IUserInteractionService>();
@@ -66,7 +66,7 @@ public class TimetablePreviewViewModelTests
 
         var vm = new TimetablePreviewViewModel(
             choices,
-            _excelExporter,
+            _scheduleExportService,
             _controlRendererService,
             _timetablePreviewRenderer,
             _userInteractionService,
@@ -90,7 +90,7 @@ public class TimetablePreviewViewModelTests
 
         var vm = new TimetablePreviewViewModel(
             choices,
-            _excelExporter,
+            _scheduleExportService,
             _controlRendererService,
             _timetablePreviewRenderer,
             _userInteractionService,
@@ -118,7 +118,7 @@ public class TimetablePreviewViewModelTests
 
         var vm = new TimetablePreviewViewModel(
             choices,
-            _excelExporter,
+            _scheduleExportService,
             _controlRendererService,
             _timetablePreviewRenderer,
             _userInteractionService,

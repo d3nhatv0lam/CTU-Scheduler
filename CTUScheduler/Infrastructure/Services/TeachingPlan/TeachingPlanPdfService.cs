@@ -118,7 +118,7 @@ public partial class TeachingPlanPdfService : ITeachingPlanPdfService
         {
             if (cancellationToken.IsCancellationRequested)
             {
-                return OperationResult<string>.Failed("Yêu cầu tải PDF đã bị hủy bởi người dùng.", kind: OperationFailureReason.System);
+                return OperationResult<string>.Failed("Yêu cầu tải PDF đã bị hủy bởi người dùng.", kind: OperationFailureReason.UserAction);
             }
 
             _logger.LogWarning("Download PDF request timed out after {Timeout}s", finalTimeout.TotalSeconds);

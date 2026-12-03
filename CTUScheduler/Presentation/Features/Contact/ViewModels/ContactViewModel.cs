@@ -9,10 +9,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using CTUScheduler.AppServices.Helpers;
 using CTUScheduler.Core.Models.Contributors;
 using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Presentation.Base;
+using CTUScheduler.Presentation.Services.Platform;
 using Material.Icons;
 using Microsoft.Extensions.Logging;
 using ReactiveUI;
@@ -31,6 +31,7 @@ public class ContactViewModel : ViewModelBase, IRoutableViewModel, IDisposable
     public ContactViewModel(
         IScreen hostScreen,
         IHttpClientFactory httpClientFactory,
+        IExternalLauncherService externalLauncherService,
         ILogger<ContactViewModel> logger)
     {
         HostScreen = hostScreen;
@@ -42,12 +43,12 @@ public class ContactViewModel : ViewModelBase, IRoutableViewModel, IDisposable
             .Select(c => new ContributorViewModel(c, httpClient))
             .ToList();
 
-        OpenUrlCommand = ReactiveCommand.Create<string>(url =>
+        OpenUrlCommand = ReactiveCommand.CreateFromTask<string>(async url =>
         {
             if (string.IsNullOrWhiteSpace(url)) return;
             try
             {
-                ProcessHelper.OpenUrl(url);
+                await externalLauncherService.OpenUrlAsync(url);
             }
             catch (Exception ex)
             {

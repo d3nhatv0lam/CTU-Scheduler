@@ -2,11 +2,10 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CTUScheduler.Presentation.Services.Viewport
+namespace CTUScheduler.Presentation.Services.Viewport;
+
+public interface IViewportService
 {
-    public interface IViewportService
-    {
-        Size CurrentSize { get; }
-        IObservable<Size> WhenSizeChanged { get; }
-    }
+    Size CurrentSize { get; }
+    IObservable<Size> WhenSizeChanged { get; }
 }

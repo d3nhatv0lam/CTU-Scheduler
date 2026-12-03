@@ -1,5 +1,7 @@
+using System;
 using Avalonia;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using CTUScheduler.Presentation.Services.ApplicationStartup;
 using CTUScheduler.Presentation.Services.CrashReport;
@@ -18,16 +20,31 @@ public class App : Application
     {
         AvaloniaXamlLoader.Load(this);
         ConfigureLiveCharts();
-        SetupGlobalExceptionHandling();
-#if DEBUG
-        this.AttachDeveloperTools();
-#endif
     }
 
     private static void ConfigureLiveCharts()
     {
-        var vietnameseTypeface = SKFontManager.Default.MatchCharacter('Đ')
-            ?? SKTypeface.FromFamilyName("Segoe UI")
+        SKTypeface? vietnameseTypeface = null;
+        try
+        {
+            var fontUri = new Uri("avares://CTUScheduler/Assets/Fonts/ReadexPro-Regular.ttf");
+            if (AssetLoader.Exists(fontUri))
+            {
+                using var fontStream = AssetLoader.Open(fontUri);
+                using var fontData = SKData.Create(fontStream);
+                if (fontData is not null)
+                {
+                    vietnameseTypeface = SKTypeface.FromData(fontData);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.ForContext("ShortTypeName", "UI")
+                .Warning(ex, "Failed to load embedded ReadexPro font for LiveCharts");
+        }
+
+        vietnameseTypeface ??= SKFontManager.Default.MatchCharacter('Đ')
             ?? SKTypeface.Default;
 
         LiveCharts.Configure(config => config
@@ -51,17 +68,5 @@ public class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
-    }
-
-
-    private void SetupGlobalExceptionHandling()
-    {
-        // Bắt lỗi của ReactiveUI
-        // RxApp.DefaultExceptionHandler = Observer.Create<Exception>(ex => 
-        // {
-        //     var rxLog = Log.ForContext("ShortTypeName", "UI");
-        //     rxLog.Error(ex, "ReactiveUI Pipeline/Command Exception");
-        //     // có thể hiển thị Dialog báo lỗi cho User tại đây
-        // });
     }
 }

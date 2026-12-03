@@ -1,12 +1,10 @@
 using System;
-using System.Diagnostics;
-using System.Linq;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 
 namespace CTUScheduler.Presentation.Services.ApplicationLifetime;
 
-public sealed class AppLifecycleManager : IAppLifecycleService, IAppLifecycleController, IDisposable
+public class AppLifecycleManager : IAppLifecycleService, IAppLifecycleController, IDisposable
 {
     private readonly ILogger<AppLifecycleManager> _logger;
     public event Action? ShutdownRequested;
@@ -17,6 +15,7 @@ public sealed class AppLifecycleManager : IAppLifecycleService, IAppLifecycleCon
     public CancellationToken ApplicationStarted => _startedCts.Token;
     public CancellationToken ApplicationStopping => _stoppingCts.Token;
     public CancellationToken ApplicationStopped => _stoppedCts.Token;
+    public virtual bool CanRestart => false;
 
     public AppLifecycleManager(ILogger<AppLifecycleManager> logger)
     {
@@ -41,42 +40,11 @@ public sealed class AppLifecycleManager : IAppLifecycleService, IAppLifecycleCon
             _stoppedCts.Cancel();
     }
 
-    public void Shutdown() => ShutdownRequested?.Invoke();
+    public virtual void Shutdown() => ShutdownRequested?.Invoke();
 
-    public void Restart()
+    public virtual void Restart()
     {
-        try
-        {
-            var exePath = Environment.ProcessPath;
-            if (string.IsNullOrEmpty(exePath))
-            {
-                exePath = Environment.GetCommandLineArgs().FirstOrDefault();
-            }
-
-            if (!string.IsNullOrEmpty(exePath))
-            {
-                var startInfo = new ProcessStartInfo
-                {
-                    FileName = exePath,
-                    UseShellExecute = true,
-                    WorkingDirectory = AppContext.BaseDirectory
-                };
-
-                Process.Start(startInfo);
-            }
-            else
-            {
-                _logger.LogWarning("Không thể xác định đường dẫn thực thi để khởi động lại ứng dụng.");
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Lỗi xảy ra khi cố gắng khởi động lại ứng dụng.");
-        }
-        finally
-        {
-            Shutdown();
-        }
+        _logger.LogWarning("Application restart is not supported on this platform.");
     }
 
     public void Dispose()

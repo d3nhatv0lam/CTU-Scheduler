@@ -30,17 +30,26 @@ internal sealed class AuthClient : IAuthClient
     private readonly HttpClient _pingHttpClient;
     private readonly ILogger<AuthClient> _logger;
     private readonly CtuHttpClientOptions _httpOptions;
+    private readonly ICtuHttpHandlerFactory _handlerFactory;
 
     public AuthClient(
         IHttpClientFactory httpClientFactory,
         HttpClient pingHttpClient,
         ILogger<AuthClient> logger,
-        IOptions<CtuHttpClientOptions>? httpOptions = null)
+        IOptions<CtuHttpClientOptions> httpOptions,
+        ICtuHttpHandlerFactory handlerFactory)
     {
+        ArgumentNullException.ThrowIfNull(httpClientFactory);
+        ArgumentNullException.ThrowIfNull(pingHttpClient);
+        ArgumentNullException.ThrowIfNull(logger);
+        ArgumentNullException.ThrowIfNull(httpOptions);
+        ArgumentNullException.ThrowIfNull(handlerFactory);
+
         _httpClientFactory = httpClientFactory;
         _pingHttpClient = pingHttpClient;
         _logger = logger;
-        _httpOptions = httpOptions?.Value ?? new CtuHttpClientOptions();
+        _httpOptions = httpOptions.Value;
+        _handlerFactory = handlerFactory;
     }
 
     public async Task<AuthServerStatus> PingAuthServerAsync(CancellationToken cancellationToken = default)
@@ -107,8 +116,7 @@ internal sealed class AuthClient : IAuthClient
     {
         _logger.LogInformation("Bắt đầu tiến trình xác thực SSO CTU cho tài khoản {Username}...", username);
         var cookiesContainer = new CookieContainer();
-        using var httpHandler = new HttpClientHandler();
-        httpHandler.CookieContainer = cookiesContainer;
+        using var httpHandler = _handlerFactory.CreateHandler(cookiesContainer);
         using var httpClient = new HttpClient(httpHandler);
         _httpOptions.ApplyBrowserHeaders(httpClient.DefaultRequestHeaders);
 
@@ -221,8 +229,7 @@ internal sealed class AuthClient : IAuthClient
                 }
             }
 
-            using var httpHandler = new HttpClientHandler();
-            httpHandler.CookieContainer = cookiesContainer;
+            using var httpHandler = _handlerFactory.CreateHandler(cookiesContainer);
             using var httpClient = new HttpClient(httpHandler);
             _httpOptions.ApplyBrowserHeaders(httpClient.DefaultRequestHeaders);
 

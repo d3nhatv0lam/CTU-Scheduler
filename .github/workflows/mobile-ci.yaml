@@ -1,0 +1,121 @@
+name: Mobile CI
+
+on:
+  pull_request:
+    branches:
+      - master
+      - main
+    paths:
+      - 'CTUScheduler/**'
+      - 'CTUScheduler.Mobile.UI/**'
+      - 'CTUScheduler.Android/**'
+      - 'CTUScheduler.iOS/**'
+      - 'Directory.Build.props'
+      - '.github/workflows/mobile-ci.yaml'
+  push:
+    branches:
+      - master
+      - main
+    paths:
+      - 'CTUScheduler/**'
+      - 'CTUScheduler.Mobile.UI/**'
+      - 'CTUScheduler.Android/**'
+      - 'CTUScheduler.iOS/**'
+      - 'Directory.Build.props'
+      - '.github/workflows/mobile-ci.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android APK Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: 'ga'
+
+      - name: Cache NuGet Packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-android-${{ hashFiles('CTUScheduler/*.csproj', 'CTUScheduler.Mobile.UI/*.csproj', 'CTUScheduler.Android/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-android-
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install .NET Android Workload
+        run: dotnet workload install android
+
+      - name: Restore Android
+        run: dotnet restore CTUScheduler.Android/CTUScheduler.Android.csproj -p:Configuration=Release
+
+      - name: Build Android (Release APK)
+        run: dotnet build CTUScheduler.Android/CTUScheduler.Android.csproj --no-restore -c Release -m:1 -p:AndroidPackageFormat=apk
+
+      - name: Verify APK Output
+        run: |
+          find artifacts/bin/CTUScheduler.Android -iname "*.apk" -print
+
+      - name: Upload Unsigned Android APK
+        uses: actions/upload-artifact@v5
+        with:
+          name: ctu-scheduler-android-unsigned-apk
+          path: artifacts/bin/CTUScheduler.Android/**/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  ios:
+    name: iOS Simulator Build
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: 'ga'
+
+      - name: Cache NuGet Packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-ios-${{ hashFiles('CTUScheduler/*.csproj', 'CTUScheduler.Mobile.UI/*.csproj', 'CTUScheduler.iOS/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-ios-
+
+      - name: Select Xcode 26.0
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.0'
+
+      - name: Install .NET iOS Workload
+        run: dotnet workload install ios
+
+      - name: Restore iOS
+        run: dotnet restore CTUScheduler.iOS/CTUScheduler.iOS.csproj -r iossimulator-arm64
+
+      # shortcut: use Debug on iOS Simulator CI
+      # use Release when setting up a dedicated iOS device/IPA release CD workflow.
+      - name: Build iOS (Simulator ARM64)
+        run: dotnet build CTUScheduler.iOS/CTUScheduler.iOS.csproj --no-restore -c Debug -r iossimulator-arm64

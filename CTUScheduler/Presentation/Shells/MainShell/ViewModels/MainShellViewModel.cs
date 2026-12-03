@@ -10,17 +10,12 @@ using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.AppServices.Services.CtuSessions;
 using CTUScheduler.Presentation.Base;
 using CTUScheduler.Presentation.Features.Authentication.ViewModels;
-using CTUScheduler.Presentation.Features.Contact.ViewModels;
-using CTUScheduler.Presentation.Features.Grades.ViewModels;
-using CTUScheduler.Presentation.Features.Home.ViewModels;
-using CTUScheduler.Presentation.Features.TimetableManager.ViewModels;
 using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using CTUScheduler.Presentation.Services.UserInteractionService.Models.Dialogs;
 using CTUScheduler.Presentation.Shared.Dialogs.ViewModels;
 using CTUScheduler.Presentation.Shared.Models.Identifiers;
 using CTUScheduler.Presentation.Shells.MainShell.Models;
-using Material.Icons;
 using Microsoft.Extensions.Logging;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -49,24 +44,19 @@ public partial class MainShellViewModel : SessionSyncViewModelBase, IScreen, IRo
         ICtuSessionAccessor ctuSessionAccessor,
         IConnectivityService connectivityService,
         IUpdateService updateService,
+        MainShellNavigationOptions navigationOptions,
         ILogger<MainShellViewModel> logger) : base(userInteractionService,
         navigationRegionManager, connectivityService, logger)
     {
         ArgumentNullException.ThrowIfNull(updateService);
+        ArgumentNullException.ThrowIfNull(navigationOptions);
         HostScreen = hostScreen;
         AppVersion = $"v{updateService.CurrentVersion}";
 
         NavigationRegionManager.Register(RegionIds.Main, this)
             .DisposeWith(Disposables);
 
-        NavigationItems =
-        [
-            new NavigationItem("Trang chủ", MaterialIconKind.HomeOutline, typeof(HomeViewModel)),
-            new NavigationItem("Học phần", MaterialIconKind.TableCog, typeof(TimetableManagerViewModel)),
-            new NavigationItem("Kết quả học tập", MaterialIconKind.ChartBoxOutline, typeof(GradesViewModel)),
-            new NavigationItem("Liên hệ", MaterialIconKind.EmailOutline, typeof(ContactViewModel))
-            // new NavigationItem("Cài đặt", MaterialIconKind.CogOutline,typeof(SettingViewModel))
-        ];
+        NavigationItems = navigationOptions.Items;
 
         ctuSessionAccessor.Changed
             .WhereNotNull()
@@ -91,7 +81,10 @@ public partial class MainShellViewModel : SessionSyncViewModelBase, IScreen, IRo
 
         this.WhenAnyValue(x => x.SelectedItem)
             .WhereNotNull()
-            .Subscribe(OnNavigatePage)
+            .DistinctUntilChanged()
+            .Select(item => Observable.FromAsync(() => NavigatePageAsync(item)))
+            .Switch()
+            .Subscribe()
             .DisposeWith(Disposables);
 
         _titleHelper = this.WhenAnyValue(x => x.SelectedItem)
@@ -135,9 +128,16 @@ public partial class MainShellViewModel : SessionSyncViewModelBase, IScreen, IRo
     }
 
 
-    private void OnNavigatePage(NavigationItem item)
+    private async Task NavigatePageAsync(NavigationItem item)
     {
-        NavigationRegionManager.NavigateAndResetTo(RegionIds.Main, item.ViewModelType);
+        try
+        {
+            await NavigationRegionManager.NavigateAndResetTo(RegionIds.Main, item.ViewModelType);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Điều hướng tới trang {PageType} thất bại.", item.ViewModelType.Name);
+        }
     }
 
     protected override Task<OperationResult> ExecuteSyncTaskAsync(CancellationToken cancellationToken)

@@ -1,0 +1,379 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="vm:LoginViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="915"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.Authentication.ViewModels;assembly=CTUScheduler"
+    xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.Authentication.LoginView"
+    x:DataType="vm:LoginViewModel"
+    x:CompileBindings="True"
+    Focusable="True"
+    Background="{DynamicResource BaseBackgroundColor}">
+
+    <rxui:ReactiveUserControl.KeyBindings>
+        <KeyBinding Gesture="Enter" Command="{Binding SignInCommand}" />
+    </rxui:ReactiveUserControl.KeyBindings>
+
+    <rxui:ReactiveUserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <StaticResource x:Key="LoginBrandBgBrush" ResourceKey="PrimaryBrush" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <StaticResource x:Key="LoginBrandBgBrush" ResourceKey="CtuGradient" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </rxui:ReactiveUserControl.Resources>
+
+    <rxui:ReactiveUserControl.Styles>
+        <Style Selector="TextBox.mobile-field">
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource Grey}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CaretBrush" Value="{DynamicResource PrimaryBrush}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryBrush}" />
+        </Style>
+        <Style Selector="TextBox.mobile-field:focus">
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+        </Style>
+
+        <!-- Rotating spinner icon for inline sign-in loading state -->
+        <Style Selector="Grid#RootLayout:not(.reduce-motion) materialIcons|MaterialIcon.spin-icon">
+            <Style.Animations>
+                <Animation Duration="0:0:0.9" IterationCount="INFINITE">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="RotateTransform.Angle" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="RotateTransform.Angle" Value="360" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <!-- Compact layout (< 600dp): Edge-to-edge full-height composition -->
+        <Style Selector="Border#LoginShellCard">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Margin" Value="20,8,20,16" />
+            <Setter Property="MaxWidth" Value="460" />
+        </Style>
+        <Style Selector="Border#BrandPanel">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="8,4,8,20" />
+        </Style>
+        <Style Selector="Image#BrandLogo">
+            <Setter Property="Width" Value="68" />
+            <Setter Property="Height" Value="68" />
+        </Style>
+        <Style Selector="TextBlock#BrandTitle">
+            <Setter Property="Foreground" Value="{DynamicResource Grey}" />
+            <Setter Property="FontSize" Value="26" />
+        </Style>
+        <Style Selector="TextBlock#BrandSubtitle">
+            <Setter Property="Foreground" Value="{DynamicResource SubTextColor}" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Border#FormPanel">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+
+        <!-- Medium / Expanded layout (>= 600dp): 2-col card -->
+        <Style Selector="Grid#RootLayout.medium Border#LoginShellCard, Grid#RootLayout.expanded Border#LoginShellCard">
+            <Setter Property="Background" Value="{DynamicResource SurfacePrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+            <Setter Property="BorderThickness" Value="0.75" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="Margin" Value="24" />
+            <Setter Property="MaxWidth" Value="880" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Grid#RootLayout.medium Border#BrandPanel, Grid#RootLayout.expanded Border#BrandPanel">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource LoginBrandBgBrush}" />
+            <Setter Property="Padding" Value="28,36" />
+        </Style>
+        <Style Selector="Grid#RootLayout.medium Image#BrandLogo, Grid#RootLayout.expanded Image#BrandLogo">
+            <Setter Property="Width" Value="108" />
+            <Setter Property="Height" Value="108" />
+        </Style>
+        <Style Selector="Grid#RootLayout.medium TextBlock#BrandTitle, Grid#RootLayout.expanded TextBlock#BrandTitle">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="30" />
+        </Style>
+        <Style Selector="Grid#RootLayout.medium TextBlock#BrandSubtitle, Grid#RootLayout.expanded TextBlock#BrandSubtitle">
+            <Setter Property="Foreground" Value="#E8F1FF" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Grid#RootLayout.medium Border#FormPanel, Grid#RootLayout.expanded Border#FormPanel">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="32,36" />
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <Grid x:Name="RootLayout" RowDefinitions="Auto, *, Auto">
+        <Interaction.Behaviors>
+            <sharedBehaviors:WindowSizeClassBehavior />
+            <sharedBehaviors:SafeAreaPaddingBehavior />
+            <sharedBehaviors:KeyboardInsetBehavior />
+        </Interaction.Behaviors>
+
+        <!-- Top Utility Bar: Theme Toggle -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*, Auto"
+              Margin="16,6,12,0">
+            <Button Grid.Column="1"
+                    Classes="touch-icon-btn"
+                    Click="OnToggleThemeClick"
+                    AutomationProperties.Name="Chuyển đổi giao diện Sáng hoặc Tối">
+                <materialIcons:MaterialIcon x:Name="ThemeToggleIcon"
+                                            Kind="WeatherNight"
+                                            Width="22"
+                                            Height="22"
+                                            Foreground="{DynamicResource Grey}" />
+            </Button>
+        </Grid>
+
+        <!-- Center Scrollable Login Flow -->
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Grid RowDefinitions="*, Auto, *">
+                <Border x:Name="LoginShellCard"
+                        Grid.Row="1"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Center"
+                        ClipToBounds="True">
+                    <Grid ColumnDefinitions="0.85*, *"
+                          RowDefinitions="Auto, Auto">
+
+                        <!-- Branding Header -->
+                        <Border x:Name="BrandPanel">
+                            <StackPanel Spacing="10"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                <Image x:Name="BrandLogo"
+                                       Source="avares://CTUScheduler/Assets/Images/CTU Logo/CTU_logo_200x200.png"
+                                       Stretch="Uniform"
+                                       HorizontalAlignment="Center"
+                                       AutomationProperties.Name="Logo Trường Đại học Cần Thơ" />
+
+                                <TextBlock x:Name="BrandTitle"
+                                           Text="CTU Scheduler"
+                                           FontFamily="{StaticResource Ctu-Title-Font}"
+                                           FontWeight="Bold"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           HorizontalAlignment="Center" />
+
+                                <TextBlock x:Name="BrandSubtitle"
+                                           Text="Đăng nhập bằng tài khoản MyCTU để đồng bộ học phần &amp; điểm số"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           MaxWidth="300"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Authentication Form -->
+                        <Border x:Name="FormPanel">
+                            <StackPanel Spacing="16"
+                                        VerticalAlignment="Center">
+                                <!-- MSSV -->
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Mã số sinh viên"
+                                               Classes="mobile-label" />
+                                    <TextBox x:Name="UserNameTextBox"
+                                             Classes="mobile-field"
+                                             Text="{Binding UserName, Mode=TwoWay}"
+                                             PlaceholderText="Ví dụ: B2300001"
+                                             TextInputOptions.ReturnKeyType="Next"
+                                             TextInputOptions.AutoCapitalization="False"
+                                             TextInputOptions.IsSensitive="False"
+                                             KeyDown="OnUserNameKeyDown"
+                                             AutomationProperties.Name="Mã số sinh viên" />
+                                </StackPanel>
+
+                                <!-- Password -->
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Mật khẩu"
+                                               Classes="mobile-label" />
+                                    <TextBox x:Name="PasswordTextBox"
+                                             Classes="mobile-field"
+                                             Text="{Binding Password, Mode=TwoWay}"
+                                             PlaceholderText="Nhập mật khẩu"
+                                             PasswordChar="*"
+                                             RevealPassword="False"
+                                             TextInputOptions.ReturnKeyType="Done"
+                                             TextInputOptions.ContentType="Password"
+                                             TextInputOptions.IsSensitive="True"
+                                             KeyDown="OnPasswordKeyDown"
+                                             AutomationProperties.Name="Mật khẩu">
+                                        <TextBox.InnerRightContent>
+                                            <Button x:Name="RevealPasswordButton"
+                                                    Classes="touch-icon-btn"
+                                                    MinWidth="46"
+                                                    MinHeight="46"
+                                                    Click="OnTogglePasswordVisibilityClick"
+                                                    AutomationProperties.Name="Hiện hoặc ẩn mật khẩu">
+                                                <materialIcons:MaterialIcon x:Name="RevealPasswordIcon"
+                                                                            Kind="EyeOutline"
+                                                                            Width="20"
+                                                                            Height="20"
+                                                                            Foreground="{DynamicResource SubTextColor}" />
+                                            </Button>
+                                        </TextBox.InnerRightContent>
+                                    </TextBox>
+                                </StackPanel>
+
+                                <!-- Remember Username -->
+                                <CheckBox x:Name="SaveUsernameCheckBox"
+                                          IsChecked="{Binding IsSaveUsername, Mode=TwoWay}"
+                                          MinHeight="44"
+                                          VerticalAlignment="Center">
+                                    <TextBlock Text="Lưu MSSV cho lần đăng nhập kế"
+                                               Classes="mobile-body"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center" />
+                                </CheckBox>
+
+                                <!-- Primary Sign In CTA -->
+                                <Button x:Name="SignInButton"
+                                        Classes="mobile-primary-btn"
+                                        MinHeight="50"
+                                        HorizontalAlignment="Stretch"
+                                        Command="{Binding SignInCommand}"
+                                        AutomationProperties.Name="Đăng nhập">
+                                    <Panel>
+                                        <TextBlock x:Name="SignInIdleText"
+                                                   Text="Đăng nhập"
+                                                   FontSize="15"
+                                                   FontWeight="SemiBold"
+                                                   TextWrapping="Wrap"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                        <StackPanel x:Name="SignInLoadingPanel"
+                                                    Orientation="Horizontal"
+                                                    Spacing="8"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    IsVisible="False">
+                                            <materialIcons:MaterialIcon Kind="Loading"
+                                                                        Classes="spin-icon"
+                                                                        Width="18"
+                                                                        Height="18"
+                                                                        Foreground="White" />
+                                            <TextBlock Text="Đang đăng nhập..."
+                                                       FontWeight="SemiBold"
+                                                       Foreground="White"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Panel>
+                                </Button>
+
+                                <!-- Teaching Plan PDF CTA + Inline Reload State -->
+                                <StackPanel Spacing="8" Margin="0,4,0,0">
+                                    <Button Classes="mobile-secondary-btn"
+                                            MinHeight="46"
+                                            HorizontalAlignment="Stretch"
+                                            Command="{Binding OpenTeachingPlanCommand}"
+                                            AutomationProperties.Name="Xem kế hoạch giảng dạy PDF">
+                                        <StackPanel Orientation="Horizontal"
+                                                    Spacing="8"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center">
+                                            <materialIcons:MaterialIcon Kind="FileDocumentOutline"
+                                                                        Width="19"
+                                                                        Height="19"
+                                                                        Foreground="{DynamicResource PrimaryBrush}" />
+                                            <TextBlock Text="Xem kế hoạch giảng dạy PDF"
+                                                       Foreground="{DynamicResource PrimaryBrush}"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <StackPanel x:Name="TeachingPlanLoadingRow"
+                                                Orientation="Horizontal"
+                                                Spacing="8"
+                                                HorizontalAlignment="Center"
+                                                IsVisible="False">
+                                        <materialIcons:MaterialIcon Kind="Loading"
+                                                                    Classes="spin-icon"
+                                                                    Width="14"
+                                                                    Height="14"
+                                                                    Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Text="Đang tải kế hoạch giảng dạy..."
+                                                   Classes="mobile-caption" />
+                                    </StackPanel>
+
+                                    <Button x:Name="ReloadTeachingPlanButton"
+                                            Classes="mobile-secondary-btn"
+                                            HorizontalAlignment="Center"
+                                            Padding="14,6"
+                                            Command="{Binding LoadTeachingPlanCommand}"
+                                            IsVisible="False"
+                                            AutomationProperties.Name="Tải lại kế hoạch giảng dạy">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <materialIcons:MaterialIcon Kind="Refresh"
+                                                                        Width="16"
+                                                                        Height="16"
+                                                                        Foreground="{DynamicResource PrimaryBrush}" />
+                                            <TextBlock Text="Tải lại kế hoạch giảng dạy"
+                                                       Classes="mobile-caption"
+                                                       Foreground="{DynamicResource PrimaryBrush}"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Bottom Disclaimer -->
+        <TextBlock Grid.Row="2"
+                   Text="Dự án NCKH sinh viên — không phải sản phẩm chính thức của Trường Đại học Cần Thơ"
+                   Classes="mobile-caption"
+                   TextAlignment="Center"
+                   HorizontalAlignment="Center"
+                   Margin="20,4,20,12" />
+    </Grid>
+</rxui:ReactiveUserControl>

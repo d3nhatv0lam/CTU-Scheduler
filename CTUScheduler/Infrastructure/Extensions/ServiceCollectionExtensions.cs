@@ -13,9 +13,8 @@ using CTUScheduler.Infrastructure.Sites.CTU.Abstractions;
 using CTUScheduler.Infrastructure.Sites.CTU.Clients;
 using CTUScheduler.Infrastructure.Sites.CTU.Parsers;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using Velopack;
-using Velopack.Sources;
 
 namespace CTUScheduler.Infrastructure.Extensions;
 
@@ -37,6 +36,7 @@ public static class ServiceCollectionExtensions
         }).AddSingleton<IUserPreferencesRepository, UserPreferencesRepository>();
 
         // --- CTU HTTP Configuration ---
+        services.TryAddSingleton<ICtuHttpHandlerFactory, DefaultCtuHttpHandlerFactory>();
         services.Configure<CtuHttpClientOptions>(_ => { });
         services.AddHttpClient(CtuHttpClientOptions.AnonymousClientName)
             .ConfigureHttpClient((sp, client) =>
@@ -88,18 +88,7 @@ public static class ServiceCollectionExtensions
             .AddHttpMessageHandler<CtuSessionRecoveryHandler>()
             .AddHttpMessageHandler<CtuLegacyCookieHandler>();
 
-        services.AddSingleton<UpdateManager>(sp =>
-        {
-            // const string localTestDir = @"D:\LocalReleases";
-            // // Nếu trên máy tính có tồn tại thư mục D:\LocalReleases -> Dùng cho việc test
-            // if (Directory.Exists(localTestDir))
-            // {
-            //     return new UpdateManager(localTestDir);
-            // }
-            // Mặc định (trên máy sinh viên hoặc GitHub Actions không có thư mục này) -> Dùng GitHub
-            return new UpdateManager(new GithubSource(AppConstants.Urls.GithubRepo, string.Empty, false));
-        });
-        services.AddSingleton<IUpdateService, VelopackUpdateService>();
+        services.AddSingleton<IUpdateService, AssemblyVersionUpdateService>();
 
         return services;
     }

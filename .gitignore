@@ -469,3 +469,14 @@ $RECYCLE.BIN/
 # Tool data & local artifacts
 .archify/
 .xerj-data*/
+
+docs/plans/
+
+# impeccable
+.impeccable/
+.agents/skills/impeccable/
+.github/skills/impeccable/
+.github/agents/impeccable-*.agent.md
+.github/hooks/impeccable.json
+
+

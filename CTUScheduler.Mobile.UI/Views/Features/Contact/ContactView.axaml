@@ -1,0 +1,337 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="vm:ContactViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="880"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+    xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+    xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.Contact.ViewModels;assembly=CTUScheduler"
+    xmlns:local="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.Contact"
+    x:DataType="vm:ContactViewModel"
+    x:CompileBindings="True"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.Contact.ContactView">
+
+    <rxui:ReactiveUserControl.Styles>
+        <Style Selector="Button.SocialTouchButton">
+            <Setter Property="MinWidth" Value="44" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.SocialTouchButton /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{TemplateBinding Background}" />
+        </Style>
+        <Style Selector="Button.SocialTouchButton:pressed">
+            <Setter Property="Opacity" Value="0.78" />
+        </Style>
+
+        <Style Selector="Button.GroupedRowButton">
+            <Setter Property="MinHeight" Value="52" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.GroupedRowButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        </Style>
+        <Style Selector="Button.GroupedRowButton:pressed">
+            <Setter Property="Opacity" Value="0.78" />
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <Panel>
+        <Grid Classes="RootContainer">
+            <Interaction.Behaviors>
+                <sharedBehaviors:WindowSizeClassBehavior />
+            </Interaction.Behaviors>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="14"
+                            Margin="16,12,16,24"
+                            MaxWidth="780"
+                            HorizontalAlignment="Stretch">
+
+                    <!-- Unofficial Student Project Disclaimer -->
+                    <Border Classes="TonalCard" Padding="14">
+                        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
+                            <materialIcons:MaterialIcon Grid.Column="0"
+                                                        Kind="InformationOutline"
+                                                        Width="22"
+                                                        Height="22"
+                                                        Foreground="{DynamicResource PrimaryBrush}"
+                                                        VerticalAlignment="Top"
+                                                        Margin="0,2,0,0" />
+                            <TextBlock Grid.Column="1"
+                                       Text="CTU Scheduler là dự án NCKH sinh viên mã nguồn mở (MIT), phi lợi nhuận và không phải sản phẩm chính thức của Trường Đại học Cần Thơ."
+                                       Classes="mobile-body" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Contributors Section -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Đội ngũ phát triển"
+                                   Classes="mobile-label"
+                                   Foreground="{DynamicResource SubTextColor}"
+                                   Margin="4,0" />
+
+                        <ItemsRepeater ItemsSource="{Binding Contributors, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="10" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ContributorViewModel">
+                                    <Border Classes="SurfaceCard" Padding="14">
+                                        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
+                                            <!-- Compact 56dp Circular Avatar -->
+                                            <Border Grid.Column="0"
+                                                    Width="56"
+                                                    Height="56"
+                                                    CornerRadius="28"
+                                                    BorderBrush="{DynamicResource SecondaryBrush}"
+                                                    BorderThickness="2"
+                                                    ClipToBounds="True"
+                                                    VerticalAlignment="Top"
+                                                    Background="{DynamicResource SurfaceSecondaryBrush}">
+                                                <Panel>
+                                                    <TextBlock Text="{Binding FallbackLetter, Mode=OneWay}"
+                                                               FontSize="20"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource SubTextColor}"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" />
+
+                                                    <Ellipse Width="52" Height="52">
+                                                        <Ellipse.Fill>
+                                                            <ImageBrush Source="{Binding AvatarImage, Mode=OneWay}"
+                                                                        Stretch="UniformToFill" />
+                                                        </Ellipse.Fill>
+                                                    </Ellipse>
+                                                </Panel>
+                                            </Border>
+
+                                            <!-- Contributor Info + Social Buttons -->
+                                            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                                <TextBlock Classes="mobile-title"
+                                                           FontSize="16"
+                                                           Text="{Binding Name, Mode=OneWay}"
+                                                           Foreground="{DynamicResource PrimaryBrush}" />
+
+                                                <TextBlock Classes="mobile-caption"
+                                                           Text="{Binding Nickname, Mode=OneWay}"
+                                                           FontWeight="SemiBold"
+                                                           IsVisible="{Binding Nickname, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                                                <TextBlock Classes="mobile-caption"
+                                                           Text="{Binding Bio, Mode=OneWay}"
+                                                           IsVisible="{Binding Bio, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                                                <ItemsRepeater ItemsSource="{Binding SocialLinks, Mode=OneWay}"
+                                                               Margin="0,6,0,0">
+                                                    <ItemsRepeater.Layout>
+                                                        <WrapLayout Orientation="Horizontal"
+                                                                    HorizontalSpacing="8"
+                                                                    VerticalSpacing="8" />
+                                                    </ItemsRepeater.Layout>
+                                                    <ItemsRepeater.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:SocialLinkItem">
+                                                            <Button Classes="SocialTouchButton"
+                                                                    Background="{Binding BackgroundColor, Mode=OneWay}"
+                                                                    Command="{Binding $parent[local:ContactView].((vm:ContactViewModel)DataContext).OpenUrlCommand}"
+                                                                    CommandParameter="{Binding Url, Mode=OneWay}"
+                                                                    AutomationProperties.Name="{Binding Title, Mode=OneWay, StringFormat='Mở liên kết {0}'}">
+                                                                <Panel>
+                                                                    <materialIcons:MaterialIcon Kind="{Binding Icon, Mode=OneWay}"
+                                                                                                Width="20"
+                                                                                                Height="20"
+                                                                                                Foreground="White"
+                                                                                                IsVisible="{Binding HasNormalIcon, Mode=OneWay}" />
+                                                                    <PathIcon Width="18"
+                                                                              Height="18"
+                                                                              Foreground="White"
+                                                                              Data="{Binding CustomIconData, Mode=OneWay}"
+                                                                              IsVisible="{Binding HasCustomIcon, Mode=OneWay}" />
+                                                                </Panel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsRepeater.ItemTemplate>
+                                                </ItemsRepeater>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+
+                    <!-- Feedback & Legal Links -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Đóng góp &amp; Pháp lý"
+                                   Classes="mobile-label"
+                                   Foreground="{DynamicResource SubTextColor}"
+                                   Margin="4,0" />
+
+                        <Border Classes="FlatGroupCard">
+                            <StackPanel>
+                                <Button Classes="GroupedRowButton"
+                                        Command="{Binding OpenUrlCommand}"
+                                        CommandParameter="https://docs.google.com/forms/d/e/1FAIpQLSfjU3UmQCetqDPxXowysP-OyfJc_QOscjXvdLepzJszug5u7w/viewform"
+                                        AutomationProperties.Name="Gửi góp ý và báo lỗi qua Google Form">
+                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+                                        <materialIcons:MaterialIcon Grid.Column="0"
+                                                                    Kind="MessageAlertOutline"
+                                                                    Width="22"
+                                                                    Height="22"
+                                                                    Foreground="{DynamicResource PrimaryBrush}"
+                                                                    VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="Gửi góp ý &amp; Báo lỗi"
+                                                       Classes="mobile-label" />
+                                            <TextBlock Text="Mở biểu mẫu phản hồi để báo lỗi hoặc đề xuất tính năng"
+                                                       Classes="mobile-caption" />
+                                        </StackPanel>
+                                        <materialIcons:MaterialIcon Grid.Column="2"
+                                                                    Kind="OpenInNew"
+                                                                    Width="18"
+                                                                    Height="18"
+                                                                    Foreground="{DynamicResource SubTextColor}"
+                                                                    VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+
+                                <Border Classes="DividerHairline" Margin="16,0" />
+
+                                <Button Classes="GroupedRowButton"
+                                        Command="{Binding OpenUrlCommand}"
+                                        CommandParameter="https://github.com/d3nhatv0lam/CTU-Scheduler"
+                                        AutomationProperties.Name="Mở mã nguồn dự án trên GitHub">
+                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+                                        <materialIcons:MaterialIcon Grid.Column="0"
+                                                                    Kind="Github"
+                                                                    Width="22"
+                                                                    Height="22"
+                                                                    Foreground="{DynamicResource Grey}"
+                                                                    VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="Mã nguồn mở trên GitHub"
+                                                       Classes="mobile-label" />
+                                            <TextBlock Text="Xem mã nguồn, các bản phát hành và đóng góp Pull Request"
+                                                       Classes="mobile-caption" />
+                                        </StackPanel>
+                                        <materialIcons:MaterialIcon Grid.Column="2"
+                                                                    Kind="OpenInNew"
+                                                                    Width="18"
+                                                                    Height="18"
+                                                                    Foreground="{DynamicResource SubTextColor}"
+                                                                    VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+
+                                <Border Classes="DividerHairline" Margin="16,0" />
+
+                                <Button Classes="GroupedRowButton"
+                                        Click="OnOpenTermsSheetClick"
+                                        AutomationProperties.Name="Xem điều khoản sử dụng và miễn trừ trách nhiệm">
+                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+                                        <materialIcons:MaterialIcon Grid.Column="0"
+                                                                    Kind="FileDocumentOutline"
+                                                                    Width="22"
+                                                                    Height="22"
+                                                                    Foreground="{DynamicResource SecondaryBrush}"
+                                                                    VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="Điều khoản sử dụng &amp; Miễn trừ"
+                                                       Classes="mobile-label" />
+                                            <TextBlock Text="Quy định bảo mật dữ liệu cá nhân và giấy phép MIT"
+                                                       Classes="mobile-caption" />
+                                        </StackPanel>
+                                        <materialIcons:MaterialIcon Grid.Column="2"
+                                                                    Kind="ChevronRight"
+                                                                    Width="20"
+                                                                    Height="20"
+                                                                    Foreground="{DynamicResource SubTextColor}"
+                                                                    VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Terms & Disclaimer AdaptiveSheet -->
+        <controls:AdaptiveSheet x:Name="TermsSheet"
+                                Title="Điều khoản sử dụng">
+            <ScrollViewer MaxHeight="480"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="12" Margin="20,4,20,24">
+                    <Border Classes="TonalCard" Padding="14">
+                        <TextBlock Text="CTU Scheduler là ứng dụng phi lợi nhuận do nhóm sinh viên phát triển trong khuôn khổ đề tài nghiên cứu khoa học — không phải sản phẩm chính thức của Trường Đại học Cần Thơ."
+                                   Classes="mobile-body" />
+                    </Border>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Dữ liệu của bạn"
+                                   Classes="mobile-title" />
+                        <TextBlock Text="• Ứng dụng không gửi dữ liệu của bạn đến bất kỳ máy chủ nào của nhóm phát triển."
+                                   Classes="mobile-body" />
+                        <TextBlock Text="• Thông tin đăng nhập chỉ truyền trực tiếp đến hệ thống MyCTU của trường."
+                                   Classes="mobile-body" />
+                        <TextBlock Text="• Mật khẩu không được lưu lại; MSSV và lịch học chỉ lưu cục bộ trên máy khi bạn chọn."
+                                   Classes="mobile-body" />
+                    </StackPanel>
+
+                    <Border Classes="DividerHairline" />
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Miễn trừ trách nhiệm"
+                                   Classes="mobile-title" />
+                        <TextBlock Text="• Luôn kiểm tra và xác nhận lại lịch học thực tế trên cổng thông tin chính thức của nhà trường."
+                                   Classes="mobile-body" />
+                        <TextBlock Text="• Không sử dụng ứng dụng cho mục đích thương mại hoặc spam làm quá tải máy chủ MyCTU."
+                                   Classes="mobile-body" />
+                        <TextBlock Text="• Phần mềm được cung cấp theo Giấy phép MIT (AS IS)."
+                                   Classes="mobile-caption" />
+                    </StackPanel>
+
+                    <Button Classes="mobile-primary-btn"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding OpenUrlCommand}"
+                            CommandParameter="https://github.com/d3nhatv0lam/CTU-Scheduler/blob/main/TERMS.md">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <materialIcons:MaterialIcon Kind="OpenInNew"
+                                                        Width="18"
+                                                        Height="18"
+                                                        Foreground="White" />
+                            <TextBlock Text="Xem bản đầy đủ trên GitHub"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
+        </controls:AdaptiveSheet>
+    </Panel>
+</rxui:ReactiveUserControl>

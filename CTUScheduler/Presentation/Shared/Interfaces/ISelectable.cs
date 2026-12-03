@@ -1,7 +1,6 @@
-﻿namespace CTUScheduler.Presentation.Shared.Interfaces
+﻿namespace CTUScheduler.Presentation.Shared.Interfaces;
+
+public interface ISelectable
 {
-    public interface ISelectable
-    {
-        bool IsSelected { get; set; }
-    }
+    bool IsSelected { get; set; }
 }

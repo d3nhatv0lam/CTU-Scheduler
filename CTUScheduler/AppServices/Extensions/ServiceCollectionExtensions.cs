@@ -1,6 +1,8 @@
 ﻿using System;
 using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.AppServices.Models;
+using CTUScheduler.AppServices.Services;
+using CTUScheduler.AppServices.Services.ScheduleExport;
 using CTUScheduler.AppServices.Services.ScheduleService;
 using CTUScheduler.AppServices.Services.TeachingPlanService;
 using CTUScheduler.AppServices.Services.TimetableGeneratorService;
@@ -29,6 +31,7 @@ public static class ServiceCollectionExtensions
         // --- State Management ---
         services.AddSingleton<AppState>();
         services.AddSingleton<IUserSettingService, UserSettingService>();
+        services.AddSingleton<IAppBootstrapService, AppBootstrapService>();
         services.AddSingleton<UserSessionService>()
             .AddSingleton<IUserSessionService>(sp => sp.GetRequiredService<UserSessionService>())
             .AddSingleton<ICleanup>(sp => sp.GetRequiredService<UserSessionService>());
@@ -41,6 +44,7 @@ public static class ServiceCollectionExtensions
         services.AddTransient<ITuitionFeeService, TuitionFeeService>();
         services.AddTransient<IGradeService, GradeService>();
         services.AddTransient<ITeachingPlanLoaderService, TeachingPlanLoaderService>();
+        services.AddTransient<IScheduleExportService, ScheduleExportService>();
         services.AddSingleton<ITimetableGeneratorService, TimetableGeneratorService>();
 
         // stores

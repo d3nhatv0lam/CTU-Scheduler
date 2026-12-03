@@ -1,0 +1,165 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="vm:CrashReportViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.CrashReport.ViewModels;assembly=CTUScheduler"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.CrashReport.CrashReportView"
+    x:DataType="vm:CrashReportViewModel"
+    x:CompileBindings="True">
+
+    <Border Classes="SurfaceCard"
+            CornerRadius="20"
+            Padding="18"
+            Margin="12"
+            MaxWidth="560"
+            HorizontalAlignment="Stretch">
+        <Grid RowDefinitions="Auto, *, Auto, Auto" RowSpacing="12">
+            <!-- Header -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto, *" ColumnSpacing="12">
+                <Border Grid.Column="0"
+                        Width="44"
+                        Height="44"
+                        CornerRadius="22"
+                        VerticalAlignment="Top"
+                        Background="{DynamicResource SemiColorWarningLight}"
+                        IsVisible="{Binding !IsFatal}">
+                    <materialIcons:MaterialIcon Kind="AlertCircle"
+                                                Width="22"
+                                                Height="22"
+                                                Foreground="{DynamicResource SemiColorWarning}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center" />
+                </Border>
+
+                <Border Grid.Column="0"
+                        Width="44"
+                        Height="44"
+                        CornerRadius="22"
+                        VerticalAlignment="Top"
+                        Background="{DynamicResource DangerSurfaceBrush}"
+                        IsVisible="{Binding IsFatal}">
+                    <materialIcons:MaterialIcon Kind="CloseCircle"
+                                                Width="22"
+                                                Height="22"
+                                                Foreground="{DynamicResource RedColor}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center" />
+                </Border>
+
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding HeaderTitle}"
+                               Classes="mobile-title" />
+                    <TextBlock Text="{Binding HeaderSubtitle}"
+                               Classes="mobile-subtitle" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Chi tiết lỗi -->
+            <Border Grid.Row="1"
+                    CornerRadius="10"
+                    BorderThickness="1"
+                    BorderBrush="{DynamicResource DividerHairlineBrush}"
+                    Background="{DynamicResource SurfaceSecondaryBrush}">
+                <TextBox Text="{Binding ErrorDetailsText, Mode=OneWay}"
+                         IsReadOnly="True"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MinHeight="130"
+                         MaxHeight="260"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         FontFamily="monospace"
+                         FontSize="12"
+                         Foreground="{DynamicResource Grey}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Padding="10" />
+            </Border>
+
+            <!-- Không hiện lại -->
+            <CheckBox Grid.Row="2"
+                      IsVisible="{Binding !IsFatal}"
+                      IsChecked="{Binding MuteThisError, Mode=TwoWay}"
+                      MinHeight="48">
+                <TextBlock Text="Không hiện lại thông báo này trong phiên làm việc này"
+                           Classes="mobile-caption" />
+            </CheckBox>
+
+            <!-- Action Buttons -->
+            <StackPanel Grid.Row="3" Spacing="10">
+                <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                    <Button Grid.Column="0"
+                            Classes="mobile-secondary-btn"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding OpenLogFolderCommand}">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="6"
+                                    HorizontalAlignment="Center">
+                            <materialIcons:MaterialIcon Kind="FolderOpenOutline"
+                                                        Width="16"
+                                                        Height="16" />
+                            <TextBlock Text="Mở Log"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Grid.Column="1"
+                            Classes="mobile-secondary-btn"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding CopyErrorCommand}">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="6"
+                                    HorizontalAlignment="Center">
+                            <materialIcons:MaterialIcon Kind="ContentCopy"
+                                                        Width="16"
+                                                        Height="16" />
+                            <TextBlock Text="{Binding CopyButtonText}"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <Button Classes="mobile-primary-btn"
+                        IsVisible="{Binding !IsFatal}"
+                        HorizontalAlignment="Stretch"
+                        Command="{Binding CloseCommand}">
+                    <TextBlock Text="Tiếp tục"
+                               TextWrapping="Wrap" />
+                </Button>
+
+                <Button Classes="mobile-primary-btn"
+                        HorizontalAlignment="Stretch"
+                        Command="{Binding RestartAppCommand}">
+                    <Button.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="IsFatal" />
+                            <Binding Path="CanRestartApp" />
+                        </MultiBinding>
+                    </Button.IsVisible>
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="6"
+                                HorizontalAlignment="Center">
+                        <materialIcons:MaterialIcon Kind="Restart"
+                                                    Width="16"
+                                                    Height="16" />
+                        <TextBlock Text="Khởi động lại"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Classes="mobile-danger-btn"
+                        IsVisible="{Binding IsFatal}"
+                        HorizontalAlignment="Stretch"
+                        Command="{Binding CloseCommand}">
+                    <TextBlock Text="Đóng ứng dụng"
+                               TextWrapping="Wrap" />
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</rxui:ReactiveUserControl>

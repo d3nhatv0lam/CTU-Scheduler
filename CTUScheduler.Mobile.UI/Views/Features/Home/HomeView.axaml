@@ -1,0 +1,816 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="vm:HomeViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="915"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:u="https://irihi.tech/ursa"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+    xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.Home.ViewModels;assembly=CTUScheduler"
+    xmlns:model="clr-namespace:CTUScheduler.Core.Models.Academic.Curriculum.Registration;assembly=CTUScheduler"
+    xmlns:plannedCourse="clr-namespace:CTUScheduler.Core.Models.Academic.Curriculum.CourseData;assembly=CTUScheduler"
+    xmlns:timeline="clr-namespace:CTUScheduler.Presentation.Shared.Controls.Timeline;assembly=CTUScheduler"
+    xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+    x:Name="HomeRoot"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.Home.HomeView"
+    x:DataType="vm:HomeViewModel"
+    x:CompileBindings="True"
+    Background="{DynamicResource BaseBackgroundColor}">
+
+    <rxui:ReactiveUserControl.Styles>
+        <Style Selector="TextBlock.SectionTitle">
+            <Setter Property="FontFamily" Value="{StaticResource Ctu-Title-Font}" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style Selector="Border.MetaChip">
+            <Setter Property="Background" Value="{DynamicResource SurfaceTonalBrush}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="9,5" />
+        </Style>
+
+        <Style Selector="Border.StatusPill">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+
+        <Style Selector="TextBlock.FeeLabel">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource SubTextColor}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="TextBlock.FeeValue">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource Grey}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Compact (< 600dp): 1 column stack -->
+        <Style Selector="Grid#HomeGrid > Border.card-registration, Grid#HomeGrid > StackPanel.card-courses">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid#HomeGrid > Border.card-registration">
+            <Setter Property="Grid.Row" Value="0" />
+        </Style>
+        <Style Selector="Grid#HomeGrid > Border.card-timeline">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid#HomeGrid > Border.card-tuition">
+            <Setter Property="Grid.Row" Value="2" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid#HomeGrid > StackPanel.card-courses">
+            <Setter Property="Grid.Row" Value="3" />
+        </Style>
+        <Style Selector="ItemsRepeater#PlannedCoursesRepeater">
+            <Setter Property="Layout">
+                <StackLayout Orientation="Vertical" Spacing="10" />
+            </Setter>
+        </Style>
+
+        <!-- Medium / Expanded (>= 600dp): 3 balanced rows (even tops & bottoms) -->
+        <Style Selector="Grid#HomeGrid.medium > Border.card-registration, Grid#HomeGrid.expanded > Border.card-registration">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+        </Style>
+        <Style Selector="Grid#HomeGrid.medium > Border.card-tuition, Grid#HomeGrid.expanded > Border.card-tuition">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+        </Style>
+        <Style Selector="Grid#HomeGrid.medium > Border.card-timeline, Grid#HomeGrid.expanded > Border.card-timeline">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid#HomeGrid.medium > StackPanel.card-courses, Grid#HomeGrid.expanded > StackPanel.card-courses">
+            <Setter Property="Grid.Row" Value="2" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid#HomeGrid.medium ItemsRepeater#PlannedCoursesRepeater, Grid#HomeGrid.expanded ItemsRepeater#PlannedCoursesRepeater">
+            <Setter Property="Layout">
+                <UniformGridLayout Orientation="Horizontal"
+                                   MinItemWidth="280"
+                                   MaximumRowsOrColumns="2"
+                                   MinColumnSpacing="12"
+                                   MinRowSpacing="12"
+                                   ItemsStretch="Fill" />
+            </Setter>
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <Panel>
+        <RefreshContainer x:Name="HomeRefreshContainer"
+                          RefreshRequested="OnRefreshRequested">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <Grid x:Name="HomeGrid"
+                      Margin="14,12,14,24"
+                      ColumnDefinitions="*, *"
+                      RowDefinitions="Auto, Auto, Auto, Auto"
+                      ColumnSpacing="12"
+                      RowSpacing="12">
+                    <Interaction.Behaviors>
+                        <sharedBehaviors:WindowSizeClassBehavior />
+                    </Interaction.Behaviors>
+
+                    <!-- ================= CARD 1: ĐỢT ĐĂNG KÝ & NHÓM CỦA BẠN ================= -->
+                    <Border Classes="SurfaceCard card-registration"
+                            VerticalAlignment="Stretch">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0"
+                                           Classes="SectionTitle"
+                                           Text="Thông tin đợt đăng ký"
+                                           VerticalAlignment="Center" />
+                                <Button Grid.Column="1"
+                                        Classes="touch-icon-btn"
+                                        Command="{Binding SyncSessionCommand}"
+                                        AutomationProperties.Name="Đồng bộ lại thông tin trang chủ">
+                                    <materialIcons:MaterialIcon Kind="Refresh"
+                                                                Width="20"
+                                                                Height="20"
+                                                                Foreground="{DynamicResource PrimaryBrush}" />
+                                </Button>
+                            </Grid>
+
+                            <u:Skeleton IsLoading="{Binding IsLoadingRegistrationInfo, Mode=OneWay}"
+                                        IsActive="True"
+                                        MinHeight="110">
+                                <StackPanel Spacing="14">
+                                    <!-- Loaded state -->
+                                    <StackPanel Spacing="14"
+                                                IsVisible="{Binding RegistrationInfo, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                        <!-- 3 badge gọn (Học kỳ, Năm học, Tín chỉ tối đa) -->
+                                        <WrapPanel Orientation="Horizontal">
+                                            <Border Classes="MetaChip" Margin="0,0,8,8">
+                                                <TextBlock x:Name="SemesterBadgeText"
+                                                           Classes="mobile-label"
+                                                           Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                                            </Border>
+                                            <Border Classes="MetaChip" Margin="0,0,8,8">
+                                                <TextBlock x:Name="AcademicYearBadgeText"
+                                                           Classes="mobile-label"
+                                                           Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                                            </Border>
+                                            <Border Classes="MetaChip" Margin="0,0,0,8">
+                                                <TextBlock x:Name="MaxCreditsBadgeText"
+                                                           Classes="mobile-label"
+                                                           Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                                            </Border>
+                                        </WrapPanel>
+
+                                        <Border Classes="DividerHairline" />
+
+                                        <!-- UserPeriod Details -->
+                                        <ContentControl Content="{Binding RegistrationInfo.UserPeriod}">
+                                            <ContentControl.ContentTemplate>
+                                                <DataTemplate x:DataType="model:UserPeriodItem">
+                                                    <StackPanel Spacing="12">
+                                                        <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
+                                                            <Border Grid.Column="0"
+                                                                    Classes="TonalCard"
+                                                                    Padding="12">
+                                                                <StackPanel Spacing="4">
+                                                                    <TextBlock Text="Bắt đầu"
+                                                                               Classes="mobile-caption" />
+                                                                    <TextBlock Text="{Binding StartDate, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"
+                                                                               Classes="mobile-label"
+                                                                               FontSize="14" />
+                                                                </StackPanel>
+                                                            </Border>
+                                                            <Border Grid.Column="1"
+                                                                    Classes="TonalCard"
+                                                                    Padding="12">
+                                                                <StackPanel Spacing="4">
+                                                                    <TextBlock Text="Kết thúc"
+                                                                               Classes="mobile-caption" />
+                                                                    <TextBlock Text="{Binding EndDate, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"
+                                                                               Classes="mobile-label"
+                                                                               FontSize="14" />
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </Grid>
+
+                                                        <StackPanel Spacing="4">
+                                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                <materialIcons:MaterialIcon Kind="AccountGroupOutline"
+                                                                                            Width="18"
+                                                                                            Height="18"
+                                                                                            Foreground="{DynamicResource PrimaryBrush}"
+                                                                                            VerticalAlignment="Center" />
+                                                                <TextBlock Text="{Binding AllowedGroupsDisplay, StringFormat='Nhóm {0}'}"
+                                                                           Classes="mobile-title" />
+                                                            </StackPanel>
+                                                            <TextBlock Text="{Binding GroupDescription}"
+                                                                       Classes="mobile-subtitle" />
+                                                            <TextBlock Text="{Binding Key}"
+                                                                       Classes="mobile-caption" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ContentControl.ContentTemplate>
+                                        </ContentControl>
+
+                                        <TextBlock Text="Chưa có thông tin lịch đăng ký cá nhân cho đợt này."
+                                                   Classes="mobile-subtitle"
+                                                   IsVisible="{Binding RegistrationInfo.UserPeriod, Converter={x:Static ObjectConverters.IsNull}}" />
+                                    </StackPanel>
+
+                                    <!-- Error + Retry state -->
+                                    <Border Classes="TonalCard"
+                                            Background="{DynamicResource DangerSurfaceBrush}"
+                                            IsVisible="{Binding RegistrationInfo, Converter={x:Static ObjectConverters.IsNull}}">
+                                        <StackPanel Spacing="10">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <materialIcons:MaterialIcon Kind="AlertCircleOutline"
+                                                                            Width="20"
+                                                                            Height="20"
+                                                                            Foreground="{DynamicResource RedColor}"
+                                                                            VerticalAlignment="Center" />
+                                                <TextBlock x:Name="RegistrationErrorText"
+                                                           Text="Không lấy được thông tin!"
+                                                           Classes="mobile-label"
+                                                           Foreground="{DynamicResource RedColor}" />
+                                            </StackPanel>
+                                            <Button Classes="mobile-secondary-btn"
+                                                    HorizontalAlignment="Left"
+                                                    Command="{Binding SyncSessionCommand}"
+                                                    Content="Thử lại" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </u:Skeleton>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ================= CARD 2: HỌC PHÍ ================= -->
+                    <Border Classes="SurfaceCard card-tuition"
+                            VerticalAlignment="Stretch">
+                        <StackPanel Spacing="14">
+                            <TextBlock Classes="SectionTitle" Text="Học phí" />
+
+                            <u:Skeleton IsLoading="{Binding IsLoadingTuitionFee, Mode=OneWay}"
+                                        IsActive="True"
+                                        MinHeight="110">
+                                <StackPanel Spacing="12">
+                                    <!-- Loaded: Calculated or Not Yet Calculated -->
+                                    <StackPanel DataContext="{Binding TuitionFee}"
+                                                IsVisible="{Binding Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                Spacing="12">
+                                        <!-- Calculated Tuition Fee -->
+                                        <StackPanel Spacing="12"
+                                                    IsVisible="{Binding IsCalculated, FallbackValue=False}">
+                                            <!-- Status Badge + Deadline -->
+                                            <WrapPanel Orientation="Horizontal">
+                                                <Border Classes="StatusPill"
+                                                        Margin="0,0,8,6"
+                                                        Background="{DynamicResource SemiColorSuccessLight}"
+                                                        IsVisible="{Binding !IsInDebt}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <materialIcons:MaterialIcon Kind="Check"
+                                                                                    Width="14"
+                                                                                    Height="14"
+                                                                                    Foreground="{DynamicResource SemiColorSuccess}" />
+                                                        <TextBlock Text="Đủ học phí"
+                                                                   FontSize="12"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource SemiColorSuccess}" />
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <Border Classes="StatusPill"
+                                                        Margin="0,0,8,6"
+                                                        Background="{DynamicResource SemiColorWarningLight}"
+                                                        IsVisible="{Binding IsNormalDebt}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <materialIcons:MaterialIcon Kind="ClockOutline"
+                                                                                    Width="14"
+                                                                                    Height="14"
+                                                                                    Foreground="{DynamicResource SemiColorWarning}" />
+                                                        <TextBlock Text="Quá hạn đóng học phí"
+                                                                   FontSize="12"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource SemiColorWarning}" />
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <Border Classes="StatusPill"
+                                                        Margin="0,0,8,6"
+                                                        Background="{DynamicResource DangerSurfaceBrush}"
+                                                        IsVisible="{Binding IsCriticalDebt}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <materialIcons:MaterialIcon Kind="AlertOctagonOutline"
+                                                                                    Width="14"
+                                                                                    Height="14"
+                                                                                    Foreground="{DynamicResource RedColor}" />
+                                                        <TextBlock Text="Nợ học phí"
+                                                                   FontSize="12"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource RedColor}" />
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <Border Classes="MetaChip"
+                                                        Margin="0,0,0,6"
+                                                        IsVisible="{Binding HasDeadline}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <materialIcons:MaterialIcon Kind="CalendarClock"
+                                                                                    Width="14"
+                                                                                    Height="14"
+                                                                                    Foreground="{DynamicResource SubTextColor}" />
+                                                        <TextBlock Text="{Binding PaymentDeadline, StringFormat='Hạn đóng: {0:dd/MM/yyyy}'}"
+                                                                   Classes="mobile-caption" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </WrapPanel>
+
+                                            <!-- Prominent Amount -->
+                                            <Border Classes="TonalCard" Padding="14">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Text="Số tiền còn lại cần nộp"
+                                                               Classes="mobile-caption"
+                                                               IsVisible="{Binding IsInDebt}" />
+                                                    <TextBlock Text="{Binding DebtAmount, StringFormat='{}{0:N0} đ'}"
+                                                               FontSize="24"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource RedColor}"
+                                                               TextWrapping="Wrap"
+                                                               IsVisible="{Binding IsInDebt}" />
+
+                                                    <TextBlock Text="Tổng học phí phải đóng"
+                                                               Classes="mobile-caption"
+                                                               IsVisible="{Binding !IsInDebt}" />
+                                                    <TextBlock Text="{Binding TotalPayableAmount, StringFormat='{}{0:N0} đ'}"
+                                                               FontSize="24"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource Grey}"
+                                                               TextWrapping="Wrap"
+                                                               IsVisible="{Binding !IsInDebt}" />
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Detailed Breakdown -->
+                                            <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto"
+                                                  ColumnDefinitions="*, Auto"
+                                                  RowSpacing="6"
+                                                  ColumnSpacing="12">
+                                                <StackPanel Grid.Row="0" Grid.Column="0"
+                                                            Orientation="Horizontal"
+                                                            Spacing="4"
+                                                            VerticalAlignment="Center">
+                                                    <TextBlock Text="Học phí học kỳ này"
+                                                               Classes="FeeLabel" />
+                                                    <Button x:Name="CreditFeeInfoButton"
+                                                            Classes="touch-icon-btn"
+                                                            Click="OnOpenCreditFeeSheetClick"
+                                                            AutomationProperties.Name="Xem thông tin đơn giá tín chỉ">
+                                                        <materialIcons:MaterialIcon Kind="InformationOutline"
+                                                                                    Width="18"
+                                                                                    Height="18"
+                                                                                    Foreground="{DynamicResource PrimaryBrush}" />
+                                                    </Button>
+                                                </StackPanel>
+                                                <TextBlock Grid.Row="0" Grid.Column="1"
+                                                           Text="{Binding SemesterTuitionFee, StringFormat='{}{0:N0} đ'}"
+                                                           Classes="FeeValue" />
+
+                                                <TextBlock Grid.Row="1" Grid.Column="0"
+                                                           Text="Phí Bảo hiểm y tế"
+                                                           Classes="FeeLabel"
+                                                           IsVisible="{Binding HasInsuranceFee}" />
+                                                <TextBlock Grid.Row="1" Grid.Column="1"
+                                                           Text="{Binding HealthInsuranceFee, StringFormat='{}{0:N0} đ'}"
+                                                           Classes="FeeValue"
+                                                           IsVisible="{Binding HasInsuranceFee}" />
+
+                                                <TextBlock Grid.Row="2" Grid.Column="0"
+                                                           Text="Nợ học kỳ trước"
+                                                           Classes="FeeLabel"
+                                                           Foreground="{DynamicResource RedColor}"
+                                                           IsVisible="{Binding HadOldDebt}" />
+                                                <TextBlock Grid.Row="2" Grid.Column="1"
+                                                           Text="{Binding PreviousSemesterDebt, StringFormat='{}{0:N0} đ'}"
+                                                           Classes="FeeValue"
+                                                           Foreground="{DynamicResource RedColor}"
+                                                           IsVisible="{Binding HadOldDebt}" />
+
+                                                <Border Grid.Row="3" Grid.ColumnSpan="2"
+                                                        Classes="DividerHairline"
+                                                        Margin="0,4" />
+
+                                                <TextBlock Grid.Row="4" Grid.Column="0"
+                                                           Text="Tổng phải đóng"
+                                                           Classes="FeeLabel" />
+                                                <TextBlock Grid.Row="4" Grid.Column="1"
+                                                           Text="{Binding TotalPayableAmount, StringFormat='{}{0:N0} đ'}"
+                                                           Classes="FeeValue" />
+
+                                                <TextBlock Grid.Row="5" Grid.Column="0"
+                                                           Text="Đã thanh toán"
+                                                           Classes="FeeLabel"
+                                                           Foreground="{DynamicResource SemiColorSuccess}" />
+                                                <TextBlock Grid.Row="5" Grid.Column="1"
+                                                           Text="{Binding TotalPaidAmount, StringFormat='{}{0:N0} đ'}"
+                                                           Classes="FeeValue"
+                                                           Foreground="{DynamicResource SemiColorSuccess}" />
+                                            </Grid>
+
+                                            <!-- Normal Debt Encouragement -->
+                                            <Border Background="{DynamicResource SemiColorPrimaryLightDefault}"
+                                                    BorderBrush="{DynamicResource PrimaryBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="10"
+                                                    Padding="12"
+                                                    IsVisible="{Binding IsNormalDebt}">
+                                                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                                                    <materialIcons:MaterialIcon Grid.Column="0"
+                                                                                Kind="LightbulbOnOutline"
+                                                                                Width="18"
+                                                                                Height="18"
+                                                                                Foreground="{DynamicResource PrimaryBrush}"
+                                                                                VerticalAlignment="Top" />
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="Nếu đang gặp khó khăn chưa kịp đóng học phí kỳ này, hãy liên hệ Phòng Tài chính để xin gia hạn kịp thời, tránh ảnh hưởng lịch thi."
+                                                               Classes="mobile-caption"
+                                                               Foreground="{DynamicResource PrimaryBrush}"
+                                                               LineHeight="18" />
+                                                </Grid>
+                                            </Border>
+
+                                            <!-- Critical Debt Warning -->
+                                            <Border Background="{DynamicResource DangerSurfaceBrush}"
+                                                    BorderBrush="{DynamicResource RedColor}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="10"
+                                                    Padding="12"
+                                                    IsVisible="{Binding IsCriticalDebt}">
+                                                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                                                    <materialIcons:MaterialIcon Grid.Column="0"
+                                                                                Kind="AlertOctagon"
+                                                                                Width="18"
+                                                                                Height="18"
+                                                                                Foreground="{DynamicResource RedColor}"
+                                                                                VerticalAlignment="Top" />
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="Khoản nợ học phí từ học kỳ trước đã quá hạn. Hãy liên hệ gấp với Phòng Tài chính hoặc Phòng CTSV để được hỗ trợ giải quyết sớm nhất."
+                                                               Classes="mobile-caption"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource RedColor}"
+                                                               LineHeight="18" />
+                                                </Grid>
+                                            </Border>
+                                        </StackPanel>
+
+                                        <!-- Not Yet Calculated -->
+                                        <Border Background="{DynamicResource SemiColorWarningLightActive}"
+                                                CornerRadius="10"
+                                                Padding="12"
+                                                IsVisible="{Binding !IsCalculated, FallbackValue=True}">
+                                            <TextBlock Classes="mobile-label"
+                                                       Foreground="{DynamicResource SemiColorWarningText}"
+                                                       Text="{Binding CalculationDate, StringFormat={}Thông tin học phí sẽ được tính sau khi kết thúc thời gian đăng ký học phần (sau ngày: {0:dd/MM/yyyy}), FallbackValue=Thông tin học phí sẽ được tính sau khi kết thúc thời gian đăng ký học phần}" />
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- Error + Retry state -->
+                                    <Border Classes="TonalCard"
+                                            Background="{DynamicResource DangerSurfaceBrush}"
+                                            IsVisible="{Binding TuitionFee, Converter={x:Static ObjectConverters.IsNull}}">
+                                        <StackPanel Spacing="10">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <materialIcons:MaterialIcon Kind="AlertCircleOutline"
+                                                                            Width="20"
+                                                                            Height="20"
+                                                                            Foreground="{DynamicResource RedColor}"
+                                                                            VerticalAlignment="Center" />
+                                                <TextBlock x:Name="TuitionErrorText"
+                                                           Text="Không lấy được thông tin học phí."
+                                                           Classes="mobile-label"
+                                                           Foreground="{DynamicResource RedColor}" />
+                                            </StackPanel>
+                                            <Button Classes="mobile-secondary-btn"
+                                                    HorizontalAlignment="Left"
+                                                    Command="{Binding LoadTuitionFeeCommand}"
+                                                    Content="Thử lại" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </u:Skeleton>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ================= CARD 3: LỘ TRÌNH ĐĂNG KÝ HỌC PHẦN ================= -->
+                    <Border Classes="SurfaceCard card-timeline"
+                            VerticalAlignment="Top">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="SectionTitle"
+                                       Text="Lộ trình đăng ký học phần" />
+                            <TextBlock x:Name="TimelineHintText"
+                                       Text="Chạm vào từng mốc để xem ngày giờ chi tiết"
+                                       Classes="mobile-caption"
+                                       IsVisible="False" />
+
+                            <u:Skeleton IsLoading="{Binding IsLoadingRegistrationInfo, Mode=OneWay}"
+                                        IsActive="True"
+                                        MinHeight="110">
+                                <StackPanel Spacing="10">
+                                    <timeline:TimelineControl x:Name="TimelineControlHost"
+                                                              DataContext="{Binding TimelineViewModel}"
+                                                              Tapped="OnTimelineTapped" />
+
+                                    <Border x:Name="TimelineEmptyState"
+                                            Classes="TonalCard"
+                                            IsVisible="False">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="Chưa có dữ liệu lộ trình đăng ký học phần."
+                                                       Classes="mobile-subtitle" />
+                                            <Button Classes="mobile-secondary-btn"
+                                                    HorizontalAlignment="Left"
+                                                    Command="{Binding SyncSessionCommand}"
+                                                    Content="Tải lại lộ trình" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </u:Skeleton>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ================= CARD 4: DANH SÁCH HỌC PHẦN THEO KHHT ================= -->
+                    <StackPanel Classes="card-courses"
+                                Spacing="10"
+                                VerticalAlignment="Top">
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Classes="SectionTitle"
+                                           Text="Học phần theo KHHT" />
+                                <TextBlock x:Name="CoursesSubtitleText"
+                                           Classes="mobile-caption"
+                                           Text="Danh sách môn dự kiến trong kế hoạch học tập" />
+                            </StackPanel>
+
+                            <Button Grid.Column="1"
+                                    Classes="touch-icon-btn"
+                                    Command="{Binding LoadPlannedCoursesCommand}"
+                                    AutomationProperties.Name="Tải lại danh sách học phần theo KHHT">
+                                <materialIcons:MaterialIcon Kind="Refresh"
+                                                            Width="20"
+                                                            Height="20"
+                                                            Foreground="{DynamicResource PrimaryBrush}" />
+                            </Button>
+                        </Grid>
+
+                        <u:Skeleton IsLoading="{Binding IsLoadingPlannedCourses, Mode=OneWay}"
+                                    IsActive="True"
+                                    MinHeight="120">
+                            <StackPanel Spacing="10">
+                                <ItemsRepeater x:Name="PlannedCoursesRepeater"
+                                               ItemsSource="{Binding PlannedCourses, Mode=OneWay}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="10" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="plannedCourse:PlannedCourse">
+                                            <Border Classes="SurfaceCard"
+                                                    Padding="12,10"
+                                                    VerticalAlignment="Stretch">
+                                                <StackPanel Spacing="6">
+                                                    <!-- Top Row: Code + Credits + Group + Registration Status Pill -->
+                                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                                        <WrapPanel Grid.Column="0"
+                                                                   Orientation="Horizontal"
+                                                                   VerticalAlignment="Center">
+                                                            <Border Background="{DynamicResource PrimaryContainerBrush}"
+                                                                    CornerRadius="6"
+                                                                    Padding="7,2"
+                                                                    Margin="0,0,6,2">
+                                                                <TextBlock Text="{Binding Code, Mode=OneWay}"
+                                                                           FontSize="12"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                                                            </Border>
+
+                                                            <TextBlock Text="{Binding Credits, Mode=OneWay, StringFormat='{}{0} TC'}"
+                                                                       Classes="mobile-caption"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource Grey}"
+                                                                       VerticalAlignment="Center"
+                                                                       Margin="0,0,6,2" />
+
+                                                            <TextBlock Text="{Binding Group, Mode=OneWay, StringFormat='Nhóm {0}'}"
+                                                                       Classes="mobile-caption"
+                                                                       VerticalAlignment="Center"
+                                                                       Margin="0,0,6,2"
+                                                                       IsVisible="{Binding Group, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                        </WrapPanel>
+
+                                                        <!-- Registration status pill -->
+                                                        <Panel Grid.Column="1" VerticalAlignment="Top">
+                                                            <Border Classes="StatusPill"
+                                                                    Background="{DynamicResource SemiColorSuccessLight}"
+                                                                    IsVisible="{Binding IsRegistered, Mode=OneWay}">
+                                                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                    <materialIcons:MaterialIcon Kind="CheckCircleOutline"
+                                                                                                Width="14"
+                                                                                                Height="14"
+                                                                                                Foreground="{DynamicResource SemiColorSuccess}" />
+                                                                    <TextBlock Text="Đã ĐK"
+                                                                               FontSize="12"
+                                                                               FontWeight="SemiBold"
+                                                                               Foreground="{DynamicResource SemiColorSuccess}" />
+                                                                </StackPanel>
+                                                            </Border>
+
+                                                            <Border Classes="StatusPill"
+                                                                    Background="{DynamicResource SurfaceSecondaryBrush}"
+                                                                    IsVisible="{Binding !IsRegistered, Mode=OneWay}">
+                                                                <TextBlock Text="Chưa ĐK"
+                                                                           FontSize="12"
+                                                                           FontWeight="Medium"
+                                                                           Foreground="{DynamicResource SubTextColor}" />
+                                                            </Border>
+                                                        </Panel>
+                                                    </Grid>
+
+                                                    <!-- Course Name (wraps cleanly at large font scale) -->
+                                                    <TextBlock Text="{Binding NameVn, Mode=OneWay}"
+                                                               Classes="mobile-title"
+                                                               FontSize="15.5" />
+
+                                                    <!-- Semester Tag -->
+                                                    <TextBlock Text="{Binding #HomeRoot.((vm:HomeViewModel)DataContext).RegistrationInfo.Semester, StringFormat='Học kỳ {0}', Mode=OneWay}"
+                                                               Classes="mobile-caption"
+                                                               IsVisible="{Binding #HomeRoot.((vm:HomeViewModel)DataContext).RegistrationInfo.Semester, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
+
+                                                    <!-- Lecturer & Email -->
+                                                    <StackPanel Spacing="2"
+                                                                IsVisible="{Binding LecturerName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                                        <TextBlock Text="{Binding LecturerName, Mode=OneWay, StringFormat='GV: {0}'}"
+                                                                   Classes="mobile-subtitle" />
+                                                        <TextBlock Text="{Binding LecturerEmail, Mode=OneWay}"
+                                                                   Classes="mobile-caption"
+                                                                   IsVisible="{Binding LecturerEmail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+
+                                <!-- Empty state (when non-null and empty) -->
+                                <Border x:Name="PlannedCoursesEmptyState"
+                                        Classes="SurfaceCard"
+                                        IsVisible="False">
+                                    <StackPanel Spacing="10" HorizontalAlignment="Center">
+                                        <materialIcons:MaterialIcon Kind="BookOpenPageVariantOutline"
+                                                                    Width="28"
+                                                                    Height="28"
+                                                                    Foreground="{DynamicResource SubTextColor}"
+                                                                    HorizontalAlignment="Center" />
+                                        <TextBlock Text="Chưa có học phần nào trong KHHT học kỳ này"
+                                                   Classes="mobile-label"
+                                                   TextAlignment="Center" />
+                                        <TextBlock Text="Kéo xuống để làm mới hoặc nhấn tải lại để đồng bộ từ hệ thống."
+                                                   Classes="mobile-caption"
+                                                   TextAlignment="Center" />
+                                        <Button Classes="mobile-secondary-btn"
+                                                HorizontalAlignment="Center"
+                                                Command="{Binding LoadPlannedCoursesCommand}"
+                                                Content="Tải lại" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Error state (when null and not loading) -->
+                                <Border x:Name="PlannedCoursesErrorState"
+                                        Classes="TonalCard"
+                                        Background="{DynamicResource DangerSurfaceBrush}"
+                                        IsVisible="{Binding PlannedCourses, Converter={x:Static ObjectConverters.IsNull}}">
+                                    <StackPanel Spacing="10">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <materialIcons:MaterialIcon Kind="AlertCircleOutline"
+                                                                        Width="20"
+                                                                        Height="20"
+                                                                        Foreground="{DynamicResource RedColor}"
+                                                                        VerticalAlignment="Center" />
+                                            <TextBlock x:Name="PlannedCoursesErrorText"
+                                                       Text="Không lấy được danh sách học phần theo KHHT."
+                                                       Classes="mobile-label"
+                                                       Foreground="{DynamicResource RedColor}" />
+                                        </StackPanel>
+                                        <Button Classes="mobile-secondary-btn"
+                                                HorizontalAlignment="Left"
+                                                Command="{Binding LoadPlannedCoursesCommand}"
+                                                Content="Thử lại" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </u:Skeleton>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </RefreshContainer>
+
+        <!-- ================= SHEET 1: ĐƠN GIÁ TÍN CHỈ (THAY TOOLTIP HOVER) ================= -->
+        <controls:AdaptiveSheet x:Name="CreditFeeSheet"
+                                Title="Thông tin đơn giá tín chỉ">
+            <StackPanel DataContext="{Binding TuitionFee}"
+                        Spacing="14"
+                        Margin="20,4,20,20">
+                <Border Classes="TonalCard"
+                        IsVisible="{Binding GeneralCreditFee, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Môn đại cương chung"
+                                   Classes="mobile-label" />
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Grid.Column="0" Text="Học phí gốc" Classes="mobile-caption" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding GeneralCreditFee.FeePerCredit, StringFormat='{}{0:N0} đ/TC'}"
+                                       Classes="mobile-label" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Grid.Column="0" Text="Miễn giảm" Classes="mobile-caption" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding GeneralCreditFee.DiscountPerCredit, StringFormat='{}{0:N0} đ/TC'}"
+                                       Classes="mobile-label"
+                                       Foreground="{DynamicResource SemiColorSuccess}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="TonalCard"
+                        IsVisible="{Binding MajorCreditFee, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Môn khối ngành / Chuyên ngành"
+                                   Classes="mobile-label" />
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Grid.Column="0" Text="Học phí gốc" Classes="mobile-caption" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding MajorCreditFee.FeePerCredit, StringFormat='{}{0:N0} đ/TC'}"
+                                       Classes="mobile-label" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Grid.Column="0" Text="Miễn giảm" Classes="mobile-caption" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding MajorCreditFee.DiscountPerCredit, StringFormat='{}{0:N0} đ/TC'}"
+                                       Classes="mobile-label"
+                                       Foreground="{DynamicResource SemiColorSuccess}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </controls:AdaptiveSheet>
+
+        <!-- ================= SHEET 2: CHI TIẾT MỐC THỜI GIAN ================= -->
+        <controls:AdaptiveSheet x:Name="TimelineDetailSheet"
+                                Title="Chi tiết mốc lộ trình">
+            <StackPanel Spacing="12" Margin="20,4,20,20">
+                <TextBlock x:Name="TimelineSheetTitleText"
+                           Classes="mobile-title" />
+                <Border Classes="MetaChip" HorizontalAlignment="Left">
+                    <TextBlock x:Name="TimelineSheetStateText"
+                               Classes="mobile-label"
+                               Foreground="{DynamicResource OnPrimaryContainerBrush}" />
+                </Border>
+                <Border Classes="TonalCard">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                            <TextBlock Grid.Column="0" Text="Bắt đầu" Classes="mobile-caption" />
+                            <TextBlock x:Name="TimelineSheetStartText"
+                                       Grid.Column="1"
+                                       Classes="mobile-label" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                            <TextBlock Grid.Column="0" Text="Kết thúc" Classes="mobile-caption" />
+                            <TextBlock x:Name="TimelineSheetEndText"
+                                       Grid.Column="1"
+                                       Classes="mobile-label" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <TextBlock x:Name="TimelineSheetSubtitleText"
+                           Classes="mobile-body"
+                           Foreground="{DynamicResource PrimaryBrush}"
+                           IsVisible="False" />
+            </StackPanel>
+        </controls:AdaptiveSheet>
+    </Panel>
+</rxui:ReactiveUserControl>

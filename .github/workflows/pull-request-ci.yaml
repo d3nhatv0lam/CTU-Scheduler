@@ -31,10 +31,18 @@ jobs:
           dotnet-quality: 'ga'
 
       - name: Restore
-        run: dotnet restore "CTU Scheduler.slnx"
+        run: |
+          dotnet restore "CTUScheduler.Desktop/CTUScheduler.Desktop.csproj"
+          dotnet restore "CTUScheduler.Desktop.UI/CTUScheduler.Desktop.UI.csproj"
+          dotnet restore "CTUScheduler.Mobile.UI/CTUScheduler.Mobile.UI.csproj"
+          dotnet restore "tests/CTUScheduler.Tests/CTUScheduler.Tests.csproj"
 
       - name: Build
-        run: dotnet build "CTU Scheduler.slnx" --no-restore -c Release
+        run: |
+          dotnet build "CTUScheduler.Desktop/CTUScheduler.Desktop.csproj" --no-restore -c Release
+          dotnet build "CTUScheduler.Desktop.UI/CTUScheduler.Desktop.UI.csproj" --no-restore -c Release
+          dotnet build "CTUScheduler.Mobile.UI/CTUScheduler.Mobile.UI.csproj" --no-restore -c Release
+          dotnet build "tests/CTUScheduler.Tests/CTUScheduler.Tests.csproj" --no-restore -c Release
 
       - name: Test
         run: dotnet test "tests/CTUScheduler.Tests/CTUScheduler.Tests.csproj" --no-build -c Release --logger "${{ env.TEST_LOGGER }}"

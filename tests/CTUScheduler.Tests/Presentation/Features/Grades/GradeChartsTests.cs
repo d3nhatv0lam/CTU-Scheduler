@@ -1,13 +1,19 @@
 using System;
 using System.Collections.Generic;
+using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using System.Reactive.Threading.Tasks;
+using System.Threading.Tasks;
 using CTUScheduler.Core.Models.Academic.Grades;
 using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Presentation.Features.Grades.Helpers;
 using CTUScheduler.Presentation.Features.Grades.ViewModels.Components;
 using CTUScheduler.Presentation.Services.Theme;
 using FluentAssertions;
+using LiveChartsCore.Measure;
+using LiveChartsCore.SkiaSharpView;
 using NSubstitute;
+using ReactiveUI;
 using ReactiveUI.Builder;
 using Xunit;
 
@@ -101,7 +107,7 @@ public class GradeChartsTests
     }
 
     [Fact]
-    public void GradeChartsViewModel_UpdatesSeriesWhenTranscriptModeOrThemeChanges()
+    public async Task GradeChartsViewModel_UpdatesSeriesWhenTranscriptModeOrThemeChanges()
     {
         using var themeSubject = new Subject<AppTheme>();
         var themeService = Substitute.For<IThemeService>();
@@ -109,7 +115,15 @@ public class GradeChartsTests
         themeService.ThemeChanged.Returns(themeSubject);
 
         using var vm = new GradeChartsViewModel(themeService);
+        var initialLoaded = vm.WhenAnyValue(
+                x => x.ConductSeries,
+                x => x.MobileConductSeries,
+                x => x.MobileDistributionSeries,
+                x => x.FilteredCourseScorePoints)
+            .FirstAsync(x => x.Item1.Length == 1 && x.Item2.Length == 1 && x.Item3.Length > 0 && x.Item4.Count == 4)
+            .ToTask();
         vm.UpdateTranscript(CreateSampleTranscript());
+        await initialLoaded.WaitAsync(TimeSpan.FromSeconds(2));
 
         vm.HasGpaData.Should().BeTrue();
         vm.GpaSeries.Should().HaveCount(2);
@@ -125,7 +139,73 @@ public class GradeChartsTests
         vm.IsDistributionByCourses = true;
         vm.IsDistributionByCredits.Should().BeFalse();
 
+        vm.SemesterTrends.Should().HaveCount(2);
+        vm.ShowMobileTrendRangeToggle.Should().BeFalse();
+        vm.DistributionItems.Should().NotBeEmpty();
+        vm.MobileDistributionSeries.Should().NotBeEmpty();
+        vm.MobileGpaSeries.Should().HaveCount(2);
+        vm.MobileCreditSeries.Should().HaveCount(2);
+        vm.MobileCreditYAxes.Should().HaveCount(2);
+        vm.MobileCreditYAxes[0].Position.Should().Be(AxisPosition.Start);
+        vm.MobileCreditYAxes[1].Position.Should().Be(AxisPosition.End);
+        (vm.MobileCreditSeries[0] as ColumnSeries<int>)!.ScalesYAt.Should().Be(0);
+        (vm.MobileCreditSeries[1] as LineSeries<int>)!.ScalesYAt.Should().Be(1);
+        vm.MobileConductSeries.Should().ContainSingle();
+        vm.FilteredCourseScorePoints.Should().HaveCount(4);
+        vm.MobileTrendChartWidth.Should().BeGreaterThanOrEqualTo(310);
+
+        var lightLegendColor = vm.LegendTextPaint.Color;
+        var lightTooltipBgColor = vm.TooltipBackgroundPaint.Color;
+        var themeUpdated = vm.WhenAnyValue(x => x.LegendTextPaint, x => x.TooltipBackgroundPaint)
+            .FirstAsync(p => p.Item1.Color != lightLegendColor && p.Item2.Color != lightTooltipBgColor)
+            .ToTask();
+
         themeSubject.OnNext(AppTheme.Dark);
-        vm.HasGpaData.Should().BeTrue();
+        await themeUpdated.WaitAsync(TimeSpan.FromSeconds(2));
+
+        vm.LegendTextPaint.Color.Should().NotBe(lightLegendColor);
+        vm.TooltipBackgroundPaint.Color.Should().NotBe(lightTooltipBgColor);
+    }
+
+    [Fact]
+    public async Task GradeChartsViewModel_WhenMoreThanSixSemesters_SupportsMobileRecentRangeToggleWithoutAffectingDesktop()
+    {
+        var semesters = new List<SemesterGrade>();
+        for (int i = 0; i < 8; i++)
+        {
+            int year = 2022 + (i / 2);
+            int term = (i % 2) + 1;
+            var courses = new List<CourseGrade>
+            {
+                new(1, $"CT10{i}", $"Học phần {i}", false, "01", 3, "A", GradeLetter.A, 9.0, null, true)
+            };
+            semesters.Add(new SemesterGrade(year, term, courses, new SemesterGradeSummary(3, (i + 1) * 3, 3.6, 3.6, 85)));
+        }
+
+        var transcript = new GradeTranscript(semesters, new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero));
+        using var themeSubject = new Subject<AppTheme>();
+        var themeService = Substitute.For<IThemeService>();
+        themeService.CurrentTheme.Returns(AppTheme.Light);
+        themeService.ThemeChanged.Returns(themeSubject);
+
+        using var vm = new GradeChartsViewModel(themeService);
+        var initialLoaded = vm.WhenAnyValue(x => x.ConductXAxes, x => x.MobileConductXAxes)
+            .FirstAsync(x => x.Item1.Length > 0 && x.Item2.Length > 0)
+            .ToTask();
+        vm.UpdateTranscript(transcript);
+        await initialLoaded.WaitAsync(TimeSpan.FromSeconds(2));
+
+        vm.ShowMobileTrendRangeToggle.Should().BeTrue();
+        vm.GpaXAxes[0].Labels.Should().HaveCount(8);
+        vm.MobileGpaXAxes[0].Labels.Should().HaveCount(8);
+
+        vm.IsMobileRecentRangeOnly = true;
+
+        vm.GpaXAxes[0].Labels.Should().HaveCount(8);
+        vm.CreditXAxes[0].Labels.Should().HaveCount(8);
+        vm.ConductXAxes[0].Labels.Should().HaveCount(8);
+        vm.MobileGpaXAxes[0].Labels.Should().HaveCount(6);
+        vm.MobileCreditXAxes[0].Labels.Should().HaveCount(6);
+        vm.MobileConductXAxes[0].Labels.Should().HaveCount(6);
     }
 }

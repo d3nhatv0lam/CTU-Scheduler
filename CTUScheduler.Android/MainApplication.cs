@@ -1,0 +1,125 @@
+using System;
+using System.Reactive;
+using System.Threading.Tasks;
+using Android.Runtime;
+using Avalonia;
+using Avalonia.Android;
+using CTUScheduler.Android.Configs;
+using CTUScheduler.Android.Extensions;
+using CTUScheduler.AppServices.Extensions;
+using CTUScheduler.Infrastructure.Extensions;
+using CTUScheduler.Mobile.UI.Extensions;
+using CTUScheduler.Mobile.UI.Services.CrashReport;
+using CTUScheduler.Mobile.UI.Styles;
+using CTUScheduler.Mobile.UI.Templates;
+using CTUScheduler.Presentation.Extensions;
+using CTUScheduler.Presentation.Services.ApplicationLifetime;
+using CTUScheduler.Presentation.Services.ApplicationStartup;
+using CTUScheduler.Presentation.Services.CrashReport;
+using Microsoft.Extensions.DependencyInjection;
+using ReactiveUI.Avalonia.Splat;
+using Serilog;
+using Splat.Microsoft.Extensions.DependencyInjection;
+
+namespace CTUScheduler.Android;
+
+[global::Android.App.Application]
+public sealed class MainApplication : AvaloniaAndroidApplication<App>
+{
+    private IServiceProvider? _serviceProvider;
+    private static bool _globalHandlersAttached;
+
+    public MainApplication(IntPtr javaReference, JniHandleOwnership transfer)
+        : base(javaReference, transfer)
+    {
+    }
+
+    public override void OnCreate()
+    {
+        AndroidLoggingConfig.Init();
+        CrashReporter.EmergencyPresenter = new MobileCrashReportPresenter();
+        AttachGlobalExceptionHandlers();
+
+        base.OnCreate();
+    }
+
+    protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
+    {
+        return base.CustomizeAppBuilder(builder)
+            .WithInterFont()
+            .LogToTrace()
+            .UseReactiveUIWithMicrosoftDependencyResolver(
+                containerConfig: ConfigureServices,
+                withResolver: sp =>
+                {
+                    _serviceProvider = sp;
+
+                    CrashReporter.Current = sp?.GetService<ICrashReportService>();
+
+                    var controller = sp?.GetRequiredService<IAppLifecycleController>();
+                    controller?.NotifyStarted();
+                },
+                withReactiveUIBuilder: rxui =>
+                {
+                    rxui.WithExceptionHandler(Observer.Create<Exception>(ex =>
+                    {
+                        var rxLog = Log.ForContext("ShortTypeName", "UI");
+                        rxLog.Error(ex, "ReactiveUI Pipeline/Command Exception");
+                        CrashReporter.Show(ex, isFatal: false);
+                    }));
+                })
+            .AfterSetup(appBuilder =>
+            {
+                if (appBuilder.Instance is not App app || _serviceProvider is not { } serviceProvider)
+                    return;
+
+                app.Styles.Add(new MobileAndroidStyles());
+                app.DataTemplates.Add(serviceProvider.GetRequiredService<MobileLayoutTemplate>());
+                app.Startup = serviceProvider.GetRequiredService<IAppStartup>();
+            });
+    }
+
+    private void ConfigureServices(IServiceCollection services)
+    {
+        services.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: false));
+
+        services.UseMicrosoftDependencyResolver();
+
+        services.AddInfrastructureServices();
+        services.AddApplicationServices();
+        services.AddSharedPresentationServices();
+        services.AddMobileUiViews();
+        services.AddAndroidHeadServices();
+    }
+
+    private static void AttachGlobalExceptionHandlers()
+    {
+        if (_globalHandlersAttached)
+            return;
+
+        _globalHandlersAttached = true;
+
+        AppDomain.CurrentDomain.UnhandledException += (_, appDomainArgs) =>
+        {
+            var ex = appDomainArgs.ExceptionObject as Exception;
+            var logger = Log.ForContext("ShortTypeName", "Application");
+            logger.Fatal(ex, "APP CRASH: Unhandled Exception on Non-UI Thread {IsTerminating}",
+                appDomainArgs.IsTerminating);
+            CrashReporter.Show(ex, isFatal: true);
+        };
+
+        TaskScheduler.UnobservedTaskException += (_, taskSchedulerArgs) =>
+        {
+            var logger = Log.ForContext("ShortTypeName", "Application");
+            logger.Error(taskSchedulerArgs.Exception, "Background Task Error (Unobserved)");
+            taskSchedulerArgs.SetObserved();
+        };
+
+        AndroidEnvironment.UnhandledExceptionRaiser += (_, args) =>
+        {
+            var logger = Log.ForContext("ShortTypeName", "Application");
+            logger.Fatal(args.Exception, "APP CRASH: Unhandled Android Runtime Exception");
+            CrashReporter.Show(args.Exception, isFatal: true);
+        };
+    }
+}

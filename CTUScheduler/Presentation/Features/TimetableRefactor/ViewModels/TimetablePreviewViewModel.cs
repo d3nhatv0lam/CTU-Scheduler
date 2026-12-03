@@ -8,12 +8,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using CTUScheduler.AppServices.Services.ScheduleExport;
 using CTUScheduler.Core.Interfaces;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 using CTUScheduler.Core.Models.Academic.Curriculum.Schedule;
 using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Core.Models.Shared;
-using CTUScheduler.Infrastructure.Excel;
 using CTUScheduler.Presentation.Features.TimetableRefactor.Adapters;
 using CTUScheduler.Presentation.Features.TimetableRefactor.Models;
 using CTUScheduler.Presentation.Services.ControlRenderer;
@@ -153,12 +153,12 @@ public partial class TimetablePreviewViewModel : TimetableLayoutBaseViewModel,
 
     public TimetablePreviewViewModel(
         IEnumerable<SectionChoice> choices,
-        IExcelExporterService excelExporter,
+        IScheduleExportService scheduleExportService,
         IControlRendererService controlRendererService,
         ITimetablePreviewRenderer timetablePreviewRenderer,
         IUserInteractionService userInteractionService,
         IThemeService themeService)
-        : base(excelExporter, controlRendererService, timetablePreviewRenderer, userInteractionService, themeService)
+        : base(scheduleExportService, controlRendererService, timetablePreviewRenderer, userInteractionService, themeService)
     {
         if (choices is null)
         {

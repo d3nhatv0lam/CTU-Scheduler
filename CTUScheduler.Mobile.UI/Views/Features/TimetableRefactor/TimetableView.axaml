@@ -1,0 +1,939 @@
+<rxui:ReactiveUserControl
+    x:Name="RootTimetableView"
+    x:TypeArguments="vm:TimetableViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="760"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;assembly=CTUScheduler"
+    xmlns:models="clr-namespace:CTUScheduler.Presentation.Features.TimetableRefactor.Models;assembly=CTUScheduler"
+    xmlns:mobileVm="clr-namespace:CTUScheduler.Mobile.UI.ViewModels"
+    xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+    xmlns:local="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.TimetableRefactor"
+    xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+    xmlns:icon="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    x:DataType="vm:TimetableViewModel"
+    x:CompileBindings="True"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.TimetableRefactor.TimetableView">
+
+    <Interaction.Behaviors>
+        <sharedBehaviors:WindowSizeClassBehavior />
+    </Interaction.Behaviors>
+
+    <rxui:ReactiveUserControl.Styles>
+        <!-- Weekly Grid Cell Styles (Preserving .preview contract) -->
+        <Style Selector="Border.cell-container" x:DataType="models:ScheduleCellUi">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="#26051c3b" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="Background" Value="{Binding Shared.BackgroundColor}" />
+        </Style>
+
+        <Style Selector="Border.card-content.cancelled">
+            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2" Easing="SineEaseInOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.cell-container:pointerover Border.card-content.cancelled">
+            <Setter Property="Opacity" Value="1.0" />
+        </Style>
+
+        <Style Selector="Border.cancelled-overlay">
+            <Setter Property="Opacity" Value="1.0" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.25" Easing="SineEaseInOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.cell-container:pointerover Border.cancelled-overlay">
+            <Setter Property="Opacity" Value="0.05" />
+        </Style>
+
+        <!-- Preserve exact .preview selector contract for TimetablePreviewRenderer -->
+        <Style Selector=":is(UserControl).preview :is(Control).detail">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="Border.cell-container TextBlock.cell-text-primary">
+            <Setter Property="Foreground" Value="#051c3b" />
+        </Style>
+        <Style Selector="Border.cell-container TextBlock.cell-text-secondary">
+            <Setter Property="Foreground" Value="#343A40" />
+        </Style>
+        <Style Selector="Border.cell-container icon|MaterialIcon.cell-icon">
+            <Setter Property="Foreground" Value="#343A40" />
+        </Style>
+        <Style Selector="Border.cell-container Border.cell-badge">
+            <Setter Property="Background" Value="#051c3b" />
+        </Style>
+        <Style Selector="Border.cell-container ProgressBar.cell-progress">
+            <Setter Property="Foreground" Value="#051c3b" />
+        </Style>
+
+        <!-- Interactive Mode Switching & Export/Preview Isolation -->
+        <Style Selector="Border#ViewModeBar">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Border#MobileCalendarGridRoot">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Grid#DayAgendaRoot">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border#ExportWeeklyGridRoot">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- Day Agenda Active in Interactive Mode -->
+        <Style Selector="local|TimetableView.day-agenda-mode:not(.preview):not(.export-render) Border#MobileCalendarGridRoot">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="local|TimetableView.day-agenda-mode:not(.preview):not(.export-render) Grid#DayAgendaRoot">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <!-- Export & Preview Mode: Restore Full 7-Column Desktop Grid -->
+        <Style Selector="local|TimetableView.preview Border#ViewModeBar, local|TimetableView.export-render Border#ViewModeBar">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="local|TimetableView.preview Border#MobileCalendarGridRoot, local|TimetableView.export-render Border#MobileCalendarGridRoot">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="local|TimetableView.preview Grid#DayAgendaRoot, local|TimetableView.export-render Grid#DayAgendaRoot">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="local|TimetableView.preview Border#ExportWeeklyGridRoot, local|TimetableView.export-render Border#ExportWeeklyGridRoot">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <!-- MyCTUS Calendar Responsive Labels & Compact Column Sizing -->
+        <Style Selector="Border#HeaderTimeCorner, Grid#PeriodLabelColumn">
+            <Setter Property="Width" Value="50" />
+        </Style>
+        <Style Selector="local|TimetableView.narrow Border#HeaderTimeCorner, local|TimetableView.narrow Grid#PeriodLabelColumn">
+            <Setter Property="Width" Value="34" />
+        </Style>
+        <Style Selector="TextBlock.cal-label-short">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBlock.cal-label-full">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="local|TimetableView.narrow TextBlock.cal-label-short">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="local|TimetableView.narrow TextBlock.cal-label-full">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBlock.cal-block-text">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="LineHeight" Value="13.5" />
+        </Style>
+        <Style Selector="local|TimetableView.narrow TextBlock.cal-block-text">
+            <Setter Property="FontSize" Value="9.5" />
+            <Setter Property="LineHeight" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.cal-slots-text">
+            <Setter Property="FontSize" Value="9.5" />
+            <Setter Property="Foreground" Value="#051c3b" />
+        </Style>
+        <Style Selector="local|TimetableView.narrow TextBlock.cal-slots-text">
+            <Setter Property="FontSize" Value="8.5" />
+        </Style>
+        <Style Selector="TextBlock.cal-slots-text.low, TextBlock.cal-slots-text.full">
+            <Setter Property="Foreground" Value="{DynamicResource RedColor}" />
+        </Style>
+        <Style Selector="ProgressBar.cal-slots-bar.low, ProgressBar.cal-slots-bar.full">
+            <Setter Property="Foreground" Value="{DynamicResource RedColor}" />
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <Panel>
+        <Grid RowDefinitions="Auto, *">
+            <!-- View Mode Switcher Bar: Lưới tuần (default) | Theo ngày -->
+            <Border x:Name="ViewModeBar"
+                    Grid.Row="0"
+                    Margin="0,0,0,8">
+                <controls:SegmentedBar x:Name="ViewModeSegmentedBar"
+                                       UseEqualSegments="True"
+                                       SelectedIndex="0" />
+            </Border>
+
+            <!-- Mode 1 (Default): MyCTUS / Google Calendar Viewport-Fitted Weekly Grid -->
+            <Border x:Name="MobileCalendarGridRoot"
+                    Grid.Row="1"
+                    BorderBrush="{DynamicResource DividerHairlineBrush}"
+                    BorderThickness="0.75"
+                    CornerRadius="12"
+                    ClipToBounds="True"
+                    Background="{DynamicResource SurfacePrimaryBrush}">
+                <Grid RowDefinitions="Auto, *">
+                    <!-- Sticky Day Header (Never scrolls vertically) -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource SurfacePrimaryBrush}"
+                            BorderBrush="{DynamicResource DividerHairlineBrush}"
+                            BorderThickness="0,0,0,0.75">
+                        <Grid ColumnDefinitions="Auto, *">
+                            <Border x:Name="HeaderTimeCorner"
+                                    Grid.Column="0"
+                                    Height="34"
+                                    BorderBrush="{DynamicResource DividerHairlineBrush}"
+                                    BorderThickness="0,0,0.75,0">
+                                <TextBlock Text="Tiết"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource SubTextColor}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+
+                            <Grid Grid.Column="1"
+                                  ColumnDefinitions="*, *, *, *, *, *"
+                                  Height="34">
+                                <Border Grid.Column="0" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T2" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                        <TextBlock Classes="cal-label-full" Text="TH 2" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Column="1" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T3" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                        <TextBlock Classes="cal-label-full" Text="TH 3" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Column="2" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T4" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                        <TextBlock Classes="cal-label-full" Text="TH 4" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Column="3" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T5" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                        <TextBlock Classes="cal-label-full" Text="TH 5" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Column="4" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T6" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                        <TextBlock Classes="cal-label-full" Text="TH 6" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                    </Panel>
+                                </Border>
+                                <Panel Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Classes="cal-label-short" Text="T7" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                    <TextBlock Classes="cal-label-full" Text="TH 7" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Grey}" />
+                                </Panel>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Scrollable Period Body (Fixed 1:1 row pixel heights so landscape NEVER misaligns) -->
+                    <ScrollViewer Grid.Row="1"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <Grid ColumnDefinitions="Auto, *">
+                            <Grid x:Name="PeriodLabelColumn"
+                                  Grid.Column="0"
+                                  RowDefinitions="54, 54, 54, 54, 54, 22, 54, 54, 54, 54">
+                                <Border Grid.Row="0" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T1" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 1" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="1" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T2" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 2" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="2" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T3" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 3" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="3" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T4" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 4" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="4" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T5" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 5" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="5"
+                                        Background="{DynamicResource SurfaceSecondaryBrush}"
+                                        BorderBrush="{DynamicResource DividerHairlineBrush}"
+                                        BorderThickness="0,0,0.75,0.75">
+                                    <TextBlock Text="Trưa"
+                                               FontSize="9.5"
+                                               Foreground="{DynamicResource SubTextColor}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <Border Grid.Row="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T6" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 6" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="7" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T7" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 7" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="8" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T8" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 8" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Row="9" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Classes="cal-label-short" Text="T9" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                        <TextBlock Classes="cal-label-full" Text="Tiết 9" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
+                                    </Panel>
+                                </Border>
+                            </Grid>
+
+                            <Panel Grid.Column="1">
+                                <!-- Background Grid Hairlines + Lunch Band -->
+                                <Grid ColumnDefinitions="*, *, *, *, *, *"
+                                      RowDefinitions="54, 54, 54, 54, 54, 22, 54, 54, 54, 54"
+                                      IsHitTestVisible="False">
+                                    <Border Grid.Row="5" Grid.ColumnSpan="6" Background="{DynamicResource SurfaceSecondaryBrush}" />
+
+                                    <Border Grid.Row="0" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="1" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="2" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="3" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="4" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="5" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="6" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="7" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+                                    <Border Grid.Row="8" Grid.ColumnSpan="6" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0,0.75" />
+
+                                    <Border Grid.Row="0" Grid.RowSpan="10" Grid.Column="1" HorizontalAlignment="Left" Width="0.75" Background="{DynamicResource DividerHairlineBrush}" />
+                                    <Border Grid.Row="0" Grid.RowSpan="10" Grid.Column="2" HorizontalAlignment="Left" Width="0.75" Background="{DynamicResource DividerHairlineBrush}" />
+                                    <Border Grid.Row="0" Grid.RowSpan="10" Grid.Column="3" HorizontalAlignment="Left" Width="0.75" Background="{DynamicResource DividerHairlineBrush}" />
+                                    <Border Grid.Row="0" Grid.RowSpan="10" Grid.Column="4" HorizontalAlignment="Left" Width="0.75" Background="{DynamicResource DividerHairlineBrush}" />
+                                    <Border Grid.Row="0" Grid.RowSpan="10" Grid.Column="5" HorizontalAlignment="Left" Width="0.75" Background="{DynamicResource DividerHairlineBrush}" />
+                                </Grid>
+
+                                <!-- MyCTUS Course Blocks -->
+                                <ItemsControl x:Name="MobileScheduleTable"
+                                              ItemsSource="{Binding ScheduleCells, Mode=OneWay}"
+                                              Padding="0">
+                                    <ItemsControl.Styles>
+                                        <Style Selector="ItemsControl ContentPresenter" x:DataType="{x:Type models:ScheduleCellUi}">
+                                            <Setter Property="Grid.Row" Value="{Binding Row}" />
+                                            <Setter Property="Grid.Column" Value="{Binding Column}" />
+                                            <Setter Property="Grid.RowSpan" Value="{Binding RowSpan}" />
+                                        </Style>
+                                    </ItemsControl.Styles>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <Grid RowDefinitions="54, 54, 54, 54, 54, 22, 54, 54, 54, 54"
+                                                  ColumnDefinitions="*, *, *, *, *, *" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="{x:Type models:ScheduleCellUi}">
+                                            <Border Background="Transparent" Padding="1.5,1">
+                                                <Border Background="{Binding Shared.BackgroundColor}"
+                                                        BorderBrush="#26051c3b"
+                                                        BorderThickness="0.75"
+                                                        CornerRadius="4"
+                                                        ClipToBounds="True"
+                                                        Tapped="OnWeeklyCellTapped">
+                                                    <Grid ColumnDefinitions="2.5, *">
+                                                        <Border Grid.Column="0"
+                                                                Background="#051c3b"
+                                                                Opacity="0.65" />
+                                                        <Border Grid.Column="1"
+                                                                Classes="card-content"
+                                                                Classes.cancelled="{Binding Shared.IsCancelled}"
+                                                                Padding="3,4">
+                                                            <Grid RowDefinitions="*, Auto" RowSpacing="2">
+                                                                <Panel Grid.Row="0">
+                                                                    <TextBlock Classes="cal-block-text"
+                                                                               Foreground="#051c3b"
+                                                                               TextWrapping="Wrap"
+                                                                               TextAlignment="Center"
+                                                                               TextTrimming="CharacterEllipsis"
+                                                                               VerticalAlignment="Center">
+                                                                        <Run Text="{Binding Shared.CourseCode, Mode=OneWay}"
+                                                                             FontWeight="Bold" />
+                                                                        <Run Text=" - " />
+                                                                        <Run Text="{Binding Shared.CourseName_VN, Mode=OneWay}" />
+                                                                        <LineBreak />
+                                                                        <Run Text="{Binding Room, Mode=OneWay, StringFormat='P.{0}', TargetNullValue=''}"
+                                                                             FontWeight="SemiBold" />
+                                                                    </TextBlock>
+
+                                                                    <Border Background="{DynamicResource RedColor}"
+                                                                            CornerRadius="3"
+                                                                            Padding="4,1"
+                                                                            HorizontalAlignment="Right"
+                                                                            VerticalAlignment="Top"
+                                                                            IsVisible="{Binding Shared.IsCancelled, Mode=OneWay}"
+                                                                            IsHitTestVisible="False">
+                                                                        <TextBlock Text="XÓA"
+                                                                                   Foreground="White"
+                                                                                   FontSize="8.5"
+                                                                                   FontWeight="Bold" />
+                                                                    </Border>
+                                                                </Panel>
+
+                                                                <StackPanel Grid.Row="1"
+                                                                            Spacing="1.5"
+                                                                            Margin="0,2,0,0">
+                                                                    <TextBlock Text="{Binding Shared.RemainingConcatTotalStudents, Mode=OneWay}"
+                                                                               Classes="cal-slots-text"
+                                                                               Classes.full="{Binding Shared.RemainingStudents, Mode=OneWay, Converter={x:Static local:TimetableDisplayConverters.CountIsZero}}"
+                                                                               Classes.low="{Binding Shared.IsLowStatus, Mode=OneWay}"
+                                                                               FontWeight="Bold"
+                                                                               HorizontalAlignment="Center" />
+                                                                    <ProgressBar Classes="cal-slots-bar"
+                                                                                 Classes.full="{Binding Shared.RemainingStudents, Mode=OneWay, Converter={x:Static local:TimetableDisplayConverters.CountIsZero}}"
+                                                                                 Classes.low="{Binding Shared.IsLowStatus, Mode=OneWay}"
+                                                                                 Height="3"
+                                                                                 MinWidth="0"
+                                                                                 HorizontalAlignment="Stretch"
+                                                                                 CornerRadius="1.5"
+                                                                                 Minimum="0"
+                                                                                 Maximum="{Binding Shared.TotalStudents, Mode=OneWay}"
+                                                                                 Value="{Binding Shared.RemainingStudents, Mode=OneWay}"
+                                                                                 Foreground="#051c3b"
+                                                                                 Background="#33051c3b"
+                                                                                 BorderThickness="0" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Panel>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Mode 1: Day-Agenda View (Default in :compact.portrait) -->
+            <Grid x:Name="DayAgendaRoot"
+                  Grid.Row="1"
+                  x:DataType="mobileVm:MobileDayAgendaViewModel"
+                  RowDefinitions="Auto, *"
+                  RowSpacing="10">
+
+                <controls:SegmentedBar x:Name="DaySegmentedBar"
+                                       Grid.Row="0"
+                                       UseEqualSegments="True"
+                                       ItemsSource="{Binding DayOptions, Mode=OneWay}"
+                                       SelectedItem="{Binding SelectedDay, Mode=TwoWay}">
+                    <controls:SegmentedBar.ItemTemplate>
+                        <DataTemplate x:DataType="mobileVm:DayAgendaOption">
+                            <StackPanel Spacing="3"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ShortLabel, Mode=OneWay}"
+                                           AutomationProperties.Name="{Binding FullLabel, Mode=OneWay}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" />
+                                <Ellipse Width="5"
+                                         Height="5"
+                                         HorizontalAlignment="Center"
+                                         Fill="{DynamicResource PrimaryBrush}"
+                                         IsVisible="{Binding HasClasses, Mode=OneWay}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </controls:SegmentedBar.ItemTemplate>
+                </controls:SegmentedBar>
+
+                <ScrollViewer Grid.Row="1"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="10" Margin="0,2,0,16">
+                        <!-- Day Header -->
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding SelectedDay.FullLabel, Mode=OneWay}"
+                                       Classes="mobile-title"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding DayCellsCount, Mode=OneWay, Converter={x:Static local:TimetableDisplayConverters.FormatDayCellCount}}"
+                                       Classes="mobile-caption"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+
+                        <!-- Empty Day State -->
+                        <Border Classes="TonalCard"
+                                Padding="20"
+                                IsVisible="{Binding !HasDayCells, Mode=OneWay}">
+                            <StackPanel Spacing="6" HorizontalAlignment="Center">
+                                <icon:MaterialIcon Kind="CalendarCheckOutline"
+                                                   Width="30"
+                                                   Height="30"
+                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                   HorizontalAlignment="Center" />
+                                <TextBlock Text="Không có lịch học"
+                                           Classes="mobile-title"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center" />
+                                <TextBlock Text="Ngày này bạn không có tiết học cố định nào."
+                                           Classes="mobile-subtitle"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Modern Day Timeline Cards -->
+                        <ItemsRepeater ItemsSource="{Binding DayCells, Mode=OneWay}"
+                                       IsVisible="{Binding HasDayCells, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="10" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="models:ScheduleCellUi">
+                                    <Border Background="{Binding Shared.BackgroundColor}"
+                                            CornerRadius="14"
+                                            Padding="14"
+                                            ClipToBounds="True">
+                                        <StackPanel Spacing="8">
+                                            <!-- Top Metadata Row -->
+                                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                                <WrapPanel Grid.Column="0"
+                                                           Orientation="Horizontal"
+                                                           VerticalAlignment="Center">
+                                                    <Border Background="#051c3b"
+                                                            CornerRadius="50"
+                                                            Padding="9,3"
+                                                            Margin="0,0,8,4">
+                                                        <TextBlock Text="{Binding ., Mode=OneWay, Converter={x:Static local:TimetableDisplayConverters.FormatPeriodRange}}"
+                                                                   Foreground="{Binding Shared.BackgroundColor}"
+                                                                   FontSize="12"
+                                                                   FontWeight="Bold" />
+                                                    </Border>
+
+                                                    <TextBlock Text="{Binding ., Mode=OneWay, Converter={x:Static local:TimetableDisplayConverters.FormatTimeRange}}"
+                                                               Foreground="#051c3b"
+                                                               FontSize="12.5"
+                                                               FontWeight="SemiBold"
+                                                               VerticalAlignment="Center"
+                                                               Margin="0,0,8,4" />
+
+                                                    <TextBlock Text="{Binding Room, Mode=OneWay, StringFormat='P.{0}'}"
+                                                               Foreground="#051c3b"
+                                                               FontSize="12.5"
+                                                               FontWeight="Bold"
+                                                               VerticalAlignment="Center"
+                                                               Margin="0,0,0,4" />
+                                                </WrapPanel>
+
+                                                <Border Grid.Column="1"
+                                                        Background="{DynamicResource RedColor}"
+                                                        CornerRadius="50"
+                                                        Padding="9,3"
+                                                        VerticalAlignment="Top"
+                                                        IsVisible="{Binding Shared.IsCancelled, Mode=OneWay}">
+                                                    <TextBlock Text="ĐÃ XÓA"
+                                                               Foreground="White"
+                                                               FontSize="11"
+                                                               FontWeight="Bold" />
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Course Title -->
+                                            <TextBlock Text="{Binding Shared.CourseName_VN, Mode=OneWay}"
+                                                       Foreground="#051c3b"
+                                                       FontSize="16"
+                                                       FontWeight="Bold"
+                                                       TextWrapping="Wrap" />
+
+                                            <!-- Code / Credits / Group / Lecturer -->
+                                            <TextBlock Foreground="#343A40"
+                                                       FontSize="13"
+                                                       TextWrapping="Wrap">
+                                                <Run Text="{Binding Shared.CourseCode, Mode=OneWay}" FontWeight="Bold" />
+                                                <Run Text=" · " />
+                                                <Run Text="{Binding Shared.Credits, Mode=OneWay}" />
+                                                <Run Text=" TC · Nhóm " />
+                                                <Run Text="{Binding Shared.Group, Mode=OneWay}" FontWeight="SemiBold" />
+                                                <Run Text=" · GV: " />
+                                                <Run Text="{Binding Shared.Lecturer, Mode=OneWay}" />
+                                            </TextBlock>
+
+                                            <!-- Remaining Slots Bar -->
+                                            <Grid RowDefinitions="Auto, Auto"
+                                                  ColumnDefinitions="*, Auto"
+                                                  RowSpacing="4">
+                                                <TextBlock Grid.Row="0" Grid.Column="0"
+                                                           Text="Sĩ số còn lại"
+                                                           Foreground="#343A40"
+                                                           FontSize="11.5" />
+                                                <TextBlock Grid.Row="0" Grid.Column="1"
+                                                           Text="{Binding Shared.RemainingConcatTotalStudents, Mode=OneWay}"
+                                                           Foreground="#051c3b"
+                                                           FontSize="12"
+                                                           FontWeight="Bold" />
+                                                <ProgressBar Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                                             Height="4"
+                                                             MinWidth="0"
+                                                             HorizontalAlignment="Stretch"
+                                                             CornerRadius="2"
+                                                             Minimum="0"
+                                                             Maximum="{Binding Shared.TotalStudents, Mode=OneWay}"
+                                                             Value="{Binding Shared.RemainingStudents, Mode=OneWay}"
+                                                             Foreground="#051c3b"
+                                                             Background="#33051c3b"
+                                                             BorderThickness="0" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+
+                        <!-- Unscheduled Courses Section -->
+                        <StackPanel Spacing="8"
+                                    Margin="0,8,0,0"
+                                    IsVisible="{Binding HasUnscheduledCourses, Mode=OneWay}">
+                            <Border Classes="DividerHairline" Margin="0,0,0,4" />
+                            <TextBlock Text="Học phần chưa xếp lịch cố định"
+                                       Classes="mobile-title" />
+                            <TextBlock Text="Sinh viên chủ động liên hệ giảng viên để sắp xếp lịch học."
+                                       Classes="mobile-caption" />
+
+                            <ItemsRepeater ItemsSource="{Binding UnscheduledCourses, Mode=OneWay}">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Spacing="10" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="models:ScheduleGroupCellShared">
+                                        <Border Classes="SurfaceCard" Padding="14">
+                                            <StackPanel Spacing="8">
+                                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                                    <TextBlock Grid.Column="0"
+                                                               Text="{Binding NameConcat, Mode=OneTime}"
+                                                               Classes="mobile-label"
+                                                               Foreground="{DynamicResource PrimaryBrush}" />
+                                                    <Border Grid.Column="1"
+                                                            Background="{DynamicResource RedColor}"
+                                                            CornerRadius="50"
+                                                            Padding="8,3"
+                                                            VerticalAlignment="Top"
+                                                            IsVisible="{Binding IsCancelled, Mode=OneWay}">
+                                                        <TextBlock Text="LỚP ĐÃ BỊ XÓA"
+                                                                   Foreground="White"
+                                                                   FontSize="11"
+                                                                   FontWeight="Bold" />
+                                                    </Border>
+                                                </Grid>
+
+                                                <WrapPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Credits, Mode=OneWay, StringFormat='Tín chỉ: {0}'}"
+                                                               Classes="mobile-caption"
+                                                               Margin="0,0,12,0" />
+                                                    <TextBlock Text="{Binding Lecturer, Mode=OneWay, StringFormat='GV: {0}'}"
+                                                               Classes="mobile-caption" />
+                                                </WrapPanel>
+
+                                                <Grid RowDefinitions="Auto, Auto"
+                                                      ColumnDefinitions="*, Auto"
+                                                      RowSpacing="4">
+                                                    <TextBlock Grid.Row="0" Grid.Column="0"
+                                                               Text="Sĩ số"
+                                                               Classes="mobile-caption" />
+                                                    <TextBlock Grid.Row="0" Grid.Column="1"
+                                                               Text="{Binding RemainingConcatTotalStudents, Mode=OneWay}"
+                                                               Classes="mobile-label"
+                                                               Foreground="{DynamicResource PrimaryBrush}" />
+                                                    <ProgressBar Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                                                 Height="4"
+                                                                 MinWidth="0"
+                                                                 HorizontalAlignment="Stretch"
+                                                                 CornerRadius="2"
+                                                                 Minimum="0"
+                                                                 Maximum="{Binding TotalStudents, Mode=OneWay}"
+                                                                 Value="{Binding RemainingStudents, Mode=OneWay}"
+                                                                 Foreground="{DynamicResource SecondaryBrush}"
+                                                                 Background="{DynamicResource DividerHairlineBrush}" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Mode 2: Export / Preview 7-Column Weekly Grid (Preserves 1600x1000 PNG & preview contract) -->
+            <Border x:Name="ExportWeeklyGridRoot"
+                    Grid.Row="1"
+                    BorderBrush="{DynamicResource DividerHairlineBrush}"
+                    BorderThickness="0.75"
+                    CornerRadius="12"
+                    ClipToBounds="True"
+                    Background="{DynamicResource SurfacePrimaryBrush}">
+                <Grid x:Name="WeeklyGridCanvas"
+                          ColumnDefinitions="* 1 * 1 * 1 * 1 * 1 * 1 *"
+                          RowDefinitions="* 1 * * * * * 0.7* * * * *">
+
+                        <Grid.Styles>
+                            <Style Selector="Grid > TextBlock.head">
+                                <Setter Property="HorizontalAlignment" Value="Center" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="TextAlignment" Value="Center" />
+                                <Setter Property="TextWrapping" Value="Wrap" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter Property="Foreground" Value="{DynamicResource Grey}" />
+                                <Setter Property="FontFamily" Value="{StaticResource Text-Font}" />
+                                <Setter Property="Margin" Value="2" />
+                            </Style>
+                            <Style Selector="Grid > Rectangle">
+                                <Setter Property="Fill" Value="{DynamicResource DividerHairlineBrush}" />
+                            </Style>
+                        </Grid.Styles>
+
+                        <Rectangle Grid.Row="0" Grid.Column="1" Grid.RowSpan="12" Width="1" />
+                        <Rectangle Grid.Row="0" Grid.Column="3" Grid.RowSpan="12" Width="1" />
+                        <Rectangle Grid.Row="0" Grid.Column="5" Grid.RowSpan="12" Width="1" />
+                        <Rectangle Grid.Row="0" Grid.Column="7" Grid.RowSpan="12" Width="1" />
+                        <Rectangle Grid.Row="0" Grid.Column="9" Grid.RowSpan="12" Width="1" />
+                        <Rectangle Grid.Row="0" Grid.Column="11" Grid.RowSpan="12" Width="1" />
+
+                        <Rectangle Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="13" Height="1" />
+
+                        <TextBlock Classes="head" Grid.Row="0" Grid.Column="0" Text="Thời khóa biểu" />
+                        <TextBlock Classes="head" Grid.Row="0" Grid.Column="2" Text="Thứ 2" />
+                        <TextBlock Classes="head" Grid.Row="0" Grid.Column="4" Text="Thứ 3" />
+                        <TextBlock Classes="head" Grid.Row="0" Grid.Column="6" Text="Thứ 4" />
+                        <TextBlock Classes="head" Grid.Row="0" Grid.Column="8" Text="Thứ 5" />
+                        <TextBlock Classes="head" Grid.Row="0" Grid.Column="10" Text="Thứ 6" />
+                        <TextBlock Classes="head" Grid.Row="0" Grid.Column="12" Text="Thứ 7" />
+
+                        <TextBlock Classes="head" Grid.Row="2" Grid.Column="0" Text="Tiết 1" />
+                        <TextBlock Classes="head" Grid.Row="3" Grid.Column="0" Text="Tiết 2" />
+                        <TextBlock Classes="head" Grid.Row="4" Grid.Column="0" Text="Tiết 3" />
+                        <TextBlock Classes="head" Grid.Row="5" Grid.Column="0" Text="Tiết 4" />
+                        <TextBlock Classes="head" Grid.Row="6" Grid.Column="0" Text="Tiết 5" />
+
+                        <TextBlock Classes="head" Grid.Row="8" Grid.Column="0" Text="Tiết 6" />
+                        <TextBlock Classes="head" Grid.Row="9" Grid.Column="0" Text="Tiết 7" />
+                        <TextBlock Classes="head" Grid.Row="10" Grid.Column="0" Text="Tiết 8" />
+                        <TextBlock Classes="head" Grid.Row="11" Grid.Column="0" Text="Tiết 9" />
+
+                        <Border Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="13" ZIndex="-1"
+                                Background="{DynamicResource BaseBackgroundColor}" />
+
+                        <Grid Grid.Row="2" Grid.RowSpan="10" Grid.Column="2" Grid.ColumnSpan="11">
+                            <ItemsControl x:Name="ScheduleTable" ItemsSource="{Binding ScheduleCells, Mode=OneWay}" Padding="0">
+
+                                <ItemsControl.Styles>
+                                    <Style Selector="ItemsControl ContentPresenter" x:DataType="{x:Type models:ScheduleCellUi}">
+                                        <Setter Property="Grid.Row" Value="{Binding Row}" />
+                                        <Setter Property="Grid.Column" Value="{Binding Column}" />
+                                        <Setter Property="Grid.RowSpan" Value="{Binding RowSpan}" />
+                                    </Style>
+                                </ItemsControl.Styles>
+
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Grid RowDefinitions="* * * * * 0.7* * * * *" ColumnDefinitions="* * * * * *" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="{x:Type models:ScheduleCellUi}">
+                                        <Border Background="Transparent" Padding="4">
+                                            <Border Classes="cell-container"
+                                                    Tapped="OnWeeklyCellTapped">
+                                                <Grid>
+                                                    <Border Classes="card-content"
+                                                            Classes.cancelled="{Binding Shared.IsCancelled}">
+                                                        <Grid Margin="10"
+                                                              RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+                                                            <Border Grid.Row="0"
+                                                                    Classes="cell-badge"
+                                                                    CornerRadius="50"
+                                                                    Padding="10,4"
+                                                                    HorizontalAlignment="Left"
+                                                                    Margin="0,0,0,8">
+
+                                                                <WrapPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding Shared.CourseCode}"
+                                                                               Foreground="{Binding Shared.BackgroundColor}"
+                                                                               FontSize="12"
+                                                                               FontWeight="Bold" />
+                                                                    <TextBlock Classes="detail"
+                                                                               Text="{Binding Shared.Credits, StringFormat={} • {0} TC}"
+                                                                               Foreground="{Binding Shared.BackgroundColor}"
+                                                                               FontSize="12"
+                                                                               FontWeight="Bold" />
+                                                                </WrapPanel>
+                                                            </Border>
+
+                                                            <WrapPanel Grid.Row="1"
+                                                                       Classes="detail"
+                                                                       Orientation="Horizontal"
+                                                                       Margin="0,0,0,6">
+                                                                <TextBlock Classes="cell-text-secondary"
+                                                                           Text="{Binding Shared.Group, StringFormat={}Nhóm {0}}"
+                                                                           FontSize="11"
+                                                                           TextWrapping="Wrap" />
+                                                                <TextBlock Classes="cell-text-secondary"
+                                                                           Text=" - "
+                                                                           FontSize="11" />
+                                                                <TextBlock Classes="cell-text-secondary"
+                                                                           Text="{Binding Room, StringFormat={}P.{0}}"
+                                                                           FontSize="11"
+                                                                           TextWrapping="Wrap" />
+                                                            </WrapPanel>
+
+                                                            <TextBlock Grid.Row="2"
+                                                                       Classes="cell-text-primary"
+                                                                       Text="{Binding Shared.CourseName_VN}"
+                                                                       FontWeight="Bold"
+                                                                       FontSize="13"
+                                                                       TextWrapping="Wrap"
+                                                                       Margin="0,0,0,6" />
+
+                                                            <Grid Grid.Row="3"
+                                                                  Classes="detail"
+                                                                  ColumnDefinitions="Auto,*"
+                                                                  Margin="0,0,0,6">
+                                                                <icon:MaterialIcon Grid.Column="0"
+                                                                                   Classes="cell-icon"
+                                                                                   Kind="AccountOutline"
+                                                                                   Width="14"
+                                                                                   Height="14"
+                                                                                   Margin="0,0,4,0"
+                                                                                   VerticalAlignment="Top" />
+                                                                <TextBlock Grid.Column="1"
+                                                                           Classes="cell-text-secondary"
+                                                                           Text="{Binding Shared.Lecturer}"
+                                                                           FontSize="11"
+                                                                           TextWrapping="Wrap" />
+                                                            </Grid>
+
+                                                            <Grid Grid.Row="4"
+                                                                  RowDefinitions="Auto, Auto"
+                                                                  RowSpacing="4"
+                                                                  ColumnDefinitions="*,Auto">
+                                                                <TextBlock Grid.Row="0" Grid.Column="0"
+                                                                           Classes="cell-text-secondary"
+                                                                           Text="Sĩ số"
+                                                                           FontSize="11"
+                                                                           FontWeight="Medium" />
+                                                                <TextBlock Grid.Row="0" Grid.Column="1"
+                                                                           Classes="cell-text-primary"
+                                                                           Text="{Binding Shared.RemainingConcatTotalStudents}"
+                                                                           FontSize="11"
+                                                                           FontWeight="Bold" />
+
+                                                                <ProgressBar Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                                                             Classes="cell-progress"
+                                                                             Height="4"
+                                                                             MinWidth="0"
+                                                                             HorizontalAlignment="Stretch"
+                                                                             CornerRadius="50"
+                                                                             Minimum="0"
+                                                                             Maximum="{Binding Shared.TotalStudents}"
+                                                                             Value="{Binding Shared.RemainingStudents}"
+                                                                             Background="#4D000000"
+                                                                             BorderThickness="0" />
+                                                            </Grid>
+
+                                                        </Grid>
+                                                    </Border>
+
+                                                    <Border Classes="cancelled-overlay"
+                                                            Background="{DynamicResource DarkOverlayColor}"
+                                                            IsVisible="{Binding Shared.IsCancelled}"
+                                                            IsHitTestVisible="False">
+                                                        <Border Background="{DynamicResource LightRedColor}"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"
+                                                                Padding="14,6"
+                                                                Opacity="0.88"
+                                                                CornerRadius="50">
+                                                            <TextBlock Text="LỚP ĐÃ BỊ XÓA"
+                                                                       Foreground="White"
+                                                                       FontSize="11"
+                                                                       FontWeight="Bold"
+                                                                       LetterSpacing="0.5"
+                                                                       VerticalAlignment="Center"
+                                                                       HorizontalAlignment="Center" />
+                                                        </Border>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Cell Detail Bottom Sheet (when tapping a cell in Weekly Grid) -->
+        <controls:AdaptiveSheet x:Name="CellDetailSheet"
+                                Title="Chi tiết học phần">
+            <StackPanel Spacing="12" Margin="16,4,16,20">
+                <Border Classes="TonalCard" Padding="14">
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="DetailCourseCodeText"
+                                   Classes="mobile-label"
+                                   Foreground="{DynamicResource PrimaryBrush}" />
+                        <TextBlock x:Name="DetailCourseNameText"
+                                   Classes="mobile-title" />
+                        <TextBlock x:Name="DetailScheduleText"
+                                   Classes="mobile-subtitle" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="SurfaceCard" Padding="14">
+                    <Grid RowDefinitions="Auto, Auto, Auto, Auto"
+                          ColumnDefinitions="Auto, *"
+                          RowSpacing="10"
+                          ColumnSpacing="12">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Phòng học" Classes="mobile-caption" />
+                        <TextBlock x:Name="DetailRoomText" Grid.Row="0" Grid.Column="1" Classes="mobile-label" HorizontalAlignment="Right" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Nhóm / TC" Classes="mobile-caption" />
+                        <TextBlock x:Name="DetailGroupCreditsText" Grid.Row="1" Grid.Column="1" Classes="mobile-label" HorizontalAlignment="Right" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Giảng viên" Classes="mobile-caption" />
+                        <TextBlock x:Name="DetailLecturerText" Grid.Row="2" Grid.Column="1" Classes="mobile-label" HorizontalAlignment="Right" TextAlignment="Right" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Sĩ số còn lại" Classes="mobile-caption" />
+                        <TextBlock x:Name="DetailSlotsText" Grid.Row="3" Grid.Column="1" Classes="mobile-label" Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Right" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </controls:AdaptiveSheet>
+    </Panel>
+</rxui:ReactiveUserControl>

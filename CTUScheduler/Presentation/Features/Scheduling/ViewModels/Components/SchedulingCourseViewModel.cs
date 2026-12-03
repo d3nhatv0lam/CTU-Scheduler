@@ -16,7 +16,7 @@ namespace CTUScheduler.Presentation.Features.Scheduling.ViewModels.Components;
 public partial class SchedulingCourseViewModel : ViewModelBase, INeedArgs<Course>, IDisposable
 {
     private readonly CompositeDisposable _disposables = new();
-    private readonly ILogger<SchedulingCourseViewModel>? _logger;
+    private readonly ILogger<SchedulingCourseViewModel> _logger;
     [Reactive] private bool _isMainCourse = true;
     [Reactive] private int _mainCourseLockCount = 0;
     [Reactive] private IEnumerable<SchedulingCourseViewModel> _replacementOptions = [];
@@ -25,8 +25,11 @@ public partial class SchedulingCourseViewModel : ViewModelBase, INeedArgs<Course
     [ObservableAsProperty] private bool _isLocked;
     public Course Item { get; }
 
-    public SchedulingCourseViewModel(Course course, ILogger<SchedulingCourseViewModel>? logger = null)
+    public SchedulingCourseViewModel(Course course, ILogger<SchedulingCourseViewModel> logger)
     {
+        ArgumentNullException.ThrowIfNull(course);
+        ArgumentNullException.ThrowIfNull(logger);
+
         Item = course;
         _logger = logger;
 
@@ -61,6 +64,6 @@ public partial class SchedulingCourseViewModel : ViewModelBase, INeedArgs<Course
     {
         SelectedReplacement = null;
         _disposables.Dispose();
-        _logger?.LogDebug("{this} - {code}: disposed", nameof(SchedulingCourseViewModel), Item.Code);
+        _logger.LogDebug("{this} - {code}: disposed", nameof(SchedulingCourseViewModel), Item.Code);
     }
 }

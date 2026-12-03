@@ -1,85 +1,71 @@
 using System;
+using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Threading;
-using CTUScheduler.Presentation.Features.SplashScreen.ViewModels;
-using CTUScheduler.Presentation.Features.SplashScreen.Views;
-using CTUScheduler.Presentation.Services.ApplicationLifetime;
-using CTUScheduler.Presentation.Shared.Interfaces;
-using CTUScheduler.Presentation.Shells.AppShell.ViewModels;
-using CTUScheduler.Presentation.Shells.AppShell.Views;
-using Microsoft.Extensions.DependencyInjection;
-using MainWindow = CTUScheduler.Presentation.Shells.AppShell.Views.MainWindow;
+using CTUScheduler.AppServices.Abstractions;
+using CTUScheduler.AppServices.Services.CtuSessions;
+using CTUScheduler.Presentation.Services.Factories;
 
 namespace CTUScheduler.Presentation.Services.ApplicationStartup;
 
 public sealed class AppStartup : IAppStartup
 {
-    private readonly IServiceProvider _sp;
-    private readonly IUiShutdownCoordinator _shutdown;
-    private readonly IAppLifecycleController _controller;
+    private readonly IRootViewFactory _rootViewFactory;
+    private readonly IConnectivityService _connectivityService;
+    private readonly ISessionHeartbeatService _sessionHeartbeatService;
+    private readonly ICtuSessionAccessor _ctuSessionAccessor;
+    private IActivatableLifetime? _hookedActivatableLifetime;
 
     public AppStartup(
-        IServiceProvider sp,
-        IUiShutdownCoordinator shutdown,
-        IAppLifecycleController controller)
+        IRootViewFactory rootViewFactory,
+        IConnectivityService connectivityService,
+        ISessionHeartbeatService sessionHeartbeatService,
+        ICtuSessionAccessor ctuSessionAccessor)
     {
-        _sp = sp;
-        _shutdown = shutdown;
-        _controller = controller;
+        _rootViewFactory = rootViewFactory;
+        _connectivityService = connectivityService;
+        _sessionHeartbeatService = sessionHeartbeatService;
+        _ctuSessionAccessor = ctuSessionAccessor;
     }
 
     public void Initialize(IApplicationLifetime lifetime)
     {
-        if (lifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        if (lifetime is ISingleViewApplicationLifetime singleViewPlatform)
         {
-            LinkDesktopLifetime(desktop);
-
-            var splashScreenViewModel = _sp.GetRequiredService<SplashScreenViewModel>();
-            var splashScreen = _sp.GetRequiredService<SplashScreenWindow>();
-            splashScreen.DataContext = splashScreenViewModel;
-            
-            if (splashScreenViewModel is IRequestClose requestClose)
-            {
-                Action<object?>? handler = null;
-                handler = (_) =>
-                {
-                    requestClose.RequestClose -= handler;
-
-                    var mainWindow = _sp.GetRequiredService<MainWindow>();
-
-                    desktop.MainWindow = mainWindow;
-                    desktop.MainWindow.Show();
-
-                    splashScreen.Close();
-                };
-                requestClose.RequestClose += handler;
-            }
-
-            desktop.MainWindow = splashScreen;
+            singleViewPlatform.MainView = _rootViewFactory.CreateRootView();
         }
-        else if (lifetime is ISingleViewApplicationLifetime singleViewPlatform)
+
+        HookActivatableLifetime();
+    }
+
+    private void HookActivatableLifetime()
+    {
+        var activatableLifetime = Application.Current?.TryGetFeature(typeof(IActivatableLifetime)) as IActivatableLifetime;
+        if (activatableLifetime is null || ReferenceEquals(_hookedActivatableLifetime, activatableLifetime))
+            return;
+
+        if (_hookedActivatableLifetime is not null)
         {
-            singleViewPlatform.MainView = new SingleView()
-            {
-                DataContext = _sp.GetService<MainViewModel>()
-            };
+            _hookedActivatableLifetime.Activated -= OnApplicationActivated;
+            _hookedActivatableLifetime.Deactivated -= OnApplicationDeactivated;
+        }
+
+        _hookedActivatableLifetime = activatableLifetime;
+        activatableLifetime.Activated += OnApplicationActivated;
+        activatableLifetime.Deactivated += OnApplicationDeactivated;
+    }
+
+    private void OnApplicationActivated(object? sender, ActivatedEventArgs e)
+    {
+        _connectivityService.Resume();
+        if (_ctuSessionAccessor.Current is not null)
+        {
+            _sessionHeartbeatService.Start();
         }
     }
 
-    private void LinkDesktopLifetime(IClassicDesktopStyleApplicationLifetime desktop)
+    private void OnApplicationDeactivated(object? sender, ActivatedEventArgs e)
     {
-        // Command flow: VM -> Controller -> AppStartup -> Avalonia
-        _controller.ShutdownRequested += () =>
-        {
-            Dispatcher.UIThread.Post(() => desktop.Shutdown());
-        };
-
-        // Exit flow: Avalonia -> AppStartup -> Controller (State Notifications)
-        desktop.Exit += (_, _) =>
-        {
-            _controller.NotifyStopping();
-            _shutdown.DisposeUiServices();
-            _controller.NotifyStopped();
-        };
+        _connectivityService.Pause();
+        _sessionHeartbeatService.Stop();
     }
 }

@@ -1,0 +1,233 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="vm:GradesViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="840"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:u="https://irihi.tech/ursa"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+    xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+    xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.Grades.ViewModels;assembly=CTUScheduler"
+    xmlns:local="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.Grades"
+    xmlns:components="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.Grades.Components"
+    x:DataType="vm:GradesViewModel"
+    x:CompileBindings="True"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.Grades.GradesView">
+
+    <rxui:ReactiveUserControl.Styles>
+        <Style Selector="TextBlock.KpiLabel">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource SubTextColor}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style Selector="TextBlock.KpiValue">
+            <Setter Property="FontFamily" Value="{StaticResource Ctu-Title-Font}" />
+            <Setter Property="FontSize" Value="21" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <!-- Responsive KPI Grid: 2x2 default (Compact) -> 4 columns (Medium / Expanded) -->
+        <Style Selector="Grid.KpiGrid > Border.kpi-1">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid.KpiGrid > Border.kpi-2">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid.KpiGrid > Border.kpi-3">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid.KpiGrid > Border.kpi-4">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+
+        <Style Selector="Grid.RootContainer.medium Grid.KpiGrid > Border.kpi-1, Grid.RootContainer.expanded Grid.KpiGrid > Border.kpi-1">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+        </Style>
+        <Style Selector="Grid.RootContainer.medium Grid.KpiGrid > Border.kpi-2, Grid.RootContainer.expanded Grid.KpiGrid > Border.kpi-2">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+        </Style>
+        <Style Selector="Grid.RootContainer.medium Grid.KpiGrid > Border.kpi-3, Grid.RootContainer.expanded Grid.KpiGrid > Border.kpi-3">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+        </Style>
+        <Style Selector="Grid.RootContainer.medium Grid.KpiGrid > Border.kpi-4, Grid.RootContainer.expanded Grid.KpiGrid > Border.kpi-4">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="3" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <Grid Classes="RootContainer">
+        <Interaction.Behaviors>
+            <sharedBehaviors:WindowSizeClassBehavior />
+        </Interaction.Behaviors>
+
+        <RefreshContainer PullDirection="TopToBottom"
+                          RefreshRequested="OnRefreshRequested">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="12"
+                            Margin="14,10,14,24">
+
+                    <!-- Sync timestamp & quick reload button -->
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding LastUpdatedDisplay, Mode=OneWay}"
+                                   Classes="mobile-caption"
+                                   VerticalAlignment="Center" />
+
+                        <Button Grid.Column="1"
+                                Classes="touch-icon-btn"
+                                Command="{Binding ReloadGradesCommand}"
+                                IsEnabled="{Binding !IsLoading, Mode=OneWay}"
+                                AutomationProperties.Name="Tải lại bảng điểm">
+                            <materialIcons:MaterialIcon Kind="Refresh"
+                                                        Width="20"
+                                                        Height="20"
+                                                        Foreground="{DynamicResource PrimaryBrush}" />
+                        </Button>
+                    </Grid>
+
+                    <!-- Compact 2x2 KPI Strip -->
+                    <Grid Classes="KpiGrid"
+                          ColumnDefinitions="*, *, *, *"
+                          RowDefinitions="Auto, Auto"
+                          ColumnSpacing="10"
+                          RowSpacing="10">
+                        <Border Classes="SurfaceCard kpi-1" Padding="12,10">
+                            <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="{Binding IsInitialLoading, Mode=OneWay}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="KpiLabel" Text="GPA tích lũy" />
+                                    <TextBlock Classes="KpiValue" Text="{Binding CumulativeGpaDisplay, Mode=OneWay}" />
+                                </StackPanel>
+                            </u:Skeleton>
+                        </Border>
+
+                        <Border Classes="SurfaceCard kpi-2" Padding="12,10">
+                            <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="{Binding IsInitialLoading, Mode=OneWay}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="KpiLabel" Text="Tín chỉ tích lũy" />
+                                    <TextBlock Classes="KpiValue" Text="{Binding TotalCreditsDisplay, Mode=OneWay}" />
+                                </StackPanel>
+                            </u:Skeleton>
+                        </Border>
+
+                        <Border Classes="SurfaceCard kpi-3" Padding="12,10">
+                            <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="{Binding IsInitialLoading, Mode=OneWay}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="KpiLabel" Text="ĐRL gần nhất" />
+                                    <TextBlock Classes="KpiValue" Text="{Binding ConductScoreDisplay, Mode=OneWay}" />
+                                </StackPanel>
+                            </u:Skeleton>
+                        </Border>
+
+                        <Border Classes="SurfaceCard kpi-4" Padding="12,10">
+                            <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="{Binding IsInitialLoading, Mode=OneWay}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="KpiLabel" Text="Môn đã có điểm" />
+                                    <TextBlock Classes="KpiValue" Text="{Binding GradedCourseCountDisplay, Mode=OneWay}" />
+                                </StackPanel>
+                            </u:Skeleton>
+                        </Border>
+                    </Grid>
+
+                    <!-- Initial Loading State -->
+                    <Border Classes="SurfaceCard"
+                            IsVisible="{Binding IsInitialLoading, Mode=OneWay}">
+                        <u:Skeleton IsLoading="{Binding IsInitialLoading, Mode=OneWay}" IsActive="{Binding IsInitialLoading, Mode=OneWay}">
+                            <StackPanel Spacing="12" MinHeight="200">
+                                <TextBlock Text="Đang tải dữ liệu bảng điểm..." Classes="mobile-subtitle" />
+                            </StackPanel>
+                        </u:Skeleton>
+                    </Border>
+
+                    <!-- Empty Transcript State -->
+                    <Border Classes="SurfaceCard"
+                            Padding="24"
+                            IsVisible="{Binding HasNoTranscriptData, Mode=OneWay}">
+                        <StackPanel Spacing="12" HorizontalAlignment="Center">
+                            <Border Width="52"
+                                    Height="52"
+                                    CornerRadius="26"
+                                    Background="{DynamicResource SurfaceTonalBrush}"
+                                    HorizontalAlignment="Center">
+                                <materialIcons:MaterialIcon Kind="SchoolOutline"
+                                                            Width="26"
+                                                            Height="26"
+                                                            Foreground="{DynamicResource PrimaryBrush}"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center" />
+                            </Border>
+
+                            <TextBlock Text="Chưa có dữ liệu bảng điểm"
+                                       Classes="mobile-title"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center" />
+
+                            <TextBlock Text="Hệ thống chưa ghi nhận học phần có điểm hoặc dữ liệu chưa được đồng bộ. Kéo xuống hoặc nhấn tải lại để thử lại."
+                                       Classes="mobile-subtitle"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center" />
+
+                            <Button Classes="mobile-primary-btn"
+                                    HorizontalAlignment="Center"
+                                    Command="{Binding ReloadGradesCommand}"
+                                    IsEnabled="{Binding !IsLoading, Mode=OneWay}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <materialIcons:MaterialIcon Kind="Refresh"
+                                                                Width="18"
+                                                                Height="18"
+                                                                Foreground="White" />
+                                    <TextBlock Text="Tải lại bảng điểm"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Main Tabs Content -->
+                    <StackPanel Spacing="12">
+                        <StackPanel.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="!IsInitialLoading" Mode="OneWay" />
+                                <Binding Path="!HasNoTranscriptData" Mode="OneWay" />
+                            </MultiBinding>
+                        </StackPanel.IsVisible>
+
+                        <controls:SegmentedBar UseEqualSegments="True"
+                                               ItemsSource="{x:Static local:GradesView.GradeTabs}"
+                                               SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}" />
+
+                        <ContentControl x:Name="ActiveTabHost"
+                                        HorizontalContentAlignment="Stretch"
+                                        VerticalContentAlignment="Stretch" />
+                    </StackPanel>
+
+                </StackPanel>
+            </ScrollViewer>
+        </RefreshContainer>
+    </Grid>
+</rxui:ReactiveUserControl>

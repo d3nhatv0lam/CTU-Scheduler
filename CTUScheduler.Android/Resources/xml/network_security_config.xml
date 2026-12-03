@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!--
+        Backward-compatibility trust anchor for Android 7-10 (API 24-29):
+        *.ctu.edu.vn chains to GlobalSign Root R46 (SHA-1: 53A2B04BCA6BD645E6398A8EC40DD2BF77C3A290,
+        valid until 2046-03-20), which is absent from the system CA store on Android <= 10.
+        Android 14+ updates root CAs automatically via Google Play System Update ("system").
+        Safe to remove once SupportedOSPlatformVersion is raised above API 29.
+    -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">ctu.edu.vn</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/globalsign_root_r46" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

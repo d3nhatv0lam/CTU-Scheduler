@@ -7,7 +7,6 @@ using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.AppServices.Abstractions;
-using CTUScheduler.AppServices.Services.UserSettingService;
 using CTUScheduler.Presentation.Base;
 using CTUScheduler.Presentation.Features.Updater.Models;
 using CTUScheduler.Presentation.Features.Updater.ViewModels;
@@ -26,7 +25,7 @@ public partial class SplashScreenViewModel : ViewModelBase, IDisposable, IReques
 {
     private readonly CompositeDisposable _disposables = new();
     private readonly IConnectivityService _connectivityService;
-    private readonly IUserSettingService _userSettingService;
+    private readonly IAppBootstrapService _appBootstrapService;
     private readonly IAppLifecycleService _appLifetime;
     private readonly CancellationTokenSource _localCts;
     private readonly IUserInteractionService _userInteractionService;
@@ -62,7 +61,7 @@ public partial class SplashScreenViewModel : ViewModelBase, IDisposable, IReques
 
     public SplashScreenViewModel(
         IConnectivityService connectivityService,
-        IUserSettingService userSettingService,
+        IAppBootstrapService appBootstrapService,
         IAppLifecycleService appLifetime,
         IUpdateService updateService,
         IUserInteractionService userInteractionService,
@@ -70,7 +69,7 @@ public partial class SplashScreenViewModel : ViewModelBase, IDisposable, IReques
         ILogger<SplashScreenViewModel> logger)
     {
         _connectivityService = connectivityService;
-        _userSettingService = userSettingService;
+        _appBootstrapService = appBootstrapService;
         _appLifetime = appLifetime;
         _updateService = updateService;
         _logger = logger;
@@ -163,7 +162,7 @@ public partial class SplashScreenViewModel : ViewModelBase, IDisposable, IReques
 
     private IObservable<Unit> InitializeUserServices()
     {
-        return Observable.FromAsync(async ct => { await _userSettingService.InitializeAsync(ct); });
+        return Observable.FromAsync(ct => _appBootstrapService.InitializeAsync(ct));
     }
 
     private async Task<UpdateOutcome> CheckApplicationUpdates(CancellationToken cancellationToken)

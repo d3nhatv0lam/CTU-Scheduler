@@ -1,5 +1,6 @@
 using System;
 using System.Reactive.Linq;
+using System.Threading.Tasks;
 using CTUScheduler.Presentation.Features.CrashReport.ViewModels;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using FluentAssertions;
@@ -60,46 +61,43 @@ public class CrashReportViewModelTests
     }
 
     [Fact]
-    public void MuteThisError_DefaultsToFalse_AndCanBeToggled()
-    {
-        // Act
-        var vm = new CrashReportViewModel(new Exception("test"), isFatal: false);
-
-        // Assert
-        vm.MuteThisError.Should().BeFalse();
-
-        // Act
-        vm.MuteThisError = true;
-
-        // Assert
-        vm.MuteThisError.Should().BeTrue();
-    }
-
-    [Fact]
-    public void RestartAppCommand_CallsAppLifecycleServiceRestart()
+    public async Task RestartAppCommand_CallsAppLifecycleServiceRestart()
     {
         // Arrange
         var appLifecycle = Substitute.For<IAppLifecycleService>();
         var vm = new CrashReportViewModel(new Exception("test"), isFatal: true, appLifecycle);
 
         // Act
-        vm.RestartAppCommand.Execute().Subscribe();
+        await vm.RestartAppCommand.Execute().FirstAsync();
 
         // Assert
         appLifecycle.Received(1).Restart();
     }
 
     [Fact]
-    public void CloseCommand_WhenFatal_CallsAppLifecycleServiceShutdown()
+    public async Task CloseCommand_WhenFatal_CallsAppLifecycleServiceShutdown()
     {
         // Arrange
         var appLifecycle = Substitute.For<IAppLifecycleService>();
         var vm = new CrashReportViewModel(new Exception("test"), isFatal: true, appLifecycle);
 
         // Act
-        vm.CloseCommand.Execute().Subscribe();
+        await vm.CloseCommand.Execute().FirstAsync();
 
         // Assert
         appLifecycle.Received(1).Shutdown();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CanRestartApp_ReflectsLifecycleServiceCapability(bool canRestart)
+    {
+        var appLifecycle = Substitute.For<IAppLifecycleService>();
+        appLifecycle.CanRestart.Returns(canRestart);
+
+        var vm = new CrashReportViewModel(new Exception("test"), isFatal: true, appLifecycle);
+
+        vm.CanRestartApp.Should().Be(canRestart);
     }
 }

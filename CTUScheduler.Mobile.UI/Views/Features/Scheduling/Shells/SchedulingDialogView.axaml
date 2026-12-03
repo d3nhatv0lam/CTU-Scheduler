@@ -1,0 +1,65 @@
+<rxui:ReactiveUserControl
+    x:TypeArguments="shellVms:SchedulingDialogViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignWidth="412"
+    d:DesignHeight="915"
+    xmlns:rxui="http://reactiveui.net"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+    xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+    xmlns:shellVms="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;assembly=CTUScheduler"
+    x:DataType="shellVms:SchedulingDialogViewModel"
+    x:CompileBindings="True"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Stretch"
+    x:Class="CTUScheduler.Mobile.UI.Views.Features.Scheduling.Shells.SchedulingDialogView">
+
+    <rxui:ReactiveUserControl.Styles>
+        <Style Selector="Border#DialogRoot.compact">
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Border#DialogRoot.medium, Border#DialogRoot.expanded">
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerHairlineBrush}" />
+        </Style>
+    </rxui:ReactiveUserControl.Styles>
+
+    <Border x:Name="DialogRoot"
+            Background="{DynamicResource BaseBackgroundColor}"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            ClipToBounds="True">
+        <Interaction.Behaviors>
+            <sharedBehaviors:WindowSizeClassBehavior />
+        </Interaction.Behaviors>
+
+        <Grid RowDefinitions="Auto, *">
+            <controls:AdaptiveTopBar Grid.Row="0"
+                                     Title="Tạo thời khóa biểu"
+                                     Subtitle="Chọn phương thức lập lịch"
+                                     IsVisible="{Binding IsSelectionMode, Mode=OneWay}">
+                <controls:AdaptiveTopBar.TrailingContent>
+                    <Button Classes="touch-icon-btn"
+                            Command="{Binding CloseDialogCommand}"
+                            AutomationProperties.Name="Đóng hộp thoại lập lịch">
+                        <materialIcons:MaterialIcon Kind="Close"
+                                                    Width="22"
+                                                    Height="22" />
+                    </Button>
+                </controls:AdaptiveTopBar.TrailingContent>
+            </controls:AdaptiveTopBar>
+
+            <rxui:RoutedViewHost Grid.Row="1"
+                                 x:Name="DialogRoutedViewHost"
+                                 Router="{Binding Router, Mode=OneWay}"
+                                 HorizontalContentAlignment="Stretch"
+                                 VerticalContentAlignment="Stretch" />
+        </Grid>
+    </Border>
+</rxui:ReactiveUserControl>
