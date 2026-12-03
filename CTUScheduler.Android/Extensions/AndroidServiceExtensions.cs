@@ -8,8 +8,11 @@ namespace CTUScheduler.Android.Extensions;
 
 public static class AndroidServiceExtensions
 {
-    public static IServiceCollection AddAndroidHeadServices(this IServiceCollection services)
+    public static IServiceCollection AddAndroidHeadServices(
+        this IServiceCollection services,
+        IAndroidDocumentSaveLauncher documentSaveLauncher)
     {
+        services.AddSingleton(documentSaveLauncher);
         services.AddSingleton<IExternalLauncherService, AndroidExternalLauncherService>();
         services.AddSingleton<IFileExportService, AndroidFileExportService>();
         services.AddSingleton<ICrashReportPresenter, AndroidCrashReportPresenter>();

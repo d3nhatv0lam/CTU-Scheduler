@@ -31,7 +31,10 @@ namespace CTUScheduler.Android;
 public sealed class MainApplication : AvaloniaAndroidApplication<App>
 {
     private IServiceProvider? _serviceProvider;
+    private readonly AndroidDocumentSaveLauncher _documentSaveLauncher = new();
     private static bool _globalHandlersAttached;
+
+    internal AndroidDocumentSaveLauncher DocumentSaveLauncher => _documentSaveLauncher;
 
     public MainApplication(IntPtr javaReference, JniHandleOwnership transfer)
         : base(javaReference, transfer)
@@ -99,7 +102,7 @@ public sealed class MainApplication : AvaloniaAndroidApplication<App>
             });
     }
 
-    private static void ConfigureServices(IServiceCollection services)
+    private void ConfigureServices(IServiceCollection services)
     {
         services.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: false));
 
@@ -109,7 +112,7 @@ public sealed class MainApplication : AvaloniaAndroidApplication<App>
         services.AddApplicationServices();
         services.AddSharedPresentationServices();
         services.AddMobileUiViews();
-        services.AddAndroidHeadServices();
+        services.AddAndroidHeadServices(_documentSaveLauncher);
     }
 
     private static void AttachGlobalExceptionHandlers()
