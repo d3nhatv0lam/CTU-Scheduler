@@ -32,6 +32,11 @@ public class LegacyAuthClientTests
             => Task.FromResult(handler(request));
     }
 
+    private sealed class DelegateCtuHttpHandlerFactory(Func<CookieContainer?, HttpMessageHandler> create) : ICtuHttpHandlerFactory
+    {
+        public HttpMessageHandler CreateHandler(CookieContainer? cookieContainer = null) => create(cookieContainer);
+    }
+
     [Fact]
     public async Task PingAuthServerAsync_WhenCaptchaPageReturned_ReturnsCaptchaBlocked()
     {
@@ -95,11 +100,11 @@ public class LegacyAuthClientTests
         var client = new LegacyAuthClient(
             pingClient,
             NullLogger<LegacyAuthClient>.Instance,
-            _ => new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+            DefaultHttpOptions,
+            new DelegateCtuHttpHandlerFactory(_ => new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(captchaHtml, Encoding.UTF8, "text/html")
-            }),
-            DefaultHttpOptions);
+            })));
 
         var act = () => client.AuthenticateAsync("B2000001", "secret");
 
@@ -133,15 +138,15 @@ public class LegacyAuthClientTests
         var client = new LegacyAuthClient(
             pingClient,
             NullLogger<LegacyAuthClient>.Instance,
-            _ => new StubHttpMessageHandler(req =>
+            DefaultHttpOptions,
+            new DelegateCtuHttpHandlerFactory(_ => new StubHttpMessageHandler(req =>
             {
                 requests.Add(req.RequestUri);
                 return new HttpResponseMessage(HttpStatusCode.OK)
                 {
                     Content = new StringContent(invalidHtml, Encoding.UTF8, "text/html")
                 };
-            }),
-            DefaultHttpOptions);
+            })));
 
         var act = () => client.AuthenticateAsync("B2303830", "wrong-pass");
 
@@ -193,13 +198,14 @@ public class LegacyAuthClientTests
         var client = new LegacyAuthClient(
             pingClient,
             NullLogger<LegacyAuthClient>.Instance,
-            cookies => new StubHttpMessageHandler(req =>
+            DefaultHttpOptions,
+            new DelegateCtuHttpHandlerFactory(cookies => new StubHttpMessageHandler(req =>
             {
                 requests.Add((req.Method, req.RequestUri));
 
                 if (req.RequestUri == HtqlEndpoints.LegacyLogin)
                 {
-                    cookies.Add(new Cookie("PHPSESSID", "php-sess-1", "/", HtqlEndpoints.LegacyLogin.Host));
+                    cookies!.Add(new Cookie("PHPSESSID", "php-sess-1", "/", HtqlEndpoints.LegacyLogin.Host));
                     return new HttpResponseMessage(HttpStatusCode.OK)
                     {
                         Content = new StringContent("<html><body>OK</body></html>", Encoding.UTF8, "text/html")
@@ -216,7 +222,7 @@ public class LegacyAuthClientTests
 
                 if (req.RequestUri == DkmhEndpoints.Login)
                 {
-                    cookies.Add(DkmhEndpoints.BaseDomain, new Cookie("access_token", testJwt));
+                    cookies!.Add(DkmhEndpoints.BaseDomain, new Cookie("access_token", testJwt));
                     return new HttpResponseMessage(HttpStatusCode.OK)
                     {
                         Content = new StringContent("<html><body>OK</body></html>", Encoding.UTF8, "text/html")
@@ -224,8 +230,7 @@ public class LegacyAuthClientTests
                 }
 
                 return new HttpResponseMessage(HttpStatusCode.NotFound);
-            }),
-            DefaultHttpOptions);
+            })));
 
         var session = await client.AuthenticateAsync("B2303830", "secret");
 
@@ -246,11 +251,12 @@ public class LegacyAuthClientTests
         var client = new LegacyAuthClient(
             pingClient,
             NullLogger<LegacyAuthClient>.Instance,
-            cookies => new StubHttpMessageHandler(req =>
+            DefaultHttpOptions,
+            new DelegateCtuHttpHandlerFactory(cookies => new StubHttpMessageHandler(req =>
             {
                 if (req.RequestUri == HtqlEndpoints.LegacyLogin)
                 {
-                    cookies.Add(new Cookie("PHPSESSID", "php-sess-1", "/", HtqlEndpoints.LegacyLogin.Host));
+                    cookies!.Add(new Cookie("PHPSESSID", "php-sess-1", "/", HtqlEndpoints.LegacyLogin.Host));
                     return new HttpResponseMessage(HttpStatusCode.OK)
                     {
                         Content = new StringContent("<html><body>OK</body></html>", Encoding.UTF8, "text/html")
@@ -264,7 +270,7 @@ public class LegacyAuthClientTests
 
                 if (req.RequestUri == DkmhEndpoints.Login)
                 {
-                    cookies.Add(DkmhEndpoints.BaseDomain, new Cookie("access_token", testJwt));
+                    cookies!.Add(DkmhEndpoints.BaseDomain, new Cookie("access_token", testJwt));
                     return new HttpResponseMessage(HttpStatusCode.OK)
                     {
                         Content = new StringContent("<html><body>OK</body></html>", Encoding.UTF8, "text/html")
@@ -272,8 +278,7 @@ public class LegacyAuthClientTests
                 }
 
                 return new HttpResponseMessage(HttpStatusCode.NotFound);
-            }),
-            DefaultHttpOptions);
+            })));
 
         var session = await client.AuthenticateAsync("B2303830", "secret");
 
@@ -289,7 +294,8 @@ public class LegacyAuthClientTests
         var client = new LegacyAuthClient(
             pingClient,
             NullLogger<LegacyAuthClient>.Instance,
-            _ => new StubHttpMessageHandler(req =>
+            DefaultHttpOptions,
+            new DelegateCtuHttpHandlerFactory(_ => new StubHttpMessageHandler(req =>
             {
                 if (req.RequestUri == HtqlEndpoints.StudentHome)
                 {
@@ -303,8 +309,7 @@ public class LegacyAuthClientTests
                 {
                     Content = new StringContent("<html><body>OK</body></html>", Encoding.UTF8, "text/html")
                 };
-            }),
-            DefaultHttpOptions);
+            })));
 
         var act = () => client.AuthenticateAsync("B2303830", "secret");
 
@@ -333,6 +338,57 @@ public class LegacyAuthClientTests
         requests.Should().Equal(
             (HttpMethod.Post, HtqlEndpoints.SsoAuth),
             (HttpMethod.Get, HtqlEndpoints.StudentHome));
+    }
+
+    [Fact]
+    public async Task AuthClient_AuthenticateAsync_UsesInjectedHttpHandlerFactory()
+    {
+        CookieContainer? receivedCookies = null;
+        var handlerFactory = Substitute.For<ICtuHttpHandlerFactory>();
+        handlerFactory.CreateHandler(Arg.Any<CookieContainer?>())
+            .Returns(call =>
+            {
+                receivedCookies = call.Arg<CookieContainer?>();
+                return new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+            });
+
+        var client = new AuthClient(
+            Substitute.For<IHttpClientFactory>(),
+            new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK))),
+            NullLogger<AuthClient>.Instance,
+            DefaultHttpOptions,
+            handlerFactory);
+
+        var act = () => client.AuthenticateAsync("B2303830", "secret");
+
+        await act.Should().ThrowAsync<HttpRequestException>();
+        handlerFactory.Received(1).CreateHandler(Arg.Any<CookieContainer?>());
+        receivedCookies.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task LegacyAuthClient_AuthenticateAsync_UsesInjectedHttpHandlerFactory()
+    {
+        CookieContainer? receivedCookies = null;
+        var handlerFactory = Substitute.For<ICtuHttpHandlerFactory>();
+        handlerFactory.CreateHandler(Arg.Any<CookieContainer?>())
+            .Returns(call =>
+            {
+                receivedCookies = call.Arg<CookieContainer?>();
+                return new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+            });
+
+        var client = new LegacyAuthClient(
+            new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK))),
+            NullLogger<LegacyAuthClient>.Instance,
+            DefaultHttpOptions,
+            handlerFactory);
+
+        var act = () => client.AuthenticateAsync("B2303830", "secret");
+
+        await act.Should().ThrowAsync<HttpRequestException>();
+        handlerFactory.Received(1).CreateHandler(Arg.Any<CookieContainer?>());
+        receivedCookies.Should().NotBeNull();
     }
 
     private static string CreateTestJwt(string studentId)

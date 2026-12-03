@@ -13,6 +13,7 @@ using CTUScheduler.Infrastructure.Sites.CTU.Abstractions;
 using CTUScheduler.Infrastructure.Sites.CTU.Clients;
 using CTUScheduler.Infrastructure.Sites.CTU.Parsers;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace CTUScheduler.Infrastructure.Extensions;
@@ -35,7 +36,7 @@ public static class ServiceCollectionExtensions
         }).AddSingleton<IUserPreferencesRepository, UserPreferencesRepository>();
 
         // --- CTU HTTP Configuration ---
-        services.AddSingleton<ICtuHttpHandlerFactory, DefaultCtuHttpHandlerFactory>();
+        services.TryAddSingleton<ICtuHttpHandlerFactory, DefaultCtuHttpHandlerFactory>();
         services.Configure<CtuHttpClientOptions>(_ => { });
         services.AddHttpClient(CtuHttpClientOptions.AnonymousClientName)
             .ConfigureHttpClient((sp, client) =>
