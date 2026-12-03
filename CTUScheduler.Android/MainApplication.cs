@@ -4,22 +4,18 @@ using System.Threading.Tasks;
 using Android.Runtime;
 using Avalonia;
 using Avalonia.Android;
-using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml.Styling;
 using CTUScheduler.Android.Configs;
 using CTUScheduler.Android.Extensions;
-using CTUScheduler.Android.Services;
 using CTUScheduler.AppServices.Extensions;
 using CTUScheduler.Infrastructure.Extensions;
 using CTUScheduler.Mobile.UI.Extensions;
+using CTUScheduler.Mobile.UI.Services.CrashReport;
 using CTUScheduler.Mobile.UI.Templates;
 using CTUScheduler.Presentation.Extensions;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.ApplicationStartup;
 using CTUScheduler.Presentation.Services.CrashReport;
-using CTUScheduler.Presentation.Services.Navigation;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI.Avalonia.Splat;
 using Serilog;
@@ -31,10 +27,7 @@ namespace CTUScheduler.Android;
 public sealed class MainApplication : AvaloniaAndroidApplication<App>
 {
     private IServiceProvider? _serviceProvider;
-    private readonly AndroidDocumentSaveLauncher _documentSaveLauncher = new();
     private static bool _globalHandlersAttached;
-
-    internal AndroidDocumentSaveLauncher DocumentSaveLauncher => _documentSaveLauncher;
 
     public MainApplication(IntPtr javaReference, JniHandleOwnership transfer)
         : base(javaReference, transfer)
@@ -44,7 +37,7 @@ public sealed class MainApplication : AvaloniaAndroidApplication<App>
     public override void OnCreate()
     {
         AndroidLoggingConfig.Init();
-        CrashReporter.EmergencyPresenter = new AndroidCrashReportPresenter();
+        CrashReporter.EmergencyPresenter = new MobileCrashReportPresenter();
         AttachGlobalExceptionHandlers();
 
         base.OnCreate();
@@ -86,19 +79,7 @@ public sealed class MainApplication : AvaloniaAndroidApplication<App>
                 app.Styles.Add(new StyleInclude(androidThemeUri) { Source = androidThemeUri });
 
                 app.DataTemplates.Add(serviceProvider.GetRequiredService<MobileLayoutTemplate>());
-
-                var innerStartup = serviceProvider.GetRequiredService<IAppStartup>();
-                var backCoordinator = serviceProvider.GetRequiredService<IBackNavigationCoordinator>();
-
-                if (app.ApplicationLifetime is ISingleViewApplicationLifetime { MainView: not null } singleView)
-                {
-                    app.Startup = innerStartup;
-                    HookSingleViewBackNavigation(singleView, backCoordinator);
-                }
-                else
-                {
-                    app.Startup = new BackNavigationAppStartup(innerStartup, backCoordinator);
-                }
+                app.Startup = serviceProvider.GetRequiredService<IAppStartup>();
             });
     }
 
@@ -112,7 +93,7 @@ public sealed class MainApplication : AvaloniaAndroidApplication<App>
         services.AddApplicationServices();
         services.AddSharedPresentationServices();
         services.AddMobileUiViews();
-        services.AddAndroidHeadServices(_documentSaveLauncher);
+        services.AddAndroidHeadServices();
     }
 
     private static void AttachGlobalExceptionHandlers()
@@ -144,73 +125,5 @@ public sealed class MainApplication : AvaloniaAndroidApplication<App>
             logger.Fatal(args.Exception, "APP CRASH: Unhandled Android Runtime Exception");
             CrashReporter.Show(args.Exception, isFatal: true);
         };
-    }
-
-    private static void HookSingleViewBackNavigation(
-        ISingleViewApplicationLifetime singleView,
-        IBackNavigationCoordinator backCoordinator)
-    {
-        var mainView = singleView.MainView;
-        if (mainView is null)
-            return;
-
-        TopLevel? hookedTopLevel = null;
-
-        void OnBackRequested(object? sender, RoutedEventArgs e)
-        {
-            if (backCoordinator.HandleBackRequest())
-            {
-                e.Handled = true;
-            }
-        }
-
-        void AttachTopLevel()
-        {
-            var topLevel = TopLevel.GetTopLevel(mainView);
-            if (topLevel is null || ReferenceEquals(hookedTopLevel, topLevel))
-                return;
-
-            DetachTopLevel();
-            hookedTopLevel = topLevel;
-            hookedTopLevel.BackRequested += OnBackRequested;
-        }
-
-        void DetachTopLevel()
-        {
-            if (hookedTopLevel is null)
-                return;
-
-            hookedTopLevel.BackRequested -= OnBackRequested;
-            hookedTopLevel = null;
-        }
-
-        mainView.AttachedToVisualTree += (_, _) => AttachTopLevel();
-        mainView.DetachedFromVisualTree += (_, _) => DetachTopLevel();
-
-        AttachTopLevel();
-    }
-
-    private sealed class BackNavigationAppStartup : IAppStartup
-    {
-        private readonly IAppStartup _inner;
-        private readonly IBackNavigationCoordinator _backCoordinator;
-
-        public BackNavigationAppStartup(
-            IAppStartup inner,
-            IBackNavigationCoordinator backCoordinator)
-        {
-            _inner = inner;
-            _backCoordinator = backCoordinator;
-        }
-
-        public void Initialize(IApplicationLifetime lifetime)
-        {
-            _inner.Initialize(lifetime);
-
-            if (lifetime is ISingleViewApplicationLifetime singleView)
-            {
-                HookSingleViewBackNavigation(singleView, _backCoordinator);
-            }
-        }
     }
 }

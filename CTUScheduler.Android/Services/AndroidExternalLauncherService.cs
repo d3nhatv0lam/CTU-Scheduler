@@ -7,10 +7,7 @@ using Microsoft.Extensions.Logging;
 using AndroidActivityFlags = global::Android.Content.ActivityFlags;
 using AndroidActivityNotFoundException = global::Android.Content.ActivityNotFoundException;
 using AndroidApplication = global::Android.App.Application;
-using AndroidClipData = global::Android.Content.ClipData;
-using AndroidFileProvider = AndroidX.Core.Content.FileProvider;
 using AndroidIntent = global::Android.Content.Intent;
-using JavaFile = Java.IO.File;
 
 namespace CTUScheduler.Android.Services;
 
@@ -40,16 +37,16 @@ public sealed class AndroidExternalLauncherService : AvaloniaExternalLauncherSer
         try
         {
             var context = AndroidApplication.Context;
-            var shareablePath = EnsureShareableCachePath(context, filePath);
-            var authority = $"{context.PackageName}.fileprovider";
-            using var javaFile = new JavaFile(shareablePath);
-            var uri = AndroidFileProvider.GetUriForFile(context, authority, javaFile);
+            var shareablePath = AndroidFileShareHelper.EnsureShareableCachePath(context, filePath);
+            var uri = AndroidFileShareHelper.GetContentUri(context, shareablePath);
             var mimeType = GetMimeType(shareablePath);
 
             if (IsLogOrTextFile(shareablePath))
             {
-                ShareFileWithChooser(context, uri, mimeType, "Chia sẻ tệp nhật ký");
-                return Task.FromResult(true);
+                var chooserTitle = Path.GetExtension(shareablePath).Equals(".log", StringComparison.OrdinalIgnoreCase)
+                    ? "Chia sẻ tệp nhật ký"
+                    : "Chia sẻ tệp";
+                return Task.FromResult(AndroidFileShareHelper.ShareFileWithChooser(context, uri, mimeType, chooserTitle));
             }
 
             try
@@ -62,8 +59,7 @@ public sealed class AndroidExternalLauncherService : AvaloniaExternalLauncherSer
             }
             catch (AndroidActivityNotFoundException)
             {
-                ShareFileWithChooser(context, uri, mimeType, "Chia sẻ tệp");
-                return Task.FromResult(true);
+                return Task.FromResult(AndroidFileShareHelper.ShareFileWithChooser(context, uri, mimeType, "Chia sẻ tệp"));
             }
         }
         catch (AndroidActivityNotFoundException ex)
@@ -75,60 +71,6 @@ public sealed class AndroidExternalLauncherService : AvaloniaExternalLauncherSer
         {
             _logger.LogWarning(ex, "Failed to open local file on Android: {FilePath}", filePath);
             return Task.FromResult(false);
-        }
-    }
-
-    private static string EnsureShareableCachePath(global::Android.Content.Context context, string sourcePath)
-    {
-        var cacheRoot = context.CacheDir!.AbsolutePath;
-        var exportsDir = Path.Combine(cacheRoot, "exports");
-        if (!Directory.Exists(exportsDir))
-        {
-            Directory.CreateDirectory(exportsDir);
-        }
-
-        var normalizedSource = Path.GetFullPath(sourcePath);
-        var normalizedExports = Path.GetFullPath(exportsDir);
-        if (normalizedSource.StartsWith(normalizedExports + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-        {
-            return normalizedSource;
-        }
-
-        var fileName = Path.GetFileName(normalizedSource);
-        if (string.IsNullOrWhiteSpace(fileName))
-        {
-            fileName = $"shared_{DateTime.UtcNow:yyyyMMdd_HHmmss}.txt";
-        }
-
-        var destinationPath = Path.Combine(exportsDir, fileName);
-        using var sourceStream = new FileStream(normalizedSource, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        using var destStream = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None);
-        sourceStream.CopyTo(destStream);
-        return destinationPath;
-    }
-
-    private static void ShareFileWithChooser(
-        global::Android.Content.Context context,
-        global::Android.Net.Uri? contentUri,
-        string mimeType,
-        string chooserTitle)
-    {
-        using var sendIntent = new AndroidIntent(AndroidIntent.ActionSend);
-        sendIntent.SetType(mimeType);
-        sendIntent.PutExtra(AndroidIntent.ExtraStream, contentUri);
-        sendIntent.ClipData = AndroidClipData.NewRawUri((string?)null, contentUri);
-        sendIntent.AddFlags(AndroidActivityFlags.GrantReadUriPermission);
-
-        using var chooserIntent = AndroidIntent.CreateChooser(sendIntent, chooserTitle);
-        if (chooserIntent is not null)
-        {
-            chooserIntent.AddFlags(AndroidActivityFlags.NewTask);
-            context.StartActivity(chooserIntent);
-        }
-        else
-        {
-            sendIntent.AddFlags(AndroidActivityFlags.NewTask);
-            context.StartActivity(sendIntent);
         }
     }
 
@@ -146,6 +88,7 @@ public sealed class AndroidExternalLauncherService : AvaloniaExternalLauncherSer
             ".pdf" => "application/pdf",
             ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             ".png" => "image/png",
+            ".json" => "application/json",
             ".txt" or ".log" => "text/plain",
             _ => "*/*"
         };

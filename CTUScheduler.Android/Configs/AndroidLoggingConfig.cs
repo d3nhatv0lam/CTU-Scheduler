@@ -53,12 +53,4 @@ public static class AndroidLoggingConfig
         headerLogger.Information("Time: {Now:yyyy-MM-dd HH:mm:ss}", DateTime.Now);
         headerLogger.Information(separator);
     }
-
-    public static void CloseAndFlush()
-    {
-        Log.ForContext("ShortTypeName", "Host")
-            .Information("================= LOG END =================");
-        Log.CloseAndFlush();
-        _initialized = false;
-    }
 }
