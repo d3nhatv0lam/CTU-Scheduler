@@ -11,6 +11,7 @@
     xmlns:u="https://irihi.tech/ursa"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+    xmlns:sharedControls="clr-namespace:CTUScheduler.Presentation.Shared.Controls;assembly=CTUScheduler"
     xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
     xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.Grades.ViewModels;assembly=CTUScheduler"
     xmlns:local="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.Grades"
@@ -98,16 +99,17 @@
                                    Classes="mobile-caption"
                                    VerticalAlignment="Center" />
 
-                        <Button Grid.Column="1"
-                                Classes="touch-icon-btn"
-                                Command="{Binding ReloadGradesCommand}"
-                                IsEnabled="{Binding !IsLoading, Mode=OneWay}"
-                                AutomationProperties.Name="Tải lại bảng điểm">
+                        <sharedControls:CooldownButton Grid.Column="1"
+                                                       Classes="touch-icon-btn"
+                                                       Command="{Binding ReloadGradesCommand}"
+                                                       IsLoading="{Binding IsLoading, Mode=OneWay}"
+                                                       Foreground="{DynamicResource PrimaryBrush}"
+                                                       AutomationProperties.Name="Tải lại bảng điểm">
                             <materialIcons:MaterialIcon Kind="Refresh"
                                                         Width="20"
                                                         Height="20"
                                                         Foreground="{DynamicResource PrimaryBrush}" />
-                        </Button>
+                        </sharedControls:CooldownButton>
                     </Grid>
 
                     <!-- Compact 2x2 KPI Strip -->

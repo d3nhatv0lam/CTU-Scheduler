@@ -11,6 +11,7 @@
     xmlns:u="https://irihi.tech/ursa"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+    xmlns:sharedControls="clr-namespace:CTUScheduler.Presentation.Shared.Controls;assembly=CTUScheduler"
     xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.Home.ViewModels;assembly=CTUScheduler"
     xmlns:model="clr-namespace:CTUScheduler.Core.Models.Academic.Curriculum.Registration;assembly=CTUScheduler"
     xmlns:plannedCourse="clr-namespace:CTUScheduler.Core.Models.Academic.Curriculum.CourseData;assembly=CTUScheduler"
@@ -142,15 +143,16 @@
                                            Classes="SectionTitle"
                                            Text="Thông tin đợt đăng ký"
                                            VerticalAlignment="Center" />
-                                <Button Grid.Column="1"
-                                        Classes="touch-icon-btn"
-                                        Command="{Binding SyncSessionCommand}"
-                                        AutomationProperties.Name="Đồng bộ lại thông tin trang chủ">
+                                <sharedControls:CooldownButton Grid.Column="1"
+                                                               Classes="touch-icon-btn"
+                                                               Command="{Binding SyncSessionCommand}"
+                                                               Foreground="{DynamicResource PrimaryBrush}"
+                                                               AutomationProperties.Name="Đồng bộ lại thông tin trang chủ">
                                     <materialIcons:MaterialIcon Kind="Refresh"
                                                                 Width="20"
                                                                 Height="20"
                                                                 Foreground="{DynamicResource PrimaryBrush}" />
-                                </Button>
+                                </sharedControls:CooldownButton>
                             </Grid>
 
                             <u:Skeleton IsLoading="{Binding IsLoadingRegistrationInfo, Mode=OneWay}"
@@ -568,15 +570,16 @@
                                            Text="Danh sách môn dự kiến trong kế hoạch học tập" />
                             </StackPanel>
 
-                            <Button Grid.Column="1"
-                                    Classes="touch-icon-btn"
-                                    Command="{Binding LoadPlannedCoursesCommand}"
-                                    AutomationProperties.Name="Tải lại danh sách học phần theo KHHT">
+                            <sharedControls:CooldownButton Grid.Column="1"
+                                                           Classes="touch-icon-btn"
+                                                           Command="{Binding LoadPlannedCoursesCommand}"
+                                                           Foreground="{DynamicResource PrimaryBrush}"
+                                                           AutomationProperties.Name="Tải lại danh sách học phần theo KHHT">
                                 <materialIcons:MaterialIcon Kind="Refresh"
                                                             Width="20"
                                                             Height="20"
                                                             Foreground="{DynamicResource PrimaryBrush}" />
-                            </Button>
+                            </sharedControls:CooldownButton>
                         </Grid>
 
                         <u:Skeleton IsLoading="{Binding IsLoadingPlannedCourses, Mode=OneWay}"

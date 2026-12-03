@@ -5,7 +5,7 @@
         xmlns:u="https://irihi.tech/ursa">
 
     <!-- ================= APPLE HIG TOUCH TARGET FLOOR (44pt) ================= -->
-    <Style Selector="Button.touch-icon-btn">
+    <Style Selector=":is(Button).touch-icon-btn">
         <Setter Property="MinWidth" Value="44" />
         <Setter Property="MinHeight" Value="44" />
         <Setter Property="CornerRadius" Value="22" />

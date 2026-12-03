@@ -1,0 +1,127 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:CTUScheduler.Presentation.Shared.Controls">
+
+    <ControlTheme x:Key="{x:Type controls:CooldownButton}"
+                  TargetType="controls:CooldownButton"
+                  BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Foreground" Duration="0:0:0.2" />
+                <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="PART_RootBorder"
+                        Background="{TemplateBinding Background}"
+                        BackgroundSizing="{TemplateBinding BackgroundSizing}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <Border.Transitions>
+                        <Transitions>
+                            <BrushTransition Property="Background" Duration="0:0:0.2" />
+                            <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                        </Transitions>
+                    </Border.Transitions>
+                    <Panel>
+                        <ContentPresenter x:Name="PART_InnerContent"
+                                          Margin="{TemplateBinding Padding}"
+                                          Background="Transparent"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          RecognizesAccessKey="True" />
+
+                        <!-- Loading ring overlay (outside Padding so button height never shifts) -->
+                        <Panel x:Name="PART_LoadingOverlay"
+                               Width="20"
+                               Height="20"
+                               IsHitTestVisible="False"
+                               IsVisible="False"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center">
+                            <Ellipse Stroke="{TemplateBinding Foreground}"
+                                     StrokeThickness="2"
+                                     Opacity="0.2" />
+                            <Arc x:Name="PART_LoadingArc"
+                                 StartAngle="-90"
+                                 SweepAngle="250"
+                                 Stroke="{TemplateBinding Foreground}"
+                                 StrokeThickness="2"
+                                 StrokeLineCap="Round"
+                                 RenderTransformOrigin="50%,50%">
+                                <Arc.RenderTransform>
+                                    <RotateTransform Angle="0" />
+                                </Arc.RenderTransform>
+                            </Arc>
+                        </Panel>
+
+                        <!-- Cooldown countdown overlay (thin 2px ring + centered seconds) -->
+                        <Panel x:Name="PART_CooldownOverlay"
+                               Width="22"
+                               Height="22"
+                               IsHitTestVisible="False"
+                               IsVisible="False"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center">
+                            <Ellipse Stroke="{TemplateBinding Foreground}"
+                                     StrokeThickness="2"
+                                     Opacity="0.2" />
+                            <Arc x:Name="PART_CooldownArc"
+                                 StartAngle="-90"
+                                 SweepAngle="360"
+                                 Stroke="{TemplateBinding Foreground}"
+                                 StrokeThickness="2"
+                                 StrokeLineCap="Round" />
+                            <TextBlock x:Name="PART_Seconds"
+                                       Text="{TemplateBinding RemainingSeconds}"
+                                       FontSize="10.5"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Foreground="{TemplateBinding Foreground}" />
+                        </Panel>
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:loading">
+            <Setter Property="Cursor" Value="Wait" />
+        </Style>
+        <Style Selector="^:loading /template/ ContentPresenter#PART_InnerContent">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="^:loading /template/ Panel#PART_LoadingOverlay">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:loading /template/ Arc#PART_LoadingArc">
+            <Style.Animations>
+                <Animation Duration="0:0:0.9" IterationCount="INFINITE">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="RotateTransform.Angle" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="RotateTransform.Angle" Value="360" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <Style Selector="^:cooldown">
+            <Setter Property="Opacity" Value="0.72" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="^:cooldown /template/ ContentPresenter#PART_InnerContent">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="^:cooldown /template/ Panel#PART_CooldownOverlay">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>
