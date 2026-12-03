@@ -36,12 +36,12 @@ internal sealed class LegacyAuthClient : IAuthClient
     public LegacyAuthClient(
         HttpClient pingHttpClient,
         ILogger<LegacyAuthClient> logger,
-        IOptions<CtuHttpClientOptions>? httpOptions = null,
-        ICtuHttpHandlerFactory? handlerFactory = null)
+        IOptions<CtuHttpClientOptions> httpOptions,
+        ICtuHttpHandlerFactory handlerFactory)
         : this(
             pingHttpClient,
             logger,
-            cookies => (handlerFactory ?? new DefaultCtuHttpHandlerFactory()).CreateHandler(cookies),
+            (handlerFactory ?? throw new ArgumentNullException(nameof(handlerFactory))).CreateHandler,
             httpOptions)
     {
     }
@@ -50,12 +50,17 @@ internal sealed class LegacyAuthClient : IAuthClient
         HttpClient pingHttpClient,
         ILogger<LegacyAuthClient> logger,
         Func<CookieContainer, HttpMessageHandler> authHandlerFactory,
-        IOptions<CtuHttpClientOptions>? httpOptions = null)
+        IOptions<CtuHttpClientOptions> httpOptions)
     {
+        ArgumentNullException.ThrowIfNull(pingHttpClient);
+        ArgumentNullException.ThrowIfNull(logger);
+        ArgumentNullException.ThrowIfNull(authHandlerFactory);
+        ArgumentNullException.ThrowIfNull(httpOptions);
+
         _pingHttpClient = pingHttpClient;
         _logger = logger;
         _authHandlerFactory = authHandlerFactory;
-        _httpOptions = httpOptions?.Value ?? new CtuHttpClientOptions();
+        _httpOptions = httpOptions.Value;
     }
 
     public async Task<AuthServerStatus> PingAuthServerAsync(CancellationToken cancellationToken = default)

@@ -11,10 +11,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.Core.Exceptions;
 using CTUScheduler.Core.Networking;
+using CTUScheduler.Infrastructure.Services.Network;
 using CTUScheduler.Infrastructure.Sites.CTU.Clients;
 using CTUScheduler.Infrastructure.Sites.CTU.Models.Auth;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using NSubstitute;
 using Xunit;
 
@@ -22,6 +24,8 @@ namespace CTUScheduler.Tests.Infrastructure.Sites.CTU;
 
 public class LegacyAuthClientTests
 {
+    private static readonly IOptions<CtuHttpClientOptions> DefaultHttpOptions = Options.Create(new CtuHttpClientOptions());
+    private static readonly ICtuHttpHandlerFactory DefaultHandlerFactory = new DefaultCtuHttpHandlerFactory();
     private sealed class StubHttpMessageHandler(Func<HttpRequestMessage, HttpResponseMessage> handler) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -45,7 +49,7 @@ public class LegacyAuthClientTests
         {
             Content = new StringContent(captchaHtml, Encoding.UTF8, "text/html")
         });
-        var client = new LegacyAuthClient(new HttpClient(handler), NullLogger<LegacyAuthClient>.Instance);
+        var client = new LegacyAuthClient(new HttpClient(handler), NullLogger<LegacyAuthClient>.Instance, DefaultHttpOptions, DefaultHandlerFactory);
 
         var status = await client.PingAuthServerAsync();
 
@@ -60,7 +64,7 @@ public class LegacyAuthClientTests
         {
             Content = new StringContent(redirectHtml, Encoding.UTF8, "text/html")
         });
-        var client = new LegacyAuthClient(new HttpClient(handler), NullLogger<LegacyAuthClient>.Instance);
+        var client = new LegacyAuthClient(new HttpClient(handler), NullLogger<LegacyAuthClient>.Instance, DefaultHttpOptions, DefaultHandlerFactory);
 
         var status = await client.PingAuthServerAsync();
 
@@ -76,7 +80,7 @@ public class LegacyAuthClientTests
         AuthServerStatus expected)
     {
         var handler = new StubHttpMessageHandler(_ => new HttpResponseMessage(httpStatus));
-        var client = new LegacyAuthClient(new HttpClient(handler), NullLogger<LegacyAuthClient>.Instance);
+        var client = new LegacyAuthClient(new HttpClient(handler), NullLogger<LegacyAuthClient>.Instance, DefaultHttpOptions, DefaultHandlerFactory);
 
         var status = await client.PingAuthServerAsync();
 
@@ -94,7 +98,8 @@ public class LegacyAuthClientTests
             _ => new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(captchaHtml, Encoding.UTF8, "text/html")
-            }));
+            }),
+            DefaultHttpOptions);
 
         var act = () => client.AuthenticateAsync("B2000001", "secret");
 
@@ -135,7 +140,8 @@ public class LegacyAuthClientTests
                 {
                     Content = new StringContent(invalidHtml, Encoding.UTF8, "text/html")
                 };
-            }));
+            }),
+            DefaultHttpOptions);
 
         var act = () => client.AuthenticateAsync("B2303830", "wrong-pass");
 
@@ -159,10 +165,14 @@ public class LegacyAuthClientTests
         var ssoClient = new AuthClient(
             httpClientFactory,
             new HttpClient(ssoCaptchaHandler),
-            NullLogger<AuthClient>.Instance);
+            NullLogger<AuthClient>.Instance,
+            DefaultHttpOptions,
+            DefaultHandlerFactory);
         var legacyClient = new LegacyAuthClient(
             new HttpClient(legacyUnreachableHandler),
-            NullLogger<LegacyAuthClient>.Instance);
+            NullLogger<LegacyAuthClient>.Instance,
+            DefaultHttpOptions,
+            DefaultHandlerFactory);
         var orchestrator = new AuthClientOrchestrator(
             ssoClient,
             legacyClient,
@@ -214,7 +224,8 @@ public class LegacyAuthClientTests
                 }
 
                 return new HttpResponseMessage(HttpStatusCode.NotFound);
-            }));
+            }),
+            DefaultHttpOptions);
 
         var session = await client.AuthenticateAsync("B2303830", "secret");
 
@@ -261,7 +272,8 @@ public class LegacyAuthClientTests
                 }
 
                 return new HttpResponseMessage(HttpStatusCode.NotFound);
-            }));
+            }),
+            DefaultHttpOptions);
 
         var session = await client.AuthenticateAsync("B2303830", "secret");
 
@@ -291,7 +303,8 @@ public class LegacyAuthClientTests
                 {
                     Content = new StringContent("<html><body>OK</body></html>", Encoding.UTF8, "text/html")
                 };
-            }));
+            }),
+            DefaultHttpOptions);
 
         var act = () => client.AuthenticateAsync("B2303830", "secret");
 

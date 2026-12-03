@@ -36,14 +36,20 @@ internal sealed class AuthClient : IAuthClient
         IHttpClientFactory httpClientFactory,
         HttpClient pingHttpClient,
         ILogger<AuthClient> logger,
-        IOptions<CtuHttpClientOptions>? httpOptions = null,
-        ICtuHttpHandlerFactory? handlerFactory = null)
+        IOptions<CtuHttpClientOptions> httpOptions,
+        ICtuHttpHandlerFactory handlerFactory)
     {
+        ArgumentNullException.ThrowIfNull(httpClientFactory);
+        ArgumentNullException.ThrowIfNull(pingHttpClient);
+        ArgumentNullException.ThrowIfNull(logger);
+        ArgumentNullException.ThrowIfNull(httpOptions);
+        ArgumentNullException.ThrowIfNull(handlerFactory);
+
         _httpClientFactory = httpClientFactory;
         _pingHttpClient = pingHttpClient;
         _logger = logger;
-        _httpOptions = httpOptions?.Value ?? new CtuHttpClientOptions();
-        _handlerFactory = handlerFactory ?? new DefaultCtuHttpHandlerFactory();
+        _httpOptions = httpOptions.Value;
+        _handlerFactory = handlerFactory;
     }
 
     public async Task<AuthServerStatus> PingAuthServerAsync(CancellationToken cancellationToken = default)
