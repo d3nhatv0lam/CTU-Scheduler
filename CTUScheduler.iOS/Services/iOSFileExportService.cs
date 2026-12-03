@@ -10,6 +10,7 @@ namespace CTUScheduler.iOS.Services;
 
 public sealed class iOSFileExportService : IFileExportService
 {
+    private static readonly TimeSpan StaleExportAge = TimeSpan.FromHours(24);
     private readonly ILogger<iOSFileExportService> _logger;
 
     public iOSFileExportService(ILogger<iOSFileExportService> logger)
@@ -28,12 +29,12 @@ public sealed class iOSFileExportService : IFileExportService
 
         try
         {
+            // shortcut: buffer into MemoryStream before writing temp file; stream directly if export payloads grow large.
             using var buffer = new MemoryStream();
             await writeContentAsync(buffer);
             ct.ThrowIfCancellationRequested();
 
             var fullPath = BuildTempExportPath(descriptor.SuggestedFileName);
-            EnsureDirectoryExists(fullPath);
 
             buffer.Position = 0;
             await using (var fileStream = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -75,15 +76,44 @@ public sealed class iOSFileExportService : IFileExportService
         }
     }
 
-    private static string BuildTempExportPath(string suggestedFileName) =>
-        Path.Combine(Path.GetTempPath(), "exports", suggestedFileName);
-
-    private static void EnsureDirectoryExists(string fullPath)
+    private static string BuildTempExportPath(string suggestedFileName)
     {
-        var dir = Path.GetDirectoryName(fullPath);
-        if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+        var exportsDir = Path.Combine(Path.GetTempPath(), "exports");
+        Directory.CreateDirectory(exportsDir);
+        CleanupStaleExports(exportsDir);
+
+        var safeFileName = Path.GetFileName(suggestedFileName?.Trim() ?? string.Empty);
+        if (string.IsNullOrWhiteSpace(safeFileName) || safeFileName is "." or "..")
         {
-            Directory.CreateDirectory(dir);
+            safeFileName = $"export_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
+        }
+
+        return Path.Combine(exportsDir, safeFileName);
+    }
+
+    private static void CleanupStaleExports(string exportsDir)
+    {
+        try
+        {
+            var cutoffUtc = DateTime.UtcNow - StaleExportAge;
+            foreach (var file in Directory.EnumerateFiles(exportsDir))
+            {
+                try
+                {
+                    if (File.GetLastWriteTimeUtc(file) < cutoffUtc)
+                    {
+                        File.Delete(file);
+                    }
+                }
+                catch
+                {
+                    // Ignore locked or already-removed temp files.
+                }
+            }
+        }
+        catch
+        {
+            // Temp cleanup is best-effort.
         }
     }
 }

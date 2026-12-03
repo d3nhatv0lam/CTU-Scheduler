@@ -8,8 +8,8 @@ using CTUScheduler.AppServices.Extensions;
 using CTUScheduler.Infrastructure.Extensions;
 using CTUScheduler.iOS.Configs;
 using CTUScheduler.iOS.Extensions;
-using CTUScheduler.iOS.Services;
 using CTUScheduler.Mobile.UI.Extensions;
+using CTUScheduler.Mobile.UI.Services.CrashReport;
 using CTUScheduler.Mobile.UI.Templates;
 using CTUScheduler.Presentation.Extensions;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
@@ -34,7 +34,7 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
     {
         iOSLoggingConfig.Init();
-        CrashReporter.EmergencyPresenter = new iOSCrashReportPresenter();
+        CrashReporter.EmergencyPresenter = new MobileCrashReportPresenter();
         AttachGlobalExceptionHandlers();
         AccessibilityPreferences.IsReduceMotionEnabled = UIAccessibility.IsReduceMotionEnabled;
         NSNotificationCenter.DefaultCenter.AddObserver(
@@ -92,7 +92,14 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
             controller?.NotifyStopping();
             controller?.NotifyStopped();
 
-            if (_serviceProvider is IDisposable disposable)
+            if (_serviceProvider is IAsyncDisposable asyncDisposable)
+            {
+                Task.Run(async () =>
+                {
+                    await asyncDisposable.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+                }).GetAwaiter().GetResult();
+            }
+            else if (_serviceProvider is IDisposable disposable)
             {
                 disposable.Dispose();
             }

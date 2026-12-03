@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,6 +12,9 @@ namespace CTUScheduler.iOS.Services;
 
 internal static class iOSActivityShareHelper
 {
+    private static readonly object ActiveDelegatesSync = new();
+    private static readonly HashSet<object> ActiveDelegates = [];
+
     public static Task<bool> ShareFileAsync(string filePath, ILogger logger, CancellationToken ct = default)
     {
         if (ct.IsCancellationRequested)
@@ -76,6 +80,18 @@ internal static class iOSActivityShareHelper
 
         UIApplication.SharedApplication.InvokeOnMainThread(() =>
         {
+            UIDocumentPickerViewController? picker = null;
+            DocumentExportDelegate? pickerDelegate = null;
+            AdaptiveDismissDelegate? dismissDelegate = null;
+            CancellationTokenRegistration ctRegistration = default;
+
+            void ReleaseResources()
+            {
+                ctRegistration.Dispose();
+                if (pickerDelegate is not null) UntrackDelegate(pickerDelegate);
+                if (dismissDelegate is not null) UntrackDelegate(dismissDelegate);
+            }
+
             try
             {
                 if (ct.IsCancellationRequested)
@@ -93,18 +109,44 @@ internal static class iOSActivityShareHelper
                 }
 
                 var fileUrl = NSUrl.FromFilename(filePath);
-                var picker = new UIDocumentPickerViewController([fileUrl], asCopy: true);
-                var pickerDelegate = new DocumentExportDelegate(filePath, tcs);
+                picker = new UIDocumentPickerViewController([fileUrl], asCopy: true);
+
+                pickerDelegate = new DocumentExportDelegate(filePath, tcs, ReleaseResources);
+                TrackDelegate(pickerDelegate);
                 picker.Delegate = pickerDelegate;
+
+                if (picker.PresentationController is { } presentationController)
+                {
+                    dismissDelegate = new AdaptiveDismissDelegate(tcs, ReleaseResources);
+                    TrackDelegate(dismissDelegate);
+                    presentationController.Delegate = dismissDelegate;
+                }
+
+                ctRegistration = ct.Register(() =>
+                {
+                    if (tcs.TrySetCanceled(ct))
+                    {
+                        ReleaseResources();
+                        UIApplication.SharedApplication.InvokeOnMainThread(() =>
+                        {
+                            if (picker.PresentingViewController is not null)
+                            {
+                                picker.DismissViewController(true, null);
+                            }
+                        });
+                    }
+                });
 
                 presenter.PresentViewController(picker, true, null);
             }
             catch (OperationCanceledException)
             {
+                ReleaseResources();
                 tcs.TrySetCanceled(ct);
             }
             catch (Exception ex)
             {
+                ReleaseResources();
                 logger.LogWarning(ex, "Failed to present UIDocumentPickerViewController for path: {FilePath}", filePath);
                 tcs.TrySetResult((false, null));
             }
@@ -113,25 +155,68 @@ internal static class iOSActivityShareHelper
         return tcs.Task;
     }
 
+    private static void TrackDelegate(object instance)
+    {
+        lock (ActiveDelegatesSync)
+        {
+            ActiveDelegates.Add(instance);
+        }
+    }
+
+    private static void UntrackDelegate(object instance)
+    {
+        lock (ActiveDelegatesSync)
+        {
+            ActiveDelegates.Remove(instance);
+        }
+    }
+
     private sealed class DocumentExportDelegate : UIDocumentPickerDelegate
     {
         private readonly string _fallbackPath;
         private readonly TaskCompletionSource<(bool Presented, string? SavedPath)> _tcs;
+        private readonly Action _onCompleted;
 
-        public DocumentExportDelegate(string fallbackPath, TaskCompletionSource<(bool Presented, string? SavedPath)> tcs)
+        public DocumentExportDelegate(
+            string fallbackPath,
+            TaskCompletionSource<(bool Presented, string? SavedPath)> tcs,
+            Action onCompleted)
         {
             _fallbackPath = fallbackPath;
             _tcs = tcs;
+            _onCompleted = onCompleted;
         }
 
         public override void DidPickDocument(UIDocumentPickerViewController controller, NSUrl[] urls)
         {
             string savedPath = urls.FirstOrDefault()?.Path ?? _fallbackPath;
+            _onCompleted();
             _tcs.TrySetResult((true, savedPath));
         }
 
         public override void WasCancelled(UIDocumentPickerViewController controller)
         {
+            _onCompleted();
+            _tcs.TrySetResult((true, null));
+        }
+    }
+
+    private sealed class AdaptiveDismissDelegate : UIAdaptivePresentationControllerDelegate
+    {
+        private readonly TaskCompletionSource<(bool Presented, string? SavedPath)> _tcs;
+        private readonly Action _onCompleted;
+
+        public AdaptiveDismissDelegate(
+            TaskCompletionSource<(bool Presented, string? SavedPath)> tcs,
+            Action onCompleted)
+        {
+            _tcs = tcs;
+            _onCompleted = onCompleted;
+        }
+
+        public override void DidDismiss(UIPresentationController presentationController)
+        {
+            _onCompleted();
             _tcs.TrySetResult((true, null));
         }
     }

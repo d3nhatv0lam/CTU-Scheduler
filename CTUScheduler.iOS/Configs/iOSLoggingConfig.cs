@@ -7,8 +7,15 @@ namespace CTUScheduler.iOS.Configs;
 
 public static class iOSLoggingConfig
 {
+    private static bool _initialized;
+
     public static void Init()
     {
+        if (_initialized)
+            return;
+
+        _initialized = true;
+
         var logPath = PathProvider.GetLogPath();
 
         const string logTemplate =
@@ -51,5 +58,6 @@ public static class iOSLoggingConfig
         Log.ForContext("ShortTypeName", "Host")
             .Information("================= LOG END =================");
         Log.CloseAndFlush();
+        _initialized = false;
     }
 }

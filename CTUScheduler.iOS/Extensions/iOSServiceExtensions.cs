@@ -1,5 +1,4 @@
 using CTUScheduler.iOS.Services;
-using CTUScheduler.Presentation.Services.CrashReport;
 using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.Presentation.Services.Platform;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +11,6 @@ public static class iOSServiceExtensions
     {
         services.AddSingleton<IExternalLauncherService, iOSExternalLauncherService>();
         services.AddSingleton<IFileExportService, iOSFileExportService>();
-        services.AddSingleton<ICrashReportPresenter, iOSCrashReportPresenter>();
 
         return services;
     }
