@@ -10,6 +10,7 @@
         <ApplicationVersion>130</ApplicationVersion>
         <AndroidPackageFormat>apk</AndroidPackageFormat>
         <AndroidManifest>AndroidManifest.xml</AndroidManifest>
+        <UseNativeHttpHandler>true</UseNativeHttpHandler>
         <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
         <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>
