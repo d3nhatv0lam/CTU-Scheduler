@@ -53,6 +53,16 @@ public partial class SingleView : UserControl
         MainContentHost.Content = rootContent;
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        if (TopLevel.GetTopLevel(this)?.InsetsManager is { } insetsManager)
+        {
+            insetsManager.DisplayEdgeToEdgePreference = true;
+        }
+    }
+
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);

@@ -12,6 +12,7 @@
              x:Class="CTUScheduler.Mobile.UI.Views.Shells.AppShell.SingleView"
              x:DataType="vm:MainViewModel"
              x:CompileBindings="True"
+             TopLevel.AutoSafeAreaPadding="False"
              Background="{DynamicResource BaseBackgroundColor}">
     <Interaction.Behaviors>
         <vc:ViewContextBehavior />
