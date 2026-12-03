@@ -115,7 +115,15 @@ public class GradeChartsTests
         themeService.ThemeChanged.Returns(themeSubject);
 
         using var vm = new GradeChartsViewModel(themeService);
+        var initialLoaded = vm.WhenAnyValue(
+                x => x.ConductSeries,
+                x => x.MobileConductSeries,
+                x => x.MobileDistributionSeries,
+                x => x.FilteredCourseScorePoints)
+            .FirstAsync(x => x.Item1.Length == 1 && x.Item2.Length == 1 && x.Item3.Length > 0 && x.Item4.Count == 4)
+            .ToTask();
         vm.UpdateTranscript(CreateSampleTranscript());
+        await initialLoaded.WaitAsync(TimeSpan.FromSeconds(2));
 
         vm.HasGpaData.Should().BeTrue();
         vm.GpaSeries.Should().HaveCount(2);
@@ -148,8 +156,8 @@ public class GradeChartsTests
 
         var lightLegendColor = vm.LegendTextPaint.Color;
         var lightTooltipBgColor = vm.TooltipBackgroundPaint.Color;
-        var themeUpdated = vm.WhenAnyValue(x => x.LegendTextPaint)
-            .FirstAsync(p => p.Color != lightLegendColor)
+        var themeUpdated = vm.WhenAnyValue(x => x.LegendTextPaint, x => x.TooltipBackgroundPaint)
+            .FirstAsync(p => p.Item1.Color != lightLegendColor && p.Item2.Color != lightTooltipBgColor)
             .ToTask();
 
         themeSubject.OnNext(AppTheme.Dark);
@@ -160,7 +168,7 @@ public class GradeChartsTests
     }
 
     [Fact]
-    public void GradeChartsViewModel_WhenMoreThanSixSemesters_SupportsMobileRecentRangeToggleWithoutAffectingDesktop()
+    public async Task GradeChartsViewModel_WhenMoreThanSixSemesters_SupportsMobileRecentRangeToggleWithoutAffectingDesktop()
     {
         var semesters = new List<SemesterGrade>();
         for (int i = 0; i < 8; i++)
@@ -181,7 +189,11 @@ public class GradeChartsTests
         themeService.ThemeChanged.Returns(themeSubject);
 
         using var vm = new GradeChartsViewModel(themeService);
+        var initialLoaded = vm.WhenAnyValue(x => x.ConductXAxes, x => x.MobileConductXAxes)
+            .FirstAsync(x => x.Item1.Length > 0 && x.Item2.Length > 0)
+            .ToTask();
         vm.UpdateTranscript(transcript);
+        await initialLoaded.WaitAsync(TimeSpan.FromSeconds(2));
 
         vm.ShowMobileTrendRangeToggle.Should().BeTrue();
         vm.GpaXAxes[0].Labels.Should().HaveCount(8);

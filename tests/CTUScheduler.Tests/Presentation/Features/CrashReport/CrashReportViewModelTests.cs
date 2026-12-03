@@ -1,5 +1,6 @@
 using System;
 using System.Reactive.Linq;
+using System.Threading.Tasks;
 using CTUScheduler.Presentation.Features.CrashReport.ViewModels;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using FluentAssertions;
@@ -60,28 +61,28 @@ public class CrashReportViewModelTests
     }
 
     [Fact]
-    public void RestartAppCommand_CallsAppLifecycleServiceRestart()
+    public async Task RestartAppCommand_CallsAppLifecycleServiceRestart()
     {
         // Arrange
         var appLifecycle = Substitute.For<IAppLifecycleService>();
         var vm = new CrashReportViewModel(new Exception("test"), isFatal: true, appLifecycle);
 
         // Act
-        vm.RestartAppCommand.Execute().Subscribe();
+        await vm.RestartAppCommand.Execute().FirstAsync();
 
         // Assert
         appLifecycle.Received(1).Restart();
     }
 
     [Fact]
-    public void CloseCommand_WhenFatal_CallsAppLifecycleServiceShutdown()
+    public async Task CloseCommand_WhenFatal_CallsAppLifecycleServiceShutdown()
     {
         // Arrange
         var appLifecycle = Substitute.For<IAppLifecycleService>();
         var vm = new CrashReportViewModel(new Exception("test"), isFatal: true, appLifecycle);
 
         // Act
-        vm.CloseCommand.Execute().Subscribe();
+        await vm.CloseCommand.Execute().FirstAsync();
 
         // Assert
         appLifecycle.Received(1).Shutdown();
