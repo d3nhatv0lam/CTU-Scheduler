@@ -3,13 +3,13 @@ using System.Reactive;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.iOS;
-using Avalonia.Markup.Xaml.Styling;
 using CTUScheduler.AppServices.Extensions;
 using CTUScheduler.Infrastructure.Extensions;
 using CTUScheduler.iOS.Configs;
 using CTUScheduler.iOS.Extensions;
 using CTUScheduler.Mobile.UI.Extensions;
 using CTUScheduler.Mobile.UI.Services.CrashReport;
+using CTUScheduler.Mobile.UI.Styles;
 using CTUScheduler.Mobile.UI.Templates;
 using CTUScheduler.Presentation.Extensions;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
@@ -69,15 +69,7 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
                 if (afterSetupBuilder.Instance is not App app || _serviceProvider is not { } serviceProvider)
                     return;
 
-                var mobileUiBaseUri = new Uri("avares://CTUScheduler.Mobile.UI/");
-                app.Styles.Add(new StyleInclude(mobileUiBaseUri)
-                {
-                    Source = new Uri("avares://CTUScheduler.Mobile.UI/Styles/MobileCommon.axaml")
-                });
-                app.Styles.Add(new StyleInclude(mobileUiBaseUri)
-                {
-                    Source = new Uri("avares://CTUScheduler.Mobile.UI/Styles/Theme.iOS.axaml")
-                });
+                app.Styles.Add(new MobileiOSStyles());
                 app.DataTemplates.Add(serviceProvider.GetRequiredService<MobileLayoutTemplate>());
                 app.Startup = serviceProvider.GetRequiredService<IAppStartup>();
             });

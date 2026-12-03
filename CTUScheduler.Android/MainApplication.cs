@@ -4,13 +4,13 @@ using System.Threading.Tasks;
 using Android.Runtime;
 using Avalonia;
 using Avalonia.Android;
-using Avalonia.Markup.Xaml.Styling;
 using CTUScheduler.Android.Configs;
 using CTUScheduler.Android.Extensions;
 using CTUScheduler.AppServices.Extensions;
 using CTUScheduler.Infrastructure.Extensions;
 using CTUScheduler.Mobile.UI.Extensions;
 using CTUScheduler.Mobile.UI.Services.CrashReport;
+using CTUScheduler.Mobile.UI.Styles;
 using CTUScheduler.Mobile.UI.Templates;
 using CTUScheduler.Presentation.Extensions;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
@@ -73,11 +73,7 @@ public sealed class MainApplication : AvaloniaAndroidApplication<App>
                 if (appBuilder.Instance is not App app || _serviceProvider is not { } serviceProvider)
                     return;
 
-                var mobileCommonUri = new Uri("avares://CTUScheduler.Mobile.UI/Styles/MobileCommon.axaml");
-                var androidThemeUri = new Uri("avares://CTUScheduler.Mobile.UI/Styles/Theme.Android.axaml");
-                app.Styles.Add(new StyleInclude(mobileCommonUri) { Source = mobileCommonUri });
-                app.Styles.Add(new StyleInclude(androidThemeUri) { Source = androidThemeUri });
-
+                app.Styles.Add(new MobileAndroidStyles());
                 app.DataTemplates.Add(serviceProvider.GetRequiredService<MobileLayoutTemplate>());
                 app.Startup = serviceProvider.GetRequiredService<IAppStartup>();
             });

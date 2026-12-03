@@ -20,7 +20,6 @@ public class App : Application
     {
         AvaloniaXamlLoader.Load(this);
         ConfigureLiveCharts();
-        SetupGlobalExceptionHandling();
     }
 
     private static void ConfigureLiveCharts()
@@ -69,17 +68,5 @@ public class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
-    }
-
-
-    private void SetupGlobalExceptionHandling()
-    {
-        // Bắt lỗi của ReactiveUI
-        // RxApp.DefaultExceptionHandler = Observer.Create<Exception>(ex => 
-        // {
-        //     var rxLog = Log.ForContext("ShortTypeName", "UI");
-        //     rxLog.Error(ex, "ReactiveUI Pipeline/Command Exception");
-        //     // có thể hiển thị Dialog báo lỗi cho User tại đây
-        // });
     }
 }
