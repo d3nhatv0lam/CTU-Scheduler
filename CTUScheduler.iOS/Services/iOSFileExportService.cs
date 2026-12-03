@@ -41,12 +41,28 @@ public sealed class iOSFileExportService : IFileExportService
                 await buffer.CopyToAsync(fileStream, ct);
             }
 
-            if (!await iOSActivityShareHelper.ShareFileAsync(fullPath, _logger, ct))
+            if (mode == FileExportMode.Share)
             {
-                return OperationResult<string>.Failed("Không thể mở hộp thoại chia sẻ tệp trên thiết bị.");
+                if (!await iOSActivityShareHelper.ShareFileAsync(fullPath, _logger, ct))
+                {
+                    return OperationResult<string>.Failed("Không thể mở hộp thoại chia sẻ tệp trên thiết bị.");
+                }
+
+                return OperationResult<string>.Success(fullPath);
             }
 
-            return OperationResult<string>.Success(fullPath);
+            var (presented, savedPath) = await iOSActivityShareHelper.ExportDocumentAsync(fullPath, _logger, ct);
+            if (!presented)
+            {
+                return OperationResult<string>.Failed("Không thể mở hộp thoại lưu tệp trên thiết bị.");
+            }
+
+            if (string.IsNullOrWhiteSpace(savedPath))
+            {
+                return OperationResult<string>.Failed("Lưu tệp đã bị hủy.", kind: OperationFailureReason.UserAction);
+            }
+
+            return OperationResult<string>.Success(savedPath);
         }
         catch (OperationCanceledException)
         {

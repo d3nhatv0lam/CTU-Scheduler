@@ -64,6 +64,78 @@ internal static class iOSActivityShareHelper
         return tcs.Task;
     }
 
+    public static Task<(bool Presented, string? SavedPath)> ExportDocumentAsync(
+        string filePath,
+        ILogger logger,
+        CancellationToken ct = default)
+    {
+        if (ct.IsCancellationRequested)
+            return Task.FromCanceled<(bool, string?)>(ct);
+
+        var tcs = new TaskCompletionSource<(bool, string?)>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        UIApplication.SharedApplication.InvokeOnMainThread(() =>
+        {
+            try
+            {
+                if (ct.IsCancellationRequested)
+                {
+                    tcs.TrySetCanceled(ct);
+                    return;
+                }
+
+                var presenter = GetTopMostViewController();
+                if (presenter is null)
+                {
+                    logger.LogWarning("Cannot present UIDocumentPickerViewController without an active UIViewController: {FilePath}", filePath);
+                    tcs.TrySetResult((false, null));
+                    return;
+                }
+
+                var fileUrl = NSUrl.FromFilename(filePath);
+                var picker = new UIDocumentPickerViewController([fileUrl], asCopy: true);
+                var pickerDelegate = new DocumentExportDelegate(filePath, tcs);
+                picker.Delegate = pickerDelegate;
+
+                presenter.PresentViewController(picker, true, null);
+            }
+            catch (OperationCanceledException)
+            {
+                tcs.TrySetCanceled(ct);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to present UIDocumentPickerViewController for path: {FilePath}", filePath);
+                tcs.TrySetResult((false, null));
+            }
+        });
+
+        return tcs.Task;
+    }
+
+    private sealed class DocumentExportDelegate : UIDocumentPickerDelegate
+    {
+        private readonly string _fallbackPath;
+        private readonly TaskCompletionSource<(bool Presented, string? SavedPath)> _tcs;
+
+        public DocumentExportDelegate(string fallbackPath, TaskCompletionSource<(bool Presented, string? SavedPath)> tcs)
+        {
+            _fallbackPath = fallbackPath;
+            _tcs = tcs;
+        }
+
+        public override void DidPickDocument(UIDocumentPickerViewController controller, NSUrl[] urls)
+        {
+            string savedPath = urls.FirstOrDefault()?.Path ?? _fallbackPath;
+            _tcs.TrySetResult((true, savedPath));
+        }
+
+        public override void WasCancelled(UIDocumentPickerViewController controller)
+        {
+            _tcs.TrySetResult((true, null));
+        }
+    }
+
     private static UIViewController? GetTopMostViewController()
     {
         var activeWindows = UIApplication.SharedApplication.ConnectedScenes
