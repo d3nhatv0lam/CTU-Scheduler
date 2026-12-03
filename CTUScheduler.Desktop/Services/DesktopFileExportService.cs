@@ -2,6 +2,10 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.Core.Models.Shared.Results;
 using Microsoft.Extensions.Logging;
@@ -28,20 +32,29 @@ public sealed class DesktopFileExportService : IFileExportService
 
         try
         {
+            var file = await PickSaveFileAsync(descriptor);
+            if (file is null)
+            {
+                return OperationResult<string>.Failed("Xuất file đã bị hủy.", kind: OperationFailureReason.UserAction);
+            }
+
             using var buffer = new MemoryStream();
             await writeContentAsync(buffer);
             ct.ThrowIfCancellationRequested();
 
-            var fullPath = BuildDesktopOutputPath(descriptor.SuggestedFileName);
-            EnsureDirectoryExists(fullPath);
-
             buffer.Position = 0;
-            await using (var fileStream = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            await using (var destination = await file.OpenWriteAsync())
             {
-                await buffer.CopyToAsync(fileStream, ct);
+                if (destination.CanSeek)
+                {
+                    destination.SetLength(0);
+                }
+
+                await buffer.CopyToAsync(destination, ct);
             }
 
-            return OperationResult<string>.Success(fullPath);
+            string savedTarget = file.TryGetLocalPath() ?? file.Name;
+            return OperationResult<string>.Success(savedTarget);
         }
         catch (OperationCanceledException)
         {
@@ -54,18 +67,41 @@ public sealed class DesktopFileExportService : IFileExportService
         }
     }
 
-    private static string BuildDesktopOutputPath(string suggestedFileName)
+    private static async Task<IStorageFile?> PickSaveFileAsync(FileExportDescriptor descriptor)
     {
-        var desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-        return Path.Combine(desktopPath, suggestedFileName);
+        return await Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            var storageProvider = ResolveStorageProvider();
+            if (storageProvider is null || !storageProvider.CanSave)
+            {
+                throw new InvalidOperationException("Không tìm thấy cửa sổ chính để mở hộp thoại lưu tệp.");
+            }
+
+            return await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = descriptor.DialogTitle,
+                SuggestedFileName = descriptor.SuggestedFileName,
+                DefaultExtension = descriptor.Extension.TrimStart('.'),
+                ShowOverwritePrompt = true,
+                FileTypeChoices =
+                [
+                    new FilePickerFileType(descriptor.FileTypeDisplayName)
+                    {
+                        Patterns = [$"*{descriptor.Extension}"],
+                        MimeTypes = [descriptor.MimeType]
+                    }
+                ]
+            });
+        });
     }
 
-    private static void EnsureDirectoryExists(string fullPath)
+    private static IStorageProvider? ResolveStorageProvider()
     {
-        var dir = Path.GetDirectoryName(fullPath);
-        if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            Directory.CreateDirectory(dir);
+            return desktop.MainWindow?.StorageProvider;
         }
+
+        return null;
     }
 }

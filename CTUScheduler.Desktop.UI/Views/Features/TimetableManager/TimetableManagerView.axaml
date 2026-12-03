@@ -292,7 +292,9 @@
                 </Button>
 
                 <!--// download data button //-->
-                <Button x:Name="btnSave" Classes="btnTopAction">
+                <Button x:Name="btnSave"
+                        Classes="btnTopAction"
+                        Command="{Binding ExportScheduleJsonCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <materialIcons:MaterialIcon Kind="Download" Width="16" Height="16" />
                         <TextBlock VerticalAlignment="Center" Text="Tải xuống" />
@@ -300,14 +302,6 @@
                     <ToolTip.Tip>
                         <TextBlock Text="Tải dữ liệu về máy của bạn!" />
                     </ToolTip.Tip>
-                    <Interaction.Behaviors>
-                        <ButtonSaveFilePickerBehavior
-                            Title="Load dữ liệu"
-                            FileTypeChoices="JSON Files|*.json"
-                            SuggestedFileName="Thời khóa biểu - CTU Scheduler"
-                            Command="{Binding SaveScheduleCommand}">
-                        </ButtonSaveFilePickerBehavior>
-                    </Interaction.Behaviors>
                 </Button>
             </StackPanel>
         </Grid>
