@@ -476,5 +476,7 @@ docs/plans/
 .impeccable/
 .agents/skills/impeccable/
 .github/skills/impeccable/
+.github/agents/impeccable-*.agent.md
+.github/hooks/impeccable.json
 
 
