@@ -4,10 +4,9 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Styling;
 using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.AppServices.Services.UserSettingService;
-using CTUScheduler.Core.Models.Settings;
+using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Shells.AppShell.ViewModels;
 
@@ -18,6 +17,8 @@ public partial class SingleView : UserControl
     private readonly IAppBootstrapService? _bootstrapService;
     private readonly IUserSettingService? _userSettingService;
     private readonly IThemeService? _themeService;
+    private readonly IBackNavigationCoordinator? _backNavigationCoordinator;
+    private TopLevel? _hookedTopLevel;
     private CancellationTokenSource? _bootstrapCts;
     private bool _bootstrapCompleted;
     private bool _bootstrapRunning;
@@ -32,18 +33,21 @@ public partial class SingleView : UserControl
         IAppBootstrapService bootstrapService,
         Control rootContent,
         IUserSettingService userSettingService,
-        IThemeService themeService) : this()
+        IThemeService themeService,
+        IBackNavigationCoordinator backNavigationCoordinator) : this()
     {
         ArgumentNullException.ThrowIfNull(mainViewModel);
         ArgumentNullException.ThrowIfNull(bootstrapService);
         ArgumentNullException.ThrowIfNull(rootContent);
         ArgumentNullException.ThrowIfNull(userSettingService);
         ArgumentNullException.ThrowIfNull(themeService);
+        ArgumentNullException.ThrowIfNull(backNavigationCoordinator);
 
         DataContext = mainViewModel;
         _bootstrapService = bootstrapService;
         _userSettingService = userSettingService;
         _themeService = themeService;
+        _backNavigationCoordinator = backNavigationCoordinator;
 
         if (rootContent.DataContext is null)
         {
@@ -57,9 +61,45 @@ public partial class SingleView : UserControl
     {
         base.OnAttachedToVisualTree(e);
 
-        if (TopLevel.GetTopLevel(this)?.InsetsManager is { } insetsManager)
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel?.InsetsManager is { } insetsManager)
         {
             insetsManager.DisplayEdgeToEdgePreference = true;
+        }
+
+        AttachBackNavigation(topLevel);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        DetachBackNavigation();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void AttachBackNavigation(TopLevel? topLevel)
+    {
+        if (_backNavigationCoordinator is null || topLevel is null || ReferenceEquals(_hookedTopLevel, topLevel))
+            return;
+
+        DetachBackNavigation();
+        _hookedTopLevel = topLevel;
+        _hookedTopLevel.BackRequested += OnBackRequested;
+    }
+
+    private void DetachBackNavigation()
+    {
+        if (_hookedTopLevel is null)
+            return;
+
+        _hookedTopLevel.BackRequested -= OnBackRequested;
+        _hookedTopLevel = null;
+    }
+
+    private void OnBackRequested(object? sender, RoutedEventArgs e)
+    {
+        if (_backNavigationCoordinator?.HandleBackRequest() == true)
+        {
+            e.Handled = true;
         }
     }
 
@@ -130,22 +170,10 @@ public partial class SingleView : UserControl
 
     private void ApplyPersistedTheme()
     {
-        if (_userSettingService is null || Application.Current is null)
+        if (_userSettingService is null || _themeService is null)
             return;
 
-        AppTheme persistedTheme = _userSettingService.CurrentAppearanceSettings.Theme;
-        if (_themeService is not null)
-        {
-            _themeService.SetTheme(persistedTheme);
-            return;
-        }
-
-        Application.Current.RequestedThemeVariant = persistedTheme switch
-        {
-            AppTheme.Dark => ThemeVariant.Dark,
-            AppTheme.Light => ThemeVariant.Light,
-            _ => ThemeVariant.Default
-        };
+        _themeService.SetTheme(_userSettingService.CurrentAppearanceSettings.Theme);
     }
 
     private void ShowLoadingState()

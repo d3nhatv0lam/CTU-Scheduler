@@ -64,6 +64,12 @@
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled"
                   VerticalScrollBarVisibility="Auto">
+        <Interaction.Behaviors>
+            <sharedBehaviors:SafeAreaPaddingBehavior ApplyTop="False"
+                                                     ApplyBottom="True"
+                                                     ApplyLeft="True"
+                                                     ApplyRight="True" />
+        </Interaction.Behaviors>
         <Grid x:Name="LayoutRoot"
               RowDefinitions="Auto, *"
               RowSpacing="16"
