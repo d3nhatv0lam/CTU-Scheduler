@@ -115,5 +115,7 @@ jobs:
       - name: Restore iOS
         run: dotnet restore CTUScheduler.iOS/CTUScheduler.iOS.csproj -r iossimulator-arm64
 
+      # shortcut: Debug + MtouchLink=None skips ILLink/AOT on iOS Simulator CI to avoid 25m+ macOS runner builds;
+      # re-enable Release trimming/AOT when setting up a dedicated iOS device/IPA release CD workflow.
       - name: Build iOS (Simulator ARM64)
-        run: dotnet build CTUScheduler.iOS/CTUScheduler.iOS.csproj --no-restore -c Debug -r iossimulator-arm64
+        run: dotnet build CTUScheduler.iOS/CTUScheduler.iOS.csproj --no-restore -c Debug -r iossimulator-arm64 -p:MtouchLink=None
