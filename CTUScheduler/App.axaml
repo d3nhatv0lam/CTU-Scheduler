@@ -14,6 +14,7 @@
                 <!-- hỗ trợ dịch 1 số câu sang tiếng Việt cho semi & ursa -->
                 <ResourceInclude Source="avares://CTUScheduler/Assets/Localization/Locale.vi-VN.axaml" />
                 <ResourceInclude Source="avares://CTUScheduler/Presentation/Shared/Styles/Ripple/Theme.axaml" />
+                <ResourceInclude Source="avares://CTUScheduler/Presentation/Shared/Controls/CooldownButton/CooldownButton.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

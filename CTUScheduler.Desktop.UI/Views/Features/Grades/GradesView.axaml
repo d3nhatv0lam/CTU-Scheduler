@@ -9,6 +9,7 @@
     xmlns:u="https://irihi.tech/ursa"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:vm="clr-namespace:CTUScheduler.Presentation.Features.Grades.ViewModels;assembly=CTUScheduler"
+    xmlns:sharedControls="clr-namespace:CTUScheduler.Presentation.Shared.Controls;assembly=CTUScheduler"
     xmlns:components="clr-namespace:CTUScheduler.Desktop.UI.Views.Features.Grades.Components"
     x:DataType="vm:GradesViewModel"
     x:CompileBindings="True"
@@ -49,7 +50,7 @@
             <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
         </Style>
 
-        <Style Selector="Button.btnTopAction">
+        <Style Selector=":is(Button).btnTopAction">
             <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}" />
             <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
@@ -59,7 +60,11 @@
             <Setter Property="Height" Value="34" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
-        <Style Selector="Button.btnTopAction:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector=":is(Button).btnTopAction:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+        </Style>
+        <Style Selector=":is(Button).btnTopAction:pointerover /template/ Border#PART_RootBorder">
             <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
             <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
         </Style>
@@ -147,14 +152,14 @@
             </StackPanel>
 
             <StackPanel Classes="HeaderActions" Orientation="Horizontal" Spacing="8">
-                <Button Classes="btnTopAction"
-                        Command="{Binding ReloadGradesCommand}"
-                        IsEnabled="{Binding !IsLoading, Mode=OneWay}">
+                <sharedControls:CooldownButton Classes="btnTopAction"
+                                               Command="{Binding ReloadGradesCommand}"
+                                               IsLoading="{Binding IsLoading, Mode=OneWay}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <materialIcons:MaterialIcon Kind="Reload" Width="16" Height="16" />
                         <TextBlock VerticalAlignment="Center" Text="Tải lại điểm" />
                     </StackPanel>
-                </Button>
+                </sharedControls:CooldownButton>
             </StackPanel>
         </Grid>
 

@@ -126,7 +126,7 @@
     </Style>
 
     <!-- ================= INTERACTIVE TOUCH BUTTONS ================= -->
-    <Style Selector="Button.touch-icon-btn">
+    <Style Selector=":is(Button).touch-icon-btn">
         <Setter Property="MinWidth" Value="44" />
         <Setter Property="MinHeight" Value="44" />
         <Setter Property="Padding" Value="8" />
@@ -144,18 +144,21 @@
             </Transitions>
         </Setter>
     </Style>
-    <Style Selector="Button.touch-icon-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector=":is(Button).touch-icon-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
     </Style>
-    <Style Selector="Button.touch-icon-btn:pressed">
+    <Style Selector=":is(Button).touch-icon-btn:pointerover /template/ Border#PART_RootBorder">
+        <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
+    </Style>
+    <Style Selector=":is(Button).touch-icon-btn:pressed">
         <Setter Property="Opacity" Value="0.72" />
         <Setter Property="RenderTransform" Value="scale(0.95)" />
     </Style>
-    <Style Selector="Button.touch-icon-btn:focus-visible">
+    <Style Selector=":is(Button).touch-icon-btn:focus-visible">
         <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
         <Setter Property="BorderThickness" Value="2" />
     </Style>
-    <Style Selector="Button.touch-icon-btn:disabled">
+    <Style Selector=":is(Button).touch-icon-btn:disabled">
         <Setter Property="Opacity" Value="0.45" />
     </Style>
 
@@ -847,7 +850,7 @@
     </Style>
 
     <!-- ================= ACCESSIBILITY: REDUCE MOTION ================= -->
-    <Style Selector=":is(Control).reduce-motion Button.touch-icon-btn,
+    <Style Selector=":is(Control).reduce-motion :is(Button).touch-icon-btn,
                      :is(Control).reduce-motion Button.mobile-primary-btn,
                      :is(Control).reduce-motion Button.mobile-secondary-btn,
                      :is(Control).reduce-motion Button.mobile-danger-btn,
@@ -860,7 +863,7 @@
             <Transitions />
         </Setter>
     </Style>
-    <Style Selector=":is(Control).reduce-motion Button.touch-icon-btn:pressed,
+    <Style Selector=":is(Control).reduce-motion :is(Button).touch-icon-btn:pressed,
                      :is(Control).reduce-motion Button.selection-card:pressed">
         <Setter Property="RenderTransform" Value="none" />
     </Style>

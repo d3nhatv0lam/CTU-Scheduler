@@ -11,6 +11,7 @@
     xmlns:u="https://irihi.tech/ursa"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:viewModels="clr-namespace:CTUScheduler.Presentation.Features.TimetableManager.ViewModels;assembly=CTUScheduler"
+    xmlns:sharedControls="clr-namespace:CTUScheduler.Presentation.Shared.Controls;assembly=CTUScheduler"
     xmlns:views="clr-namespace:CTUScheduler.Desktop.UI.Views.Features.TimetableManager"
     xmlns:timetableViewModel="clr-namespace:CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;assembly=CTUScheduler"
     xmlns:views2="clr-namespace:CTUScheduler.Desktop.UI.Views.Features.TimetableRefactor"
@@ -98,7 +99,7 @@
             <Setter Property="Opacity" Value="0.8" />
         </Style>
 
-        <Style Selector="Button.btnSecondary">
+        <Style Selector=":is(Button).btnSecondary">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}" />
@@ -109,11 +110,18 @@
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
-        <Style Selector="Button.btnSecondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector=":is(Button).btnSecondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource SecondaryBrush}" />
             <Setter Property="Foreground" Value="White" />
         </Style>
-        <Style Selector="Button.btnSecondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector=":is(Button).btnSecondary:pointerover /template/ Border#PART_RootBorder">
+            <Setter Property="Background" Value="{DynamicResource SecondaryBrush}" />
+        </Style>
+        <Style Selector=":is(Button).btnSecondary:pointerover">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector=":is(Button).btnSecondary:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                         :is(Button).btnSecondary:pressed /template/ Border#PART_RootBorder">
             <Setter Property="Opacity" Value="0.8" />
         </Style>
 
@@ -311,7 +319,7 @@
                 <Grid Grid.Row="0" Margin="16 16 16 4" ColumnDefinitions="* Auto">
                     <WrapPanel Grid.Column="0" Orientation="Horizontal">
                         <WrapPanel.Styles>
-                            <Style Selector="Button">
+                            <Style Selector=":is(Button)">
                                 <Setter Property="Margin" Value="0 0 10 8" />
                             </Style>
                         </WrapPanel.Styles>
@@ -325,14 +333,14 @@
                             </StackPanel>
                         </Button>
 
-                        <Button x:Name="btnReloadTableData"
-                                Classes="btnSecondary"
-                                Command="{Binding ReloadAllTimetableCommand}">
+                        <sharedControls:CooldownButton x:Name="btnReloadTableData"
+                                                       Classes="btnSecondary"
+                                                       Command="{Binding ReloadAllTimetableCommand}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <materialIcons:MaterialIcon Kind="Reload" Height="16" Width="16" />
                                 <TextBlock VerticalAlignment="Center" Text="Cập nhật thông tin học phần" />
                             </StackPanel>
-                        </Button>
+                        </sharedControls:CooldownButton>
 
                         <Button x:Name="btnDeleteTables"
                                 Classes="btnDanger"

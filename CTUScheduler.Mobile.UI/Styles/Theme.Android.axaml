@@ -5,7 +5,7 @@
         xmlns:u="https://irihi.tech/ursa">
 
     <!-- ================= MATERIAL DESIGN 3 TOUCH TARGET FLOOR (48dp) ================= -->
-    <Style Selector="Button.touch-icon-btn">
+    <Style Selector=":is(Button).touch-icon-btn">
         <Setter Property="MinWidth" Value="48" />
         <Setter Property="MinHeight" Value="48" />
         <Setter Property="CornerRadius" Value="24" />
