@@ -35,6 +35,7 @@ public static class ServiceCollectionExtensions
         }).AddSingleton<IUserPreferencesRepository, UserPreferencesRepository>();
 
         // --- CTU HTTP Configuration ---
+        services.AddSingleton<ICtuHttpHandlerFactory, DefaultCtuHttpHandlerFactory>();
         services.Configure<CtuHttpClientOptions>(_ => { });
         services.AddHttpClient(CtuHttpClientOptions.AnonymousClientName)
             .ConfigureHttpClient((sp, client) =>

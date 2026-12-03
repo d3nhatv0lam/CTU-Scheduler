@@ -36,11 +36,12 @@ internal sealed class LegacyAuthClient : IAuthClient
     public LegacyAuthClient(
         HttpClient pingHttpClient,
         ILogger<LegacyAuthClient> logger,
-        IOptions<CtuHttpClientOptions>? httpOptions = null)
+        IOptions<CtuHttpClientOptions>? httpOptions = null,
+        ICtuHttpHandlerFactory? handlerFactory = null)
         : this(
             pingHttpClient,
             logger,
-            cookies => new HttpClientHandler { CookieContainer = cookies },
+            cookies => (handlerFactory ?? new DefaultCtuHttpHandlerFactory()).CreateHandler(cookies),
             httpOptions)
     {
     }
