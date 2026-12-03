@@ -6,10 +6,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.Mobile.UI.Controls;
 using CTUScheduler.Mobile.UI.Services.Dialogs;
 using CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;
-using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Shared.Behaviors;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -81,7 +81,10 @@ public partial class TimetableLayoutView : ReactiveUserControl<TimetableLayoutBa
 
                             string safeName = string.IsNullOrWhiteSpace(currentVm.Name) ? "TKB" : currentVm.Name.Trim();
                             string fileName = $"{safeName}_{DateTime.Now:yyyyMMdd_HHmmss}.png";
-                            var exportResult = await _fileExportService.ExportImageAsync(fileName, stream.ToArray());
+                            var exportResult = await _fileExportService.ExportImageAsync(
+                                fileName,
+                                stream.ToArray(),
+                                FileExportMode.Share);
                             context.SetOutput(exportResult.IsSuccess);
                         }
                         catch (Exception ex)

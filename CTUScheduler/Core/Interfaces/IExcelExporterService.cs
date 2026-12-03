@@ -1,11 +1,11 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.Core.Models.Shared;
 using CTUScheduler.Core.Models.Shared.Results;
 
-namespace CTUScheduler.Infrastructure.Excel;
+namespace CTUScheduler.Core.Interfaces;
 
 public interface IExcelExporterService
 {

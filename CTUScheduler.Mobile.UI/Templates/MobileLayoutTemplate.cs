@@ -1,9 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.Mobile.UI.Services.Dialogs;
 using CTUScheduler.Mobile.UI.Views.Features.TimetableRefactor;
 using CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;
-using CTUScheduler.Presentation.Services.Platform;
 using Microsoft.Extensions.Logging;
 
 namespace CTUScheduler.Mobile.UI.Templates;

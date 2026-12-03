@@ -14,16 +14,15 @@ using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactions.DragAndDrop.Controls;
+using CTUScheduler.AppServices.Services.ScheduleExport;
 using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Core.Models.Shared;
 using CTUScheduler.Core.Models.Shared.Results;
-using CTUScheduler.Infrastructure.Excel;
 using CTUScheduler.Presentation.Base;
 using CTUScheduler.Presentation.Features.TimetableRefactor.Interfaces;
 using CTUScheduler.Presentation.Features.TimetableRefactor.Models;
 using CTUScheduler.Presentation.Features.TimetableRefactor.Resources;
 using CTUScheduler.Presentation.Services.ControlRenderer;
-using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using ReactiveUI;
@@ -41,8 +40,7 @@ public abstract partial class TimetableLayoutBaseViewModel : ViewModelBase, IDis
     private readonly CourseColorProvider _colorProvider = new();
     private readonly Dictionary<AppTheme, byte[]> _previewBytesCached = new();
     protected readonly CompositeDisposable Disposables = new();
-    protected readonly IExcelExporterService ExcelExporter;
-    protected readonly IFileExportService FileExportService;
+    protected readonly IScheduleExportService ScheduleExportService;
     protected readonly ITimetablePreviewRenderer TimetablePreviewRenderer;
     protected readonly IUserInteractionService UserInteractionService;
     protected readonly IThemeService ThemeService;
@@ -133,15 +131,13 @@ public abstract partial class TimetableLayoutBaseViewModel : ViewModelBase, IDis
 
 
     public TimetableLayoutBaseViewModel(
-        IExcelExporterService excelExporter,
-        IFileExportService fileExportService,
+        IScheduleExportService scheduleExportService,
         IControlRendererService controlRendererService,
         ITimetablePreviewRenderer timetablePreviewRenderer,
         IUserInteractionService userInteractionService,
         IThemeService themeService)
     {
-        ExcelExporter = excelExporter;
-        FileExportService = fileExportService;
+        ScheduleExportService = scheduleExportService;
         ControlRendererService = controlRendererService;
         TimetablePreviewRenderer = timetablePreviewRenderer;
         UserInteractionService = userInteractionService;
@@ -163,23 +159,16 @@ public abstract partial class TimetableLayoutBaseViewModel : ViewModelBase, IDis
 
         ExportToExcelCommand = ReactiveCommand.CreateFromTask(async () =>
         {
-            var blueprint = ToScheduleBlueprint();
-            if (!blueprint.IsConsistent) return;
-
-            var safeName = string.IsNullOrWhiteSpace(this.Name) ? "TKB" : this.Name.Trim();
-            string fileName = $"{safeName}_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
-
-            var exportResult = await FileExportService.ExportExcelAsync(fileName, async stream =>
-            {
-                var result = await ExcelExporter.ExportTimetableToStreamAsync(blueprint, stream);
-                if (result.IsFailed)
-                    throw result.Exception ?? new InvalidOperationException(result.FormattedErrorMessage);
-            });
-
-            if (exportResult.IsFailed && exportResult.Kind != OperationFailureReason.UserAction)
-            {
-                UserInteractionService.Notification.Light.Error("Lỗi xuất Excel", exportResult.FormattedErrorMessage);
-            }
+            var exportResult = await ScheduleExportService.ExportTimetableExcelAsync(ToScheduleBlueprint(), Name);
+            exportResult.Match(
+                onSuccess: _ => UserInteractionService.Toast.Light.Success("Xuất tệp Excel thành công!"),
+                onFailure: (_, _) =>
+                {
+                    if (exportResult.Kind != OperationFailureReason.UserAction)
+                    {
+                        UserInteractionService.Notification.Light.Error("Lỗi xuất Excel", exportResult.FormattedErrorMessage);
+                    }
+                });
         }).DisposeWith(Disposables);
 
         StartEditCommand = ReactiveCommand.Create(() => { })

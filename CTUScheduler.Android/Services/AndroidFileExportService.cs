@@ -2,8 +2,8 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.Core.Models.Shared.Results;
-using CTUScheduler.Presentation.Services.Platform;
 using Microsoft.Extensions.Logging;
 using AndroidActivityFlags = global::Android.Content.ActivityFlags;
 using AndroidApplication = global::Android.App.Application;
@@ -16,9 +16,6 @@ namespace CTUScheduler.Android.Services;
 
 public sealed class AndroidFileExportService : IFileExportService
 {
-    private const string ExcelMimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-    private const string ImageMimeType = "image/png";
-    private const string JsonMimeType = "application/json";
     private readonly ILogger<AndroidFileExportService> _logger;
 
     public AndroidFileExportService(ILogger<AndroidFileExportService> logger)
@@ -26,28 +23,29 @@ public sealed class AndroidFileExportService : IFileExportService
         _logger = logger;
     }
 
-    public async Task<OperationResult<string>> ExportExcelAsync(
-        string suggestedFileName,
-        Func<Stream, Task> writeWorkbookAsync,
+    public async Task<OperationResult<string>> ExportAsync(
+        FileExportDescriptor descriptor,
+        Func<Stream, Task> writeContentAsync,
+        FileExportMode mode = FileExportMode.SaveAs,
         CancellationToken ct = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(suggestedFileName);
-        ArgumentNullException.ThrowIfNull(writeWorkbookAsync);
+        ArgumentNullException.ThrowIfNull(descriptor);
+        ArgumentNullException.ThrowIfNull(writeContentAsync);
 
         try
         {
             using var buffer = new MemoryStream();
-            await writeWorkbookAsync(buffer);
+            await writeContentAsync(buffer);
             ct.ThrowIfCancellationRequested();
 
-            var filePath = BuildCacheExportPath(suggestedFileName);
+            var filePath = BuildCacheExportPath(descriptor.SuggestedFileName);
             buffer.Position = 0;
             await using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
                 await buffer.CopyToAsync(fileStream, ct);
             }
 
-            ShareExportedFile(filePath, ExcelMimeType, "Chia sẻ tệp Excel");
+            ShareExportedFile(filePath, descriptor.MimeType, descriptor.DialogTitle);
             return OperationResult<string>.Success(filePath);
         }
         catch (OperationCanceledException)
@@ -56,70 +54,8 @@ public sealed class AndroidFileExportService : IFileExportService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to export Excel file {FileName}", suggestedFileName);
+            _logger.LogError(ex, "Failed to export file {FileName}", descriptor.SuggestedFileName);
             return OperationResult<string>.FromException(ex);
-        }
-    }
-
-    public async Task<OperationResult> ExportImageAsync(
-        string suggestedFileName,
-        byte[] pngBytes,
-        CancellationToken ct = default)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(suggestedFileName);
-        ArgumentNullException.ThrowIfNull(pngBytes);
-
-        try
-        {
-            var filePath = BuildCacheExportPath(suggestedFileName);
-            await File.WriteAllBytesAsync(filePath, pngBytes, ct);
-
-            ShareExportedFile(filePath, ImageMimeType, "Chia sẻ hình ảnh");
-            return OperationResult.Success();
-        }
-        catch (OperationCanceledException)
-        {
-            return OperationResult.Failed("Xuất ảnh đã bị hủy.", kind: OperationFailureReason.UserAction);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to export image file {FileName}", suggestedFileName);
-            return OperationResult.FromException(ex);
-        }
-    }
-
-    public async Task<OperationResult> ExportJsonAsync(
-        string suggestedFileName,
-        Func<Stream, Task> writeJsonAsync,
-        CancellationToken ct = default)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(suggestedFileName);
-        ArgumentNullException.ThrowIfNull(writeJsonAsync);
-
-        try
-        {
-            using var buffer = new MemoryStream();
-            await writeJsonAsync(buffer);
-            ct.ThrowIfCancellationRequested();
-
-            var filePath = BuildCacheExportPath(suggestedFileName);
-            buffer.Position = 0;
-            await using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                await buffer.CopyToAsync(fileStream, ct);
-            }
-
-            ShareExportedFile(filePath, JsonMimeType, "Chia sẻ tệp sao lưu JSON");
-            return OperationResult.Success();
-        }
-        catch (OperationCanceledException)
-        {
-            return OperationResult.Failed("Xuất tệp JSON đã bị hủy.", kind: OperationFailureReason.UserAction);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to export JSON file {FileName}", suggestedFileName);
-            return OperationResult.FromException(ex);
         }
     }
 
@@ -132,18 +68,7 @@ public sealed class AndroidFileExportService : IFileExportService
             Directory.CreateDirectory(exportsDir);
         }
 
-        var safeFileName = Path.GetFileName(suggestedFileName.Trim());
-        foreach (var invalidChar in Path.GetInvalidFileNameChars())
-        {
-            safeFileName = safeFileName.Replace(invalidChar, '_');
-        }
-
-        if (string.IsNullOrWhiteSpace(safeFileName))
-        {
-            safeFileName = "export";
-        }
-
-        return Path.Combine(exportsDir, safeFileName);
+        return Path.Combine(exportsDir, suggestedFileName);
     }
 
     private static void ShareExportedFile(string filePath, string mimeType, string chooserTitle)
@@ -164,11 +89,6 @@ public sealed class AndroidFileExportService : IFileExportService
         {
             chooserIntent.AddFlags(AndroidActivityFlags.NewTask);
             context.StartActivity(chooserIntent);
-        }
-        else
-        {
-            sendIntent.AddFlags(AndroidActivityFlags.NewTask);
-            context.StartActivity(sendIntent);
         }
     }
 }

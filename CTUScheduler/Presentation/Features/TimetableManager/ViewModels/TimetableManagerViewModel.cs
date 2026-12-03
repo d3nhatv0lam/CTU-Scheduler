@@ -1,7 +1,6 @@
 using System;
 using CTUScheduler.Core.Models.Shared.Results;
 using CTUScheduler.Presentation.Services.Navigation;
-using CTUScheduler.Presentation.Services.Platform;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -11,10 +10,10 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
 using CTUScheduler.AppServices.Abstractions;
+using CTUScheduler.AppServices.Services.ScheduleExport;
 using CTUScheduler.AppServices.Services.ScheduleService;
 using CTUScheduler.AppServices.Services.UserSessionService;
 using CTUScheduler.Core.Models.Academic.Curriculum.Schedule;
-using CTUScheduler.Infrastructure.Excel;
 using CTUScheduler.Presentation.Base;
 using CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;
 using CTUScheduler.Presentation.Services.Factories;
@@ -39,8 +38,7 @@ public class TimetableManagerViewModel : SessionSyncViewModelBase, IRoutableView
     private readonly IProfileQueryService _profileQueryService;
     private readonly IScheduleSyncService _scheduleSyncService;
     private readonly IScheduleRegistrationService _scheduleRegistrationService;
-    private readonly IExcelExporterService _excelExporterService;
-    private readonly IFileExportService _fileExportService;
+    private readonly IScheduleExportService _scheduleExportService;
     private readonly IUserSessionService _userSessionService;
     private readonly IWorkspaceStore _workspaceStore;
     private readonly IViewModelFactory _viewModelFactory;
@@ -79,8 +77,7 @@ public class TimetableManagerViewModel : SessionSyncViewModelBase, IRoutableView
         IProfileQueryService profileQueryService,
         IScheduleSyncService scheduleSyncService,
         IScheduleRegistrationService scheduleRegistrationService,
-        IExcelExporterService excelExporterService,
-        IFileExportService fileExportService,
+        IScheduleExportService scheduleExportService,
         IViewModelFactory viewModelFactory,
         IUserInteractionService userInteractionService,
         INavigationRegionManager navigationRegionManager,
@@ -94,8 +91,7 @@ public class TimetableManagerViewModel : SessionSyncViewModelBase, IRoutableView
         _profileQueryService = profileQueryService;
         _scheduleSyncService = scheduleSyncService;
         _scheduleRegistrationService = scheduleRegistrationService;
-        _excelExporterService = excelExporterService;
-        _fileExportService = fileExportService;
+        _scheduleExportService = scheduleExportService;
         _viewModelFactory = viewModelFactory;
 
         var sharedViewModelsStream = _profileQueryService.ConnectProfiles()
@@ -210,32 +206,22 @@ public class TimetableManagerViewModel : SessionSyncViewModelBase, IRoutableView
 
         ExportSelectedTimetablesCommand = ReactiveCommand.CreateFromTask(async () =>
             {
-                var selectedTimetables = TimetableLayouts.Where(x => x.IsSelected).ToList();
+                var selectedTimetables = TimetableLayouts
+                    .Where(x => x.IsSelected)
+                    .Select(layout => (Blueprint: layout.ToScheduleBlueprint(), SheetName: (string?)layout.Name))
+                    .ToList();
                 if (selectedTimetables.Count == 0) return;
 
-                string fileName = $"CTU_Scheduler_TKB_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
-
-                var blueprints = selectedTimetables
-                    .Select((layout, index) =>
+                var exportResult = await _scheduleExportService.ExportTimetablesExcelAsync(selectedTimetables);
+                exportResult.Match(
+                    onSuccess: _ => UserInteractionService.Toast.Light.Success("Xuất tệp Excel thành công!"),
+                    onFailure: (_, _) =>
                     {
-                        var sheetName = string.IsNullOrWhiteSpace(layout.Name)
-                            ? $"TKB_{index + 1}"
-                            : layout.Name;
-                        return (Blueprint: layout.ToScheduleBlueprint(), SheetName: sheetName);
-                    })
-                    .ToList();
-
-                var exportResult = await _fileExportService.ExportExcelAsync(fileName, async stream =>
-                {
-                    var result = await _excelExporterService.ExportTimetablesToStreamAsync(blueprints, stream);
-                    if (result.IsFailed)
-                        throw result.Exception ?? new InvalidOperationException(result.FormattedErrorMessage);
-                });
-
-                if (exportResult.IsFailed && exportResult.Kind != OperationFailureReason.UserAction)
-                {
-                    UserInteractionService.Notification.Light.Error("Lỗi xuất Excel", exportResult.FormattedErrorMessage);
-                }
+                        if (exportResult.Kind != OperationFailureReason.UserAction)
+                        {
+                            UserInteractionService.Notification.Light.Error("Lỗi xuất Excel", exportResult.FormattedErrorMessage);
+                        }
+                    });
             }, this.WhenAnyValue(x => x.HasSelectedTimetable))
             .DisposeWith(Disposables);
 
@@ -280,19 +266,12 @@ public class TimetableManagerViewModel : SessionSyncViewModelBase, IRoutableView
 
         ExportScheduleJsonCommand = ReactiveCommand.CreateFromTask(async () =>
         {
-            string fileName = $"CTU_Scheduler_TKB_{DateTime.Now:yyyyMMdd_HHmmss}.json";
-            var exportResult = await _fileExportService.ExportJsonAsync(fileName, async stream =>
-            {
-                var result = await Task.Run(() => workspaceStore.SaveAsync(stream));
-                if (result.IsFailed)
-                    throw result.Exception ?? new InvalidOperationException(result.FormattedErrorMessage);
-            });
-
+            var exportResult = await _scheduleExportService.ExportWorkspaceJsonAsync();
             exportResult.Match(
-                onSuccess: () =>
+                onSuccess: _ =>
                 {
-                    Logger.LogInformation("Xuất tệp JSON thời khóa biểu thành công: {FileName}", fileName);
-                    UserInteractionService.Toast.Light.Success("Đã tạo tệp sao lưu JSON!");
+                    Logger.LogInformation("Xuất tệp JSON thời khóa biểu thành công.");
+                    UserInteractionService.Toast.Light.Success("Lưu dữ liệu thành công!");
                 },
                 onFailure: (_, _) =>
                 {

@@ -1,5 +1,6 @@
 using CTUScheduler.Android.Services;
 using CTUScheduler.Presentation.Services.CrashReport;
+using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.Presentation.Services.Platform;
 using Microsoft.Extensions.DependencyInjection;
 

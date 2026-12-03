@@ -7,17 +7,16 @@ using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading;
 using Avalonia.Threading;
+using CTUScheduler.AppServices.Services.ScheduleExport;
 using CTUScheduler.AppServices.Services.ScheduleService;
 using CTUScheduler.Core.Interfaces;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 using CTUScheduler.Core.Models.Academic.Curriculum.Schedule;
 using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Core.Models.Shared;
-using CTUScheduler.Infrastructure.Excel;
 using CTUScheduler.Presentation.Features.TimetableRefactor.Adapters;
 using CTUScheduler.Presentation.Features.TimetableRefactor.Models;
 using CTUScheduler.Presentation.Services.ControlRenderer;
-using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using DynamicData;
@@ -38,12 +37,11 @@ public class TimetableEditorViewModel : TimetableLayoutBaseViewModel, INeedArgs<
     public TimetableEditorViewModel(
         ScheduleProfile scheduleProfile,
         ICourseQueryService courseQueryService,
-        IExcelExporterService excelExporter,
-        IFileExportService fileExportService,
+        IScheduleExportService scheduleExportService,
         IControlRendererService controlRendererService,
         ITimetablePreviewRenderer timetablePreviewRenderer,
         IUserInteractionService userInteractionService,
-        IThemeService themeService) : base(excelExporter, fileExportService, controlRendererService,
+        IThemeService themeService) : base(scheduleExportService, controlRendererService,
         timetablePreviewRenderer, userInteractionService, themeService)
     {
         ArgumentNullException.ThrowIfNull(scheduleProfile);
