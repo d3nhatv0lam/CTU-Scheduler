@@ -135,7 +135,7 @@ public partial class SelectionViewModel : ViewModelBase, IRoutableViewModel, IDi
         if (result.Kind == OperationFailureReason.Unauthorized)
         {
             await CloseInteraction.Handle(Unit.Default);
-            _navigationRegionManager.NavigateAndResetTo<LoginViewModel>(RegionIds.Root);
+            await _navigationRegionManager.NavigateAndResetTo<LoginViewModel>(RegionIds.Root);
         }
     }
 
