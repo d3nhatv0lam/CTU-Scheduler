@@ -100,6 +100,7 @@ public sealed class MiniTimetableStrip : Control
     private void OnThemeChanged(object? sender, EventArgs e) => InvalidateVisual();
     private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => InvalidateVisual();
 
+    // shortcut: relies on CollectionChanged when immutable CourseSection records replace cells; subscribe Shared.PropertyChanged if LiveCourseAdapter updates in-place
     private void SubscribeCollection(IEnumerable<ScheduleCellUi>? cells)
     {
         UnsubscribeCollection();
@@ -245,9 +246,13 @@ public sealed class MiniTimetableStrip : Control
         if (textAreaHeight < 9d || innerWidth < 12d)
             return;
 
+        string headerText = string.IsNullOrWhiteSpace(cell.Shared.Group)
+            ? cell.Shared.CourseCode
+            : $"{cell.Shared.CourseCode} ({cell.Shared.Group.Trim()})";
         var boldTypeface = new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Bold);
-        FormattedText codeText = CreateFormattedText(cell.Shared.CourseCode, boldTypeface, 8.2d, DarkNavyBrush);
+        FormattedText codeText = CreateFormattedText(headerText, boldTypeface, 8.2d, DarkNavyBrush);
         codeText.MaxTextWidth = innerWidth;
+        codeText.MaxTextHeight = textAreaHeight;
         codeText.Trimming = TextTrimming.CharacterEllipsis;
         context.DrawText(codeText, new Point(innerLeft, rect.Y + 2.5d));
 

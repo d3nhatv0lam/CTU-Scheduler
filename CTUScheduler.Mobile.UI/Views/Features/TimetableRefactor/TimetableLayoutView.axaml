@@ -361,11 +361,13 @@
                                                    Classes="mobile-caption" />
                                     </Border>
 
-                                    <ItemsRepeater ItemsSource="{Binding VisualizerVM.UnscheduledCourses, Mode=OneWay}">
-                                        <ItemsRepeater.Layout>
-                                            <StackLayout Spacing="10" />
-                                        </ItemsRepeater.Layout>
-                                        <ItemsRepeater.ItemTemplate>
+                                    <ItemsControl ItemsSource="{Binding VisualizerVM.UnscheduledCourses, Mode=OneWay}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="10" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="timetableModels:ScheduleGroupCellShared">
                                                 <Border Classes="SurfaceCard" Padding="12">
                                                     <StackPanel Spacing="8">
@@ -419,8 +421,8 @@
                                                     </StackPanel>
                                                 </Border>
                                             </DataTemplate>
-                                        </ItemsRepeater.ItemTemplate>
-                                    </ItemsRepeater>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </StackPanel>
                             </StackPanel>
                         </ScrollViewer>

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using CTUScheduler.Presentation.Features.CrashReport.ViewModels;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using FluentAssertions;
+using Irihi.Avalonia.Shared.Contracts;
 using NSubstitute;
 using Xunit;
 
@@ -99,5 +100,23 @@ public class CrashReportViewModelTests
         var vm = new CrashReportViewModel(new Exception("test"), isFatal: true, appLifecycle);
 
         vm.CanRestartApp.Should().Be(canRestart);
+    }
+
+    [Fact]
+    public void Close_RaisesBothIRequestCloseAndIDialogContextEvents()
+    {
+        // Arrange
+        var vm = new CrashReportViewModel(new Exception("test"), isFatal: false);
+        var requestCloseRaised = false;
+        var dialogCloseRaised = false;
+        vm.RequestClose += _ => requestCloseRaised = true;
+        ((IDialogContext)vm).RequestClose += (_, _) => dialogCloseRaised = true;
+
+        // Act
+        vm.Close();
+
+        // Assert
+        requestCloseRaised.Should().BeTrue();
+        dialogCloseRaised.Should().BeTrue();
     }
 }

@@ -253,16 +253,10 @@
                                                         CommandParameter="{Binding .}"
                                                         AutomationProperties.Name="{Binding Name, Mode=OneWay, StringFormat='Mở chi tiết thời khóa biểu {0}'}">
                                                     <Grid RowDefinitions="*, Auto" RowSpacing="8">
-                                                        <StackPanel Grid.Row="0" Spacing="8">
-                                                            <controls:MiniTimetableStrip
-                                                                Cells="{Binding VisualizerVM.ScheduleCells, Mode=OneWay}"
-                                                                Height="190" />
-
-                                                            <TextBlock Text="{Binding FullSectionsWarningText, Mode=OneWay}"
-                                                                       Classes="mobile-caption"
-                                                                       Foreground="{DynamicResource RedColor}"
-                                                                       IsVisible="{Binding HasFullSections, Mode=OneWay}" />
-                                                        </StackPanel>
+                                                        <controls:MiniTimetableStrip
+                                                            Grid.Row="0"
+                                                            Cells="{Binding VisualizerVM.ScheduleCells, Mode=OneWay}"
+                                                            Height="190" />
 
                                                         <Grid Grid.Row="1" ColumnDefinitions="*, Auto" MinHeight="22">
                                                             <TextBlock Grid.Column="0"
@@ -333,14 +327,8 @@
                             </Button>
 
                             <Button Classes="mobile-secondary-btn"
-                                    HorizontalAlignment="Stretch">
-                                <Interaction.Behaviors>
-                                    <ButtonOpenFilePickerBehavior
-                                        Title="Nạp dữ liệu thời khóa biểu"
-                                        AllowMultiple="False"
-                                        FileTypeFilter="JSON Files|*.json"
-                                        Command="{Binding LoadScheduleCommand}" />
-                                </Interaction.Behaviors>
+                                    HorizontalAlignment="Stretch"
+                                    Command="{Binding LoadScheduleCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
                                     <icon:MaterialIcon Kind="Upload"
                                                        Width="18"

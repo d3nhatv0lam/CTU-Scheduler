@@ -16,18 +16,28 @@ using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Services.ViewContext.Interfaces;
 using CTUScheduler.Presentation.Shared.Interfaces;
+using Irihi.Avalonia.Shared.Contracts;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
 namespace CTUScheduler.Presentation.Features.CrashReport.ViewModels;
 
-public partial class CrashReportViewModel : ViewModelBase, IRequestClose
+public partial class CrashReportViewModel : ViewModelBase, IRequestClose, IDialogContext
 {
     private readonly IAppLifecycleService? _appLifecycleService;
     private readonly IExternalLauncherService? _externalLauncherService;
     private readonly IViewContextService? _viewContextService;
 
+    private event EventHandler<object?>? _dialogRequestClose;
     public event Action<object?>? RequestClose;
+
+    event EventHandler<object?>? IDialogContext.RequestClose
+    {
+        add => _dialogRequestClose += value;
+        remove => _dialogRequestClose -= value;
+    }
+
+    void IDialogContext.Close() => Close();
 
     public bool IsFatal { get; }
     public bool CanRestartApp => _appLifecycleService?.CanRestart
@@ -214,6 +224,7 @@ public partial class CrashReportViewModel : ViewModelBase, IRequestClose
     public void Close(object? result = null)
     {
         RequestClose?.Invoke(result);
+        _dialogRequestClose?.Invoke(this, result);
         if (IsFatal)
         {
             ShutdownApp();

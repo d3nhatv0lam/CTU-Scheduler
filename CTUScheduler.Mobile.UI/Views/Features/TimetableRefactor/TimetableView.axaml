@@ -244,7 +244,7 @@
                         <Grid ColumnDefinitions="Auto, *">
                             <Grid x:Name="PeriodLabelColumn"
                                   Grid.Column="0"
-                                  RowDefinitions="54, 54, 54, 54, 54, 22, 54, 54, 54, 54">
+                                  RowDefinitions="72, 72, 72, 72, 72, 24, 72, 72, 72, 72">
                                 <Border Grid.Row="0" BorderBrush="{DynamicResource DividerHairlineBrush}" BorderThickness="0,0,0.75,0.75">
                                     <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
                                         <TextBlock Classes="cal-label-short" Text="T1" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextColor}" />
@@ -314,7 +314,7 @@
                             <Panel Grid.Column="1">
                                 <!-- Background Grid Hairlines + Lunch Band -->
                                 <Grid ColumnDefinitions="*, *, *, *, *, *"
-                                      RowDefinitions="54, 54, 54, 54, 54, 22, 54, 54, 54, 54"
+                                      RowDefinitions="72, 72, 72, 72, 72, 24, 72, 72, 72, 72"
                                       IsHitTestVisible="False">
                                     <Border Grid.Row="5" Grid.ColumnSpan="6" Background="{DynamicResource SurfaceSecondaryBrush}" />
 
@@ -348,7 +348,7 @@
                                     </ItemsControl.Styles>
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
-                                            <Grid RowDefinitions="54, 54, 54, 54, 54, 22, 54, 54, 54, 54"
+                                            <Grid RowDefinitions="72, 72, 72, 72, 72, 24, 72, 72, 72, 72"
                                                   ColumnDefinitions="*, *, *, *, *, *" />
                                         </ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
@@ -379,7 +379,9 @@
                                                                                VerticalAlignment="Center">
                                                                         <Run Text="{Binding Shared.CourseCode, Mode=OneWay}"
                                                                              FontWeight="Bold" />
-                                                                        <Run Text=" - " />
+                                                                        <Run Text="{Binding Shared.Group, Mode=OneWay, StringFormat=' ({0})', TargetNullValue=''}"
+                                                                             FontWeight="SemiBold" />
+                                                                        <LineBreak />
                                                                         <Run Text="{Binding Shared.CourseName_VN, Mode=OneWay}" />
                                                                         <LineBreak />
                                                                         <Run Text="{Binding Room, Mode=OneWay, StringFormat='P.{0}', TargetNullValue=''}"
