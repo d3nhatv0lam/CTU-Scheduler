@@ -42,9 +42,10 @@ public sealed class AvaloniaFilePickerService(
                     AppleUniformTypeIdentifiers = filter.AppleUtis
                 };
 
-                // Android SAF providers (Downloads/Drive/Zalo) often report generic MIME types for .json files.
+                // Avalonia's AndroidStorageProvider filters out FilePickerFileTypes.All and attaches
+                // Intent.ExtraMimeTypes whenever any other filter has MimeTypes, graying out .json files in Downloads.
                 IReadOnlyList<FilePickerFileType> filters = OperatingSystem.IsAndroid()
-                    ? [avaloniaFilter, FilePickerFileTypes.All]
+                    ? [FilePickerFileTypes.All]
                     : [avaloniaFilter];
 
                 var files = await provider.OpenFilePickerAsync(new FilePickerOpenOptions
