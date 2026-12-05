@@ -99,7 +99,8 @@ public static class SharedPresentationServiceExtensions
             .AddSingleton<IUserInteractionService, UserInteractionService>()
             .AddSingleton<IControlRendererService, ControlRendererService>()
             .AddSingleton<ITimetablePreviewRenderer, TimetablePreviewRenderer>()
-            .AddSingleton<IExternalLauncherService, AvaloniaExternalLauncherService>();
+            .AddSingleton<IExternalLauncherService, AvaloniaExternalLauncherService>()
+            .AddSingleton<IFilePickerService, AvaloniaFilePickerService>();
 
         // --- Scheduling Strategies ---
         services.AddTransient<ManualSchedulingStrategy>();

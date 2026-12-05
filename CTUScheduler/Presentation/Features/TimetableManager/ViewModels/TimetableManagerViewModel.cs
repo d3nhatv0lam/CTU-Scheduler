@@ -17,6 +17,7 @@ using CTUScheduler.Core.Models.Academic.Curriculum.Schedule;
 using CTUScheduler.Presentation.Base;
 using CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;
 using CTUScheduler.Presentation.Services.Factories;
+using CTUScheduler.Presentation.Services.Platform;
 using CTUScheduler.Presentation.Shared.Dialogs.ViewModels;
 using DynamicData;
 using DynamicData.Aggregation;
@@ -60,7 +61,7 @@ public class TimetableManagerViewModel : SessionSyncViewModelBase, IRoutableView
     public string LastSaved => _lastSavedText.Value;
 
     public ReactiveCommand<Unit, Unit> ShowAddCourseDialogCommand { get; }
-    public ReactiveCommand<IReadOnlyList<IStorageFile>, Unit> LoadScheduleCommand { get; }
+    public ReactiveCommand<Unit, Unit> LoadScheduleCommand { get; }
     public ReactiveCommand<IStorageFile, Unit> SaveScheduleCommand { get; }
     public ReactiveCommand<Unit, Unit> ExportScheduleJsonCommand { get; }
     public ReactiveCommand<Unit, Unit> ReloadAllTimetableCommand { get; }
@@ -78,6 +79,7 @@ public class TimetableManagerViewModel : SessionSyncViewModelBase, IRoutableView
         IScheduleSyncService scheduleSyncService,
         IScheduleRegistrationService scheduleRegistrationService,
         IScheduleExportService scheduleExportService,
+        IFilePickerService filePickerService,
         IViewModelFactory viewModelFactory,
         IUserInteractionService userInteractionService,
         INavigationRegionManager navigationRegionManager,
@@ -282,27 +284,29 @@ public class TimetableManagerViewModel : SessionSyncViewModelBase, IRoutableView
                 });
         }).DisposeWith(Disposables);
 
-        LoadScheduleCommand = ReactiveCommand.CreateFromTask<IReadOnlyList<IStorageFile>>(async files =>
+        LoadScheduleCommand = ReactiveCommand.CreateFromTask(async ct =>
             {
-                var file = files.FirstOrDefault();
-                if (file is null) return;
+                var pickResult = await filePickerService.PickFileAsync(
+                    "Nạp dữ liệu thời khóa biểu",
+                    FileOpenFilter.Json,
+                    ct);
 
-                OperationResult result;
-                try
+                if (pickResult.IsFailed)
                 {
-                    await using var stream = await file.OpenReadAsync();
-                    result = await Task.Run(() => workspaceStore.LoadAsync(stream));
+                    if (pickResult.Kind != OperationFailureReason.UserAction)
+                    {
+                        UserInteractionService.Notification.Light.Error("Lỗi nạp file", pickResult.FormattedErrorMessage);
+                    }
+                    return;
                 }
-                catch (Exception ex)
-                {
-                    Logger.LogError(ex, "Không thể mở luồng đọc cho file {FileName}", file.Name);
-                    result = OperationResult.FromException(ex, "Không thể đọc tệp đã chọn.");
-                }
+
+                await using var pickedFile = pickResult.Content;
+                var result = await Task.Run(() => workspaceStore.LoadAsync(pickedFile.Content, ct), ct);
 
                 result.Match(
                     onSuccess: () =>
                     {
-                        Logger.LogInformation("Nạp thời khóa biểu thành công từ {FileName}", file.Name);
+                        Logger.LogInformation("Nạp thời khóa biểu thành công từ {FileName}", pickedFile.FileName);
                         UserInteractionService.Toast.Light.Success("Nạp dữ liệu thành công!");
                     },
                     onFailure: (_, _) =>

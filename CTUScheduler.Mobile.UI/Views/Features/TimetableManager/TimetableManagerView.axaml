@@ -333,14 +333,8 @@
                             </Button>
 
                             <Button Classes="mobile-secondary-btn"
-                                    HorizontalAlignment="Stretch">
-                                <Interaction.Behaviors>
-                                    <ButtonOpenFilePickerBehavior
-                                        Title="Nạp dữ liệu thời khóa biểu"
-                                        AllowMultiple="False"
-                                        FileTypeFilter="JSON Files|*.json"
-                                        Command="{Binding LoadScheduleCommand}" />
-                                </Interaction.Behaviors>
+                                    HorizontalAlignment="Stretch"
+                                    Command="{Binding LoadScheduleCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
                                     <icon:MaterialIcon Kind="Upload"
                                                        Width="18"

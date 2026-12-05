@@ -1,10 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Platform.Storage;
 using CTUScheduler.Presentation.Features.TimetableManager.ViewModels;
 using CTUScheduler.Presentation.Services.Navigation;
 using Microsoft.Extensions.DependencyInjection;
@@ -89,25 +87,14 @@ public partial class TimetableManagerView : ReactiveUserControl<TimetableManager
         if (ViewModel is not { } vm)
             return;
 
-        IStorageProvider? storage = TopLevel.GetTopLevel(this)?.StorageProvider;
-        if (storage is null)
-            return;
-
         try
         {
-            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
-            {
-                Title = "Nạp dữ liệu thời khóa biểu",
-                AllowMultiple = false,
-                FileTypeFilter = [CreateJsonFileType()]
-            });
-
-            if (files.Count > 0 && await vm.LoadScheduleCommand.CanExecute.Take(1))
-                await vm.LoadScheduleCommand.Execute(files);
+            if (await vm.LoadScheduleCommand.CanExecute.Take(1))
+                await vm.LoadScheduleCommand.Execute();
         }
         catch (Exception ex)
         {
-            _logger?.LogWarning(ex, "LoadScheduleCommand picker flow failed from mobile action sheet");
+            _logger?.LogWarning(ex, "LoadScheduleCommand failed from mobile action sheet");
         }
     }
 
@@ -127,12 +114,6 @@ public partial class TimetableManagerView : ReactiveUserControl<TimetableManager
             _logger?.LogWarning(ex, "ExportScheduleJsonCommand failed from mobile action sheet");
         }
     }
-
-    private static FilePickerFileType CreateJsonFileType() => new("JSON Files")
-    {
-        Patterns = ["*.json"],
-        MimeTypes = ["application/json", "text/plain"]
-    };
 
     // Async void is required by Avalonia RefreshContainer.RefreshRequested event signature.
     private async void OnRefreshRequested(object? sender, RefreshRequestedEventArgs e)
