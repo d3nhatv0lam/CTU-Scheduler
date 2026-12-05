@@ -18,9 +18,9 @@
 
     <rxui:ReactiveUserControl.Styles>
         <Style Selector="Button.NavBtn">
-            <Setter Property="Width" Value="120" />
+            <Setter Property="MinWidth" Value="120" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="Padding" Value="8" />
+            <Setter Property="Padding" Value="14,8" />
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -62,7 +62,7 @@
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12" Margin="0 8 0 0">
             <Button x:Name="btnBack"
                     Classes="NavBtn BtnBack"
-                    Content="Quay lại"
+                    Content="{Binding BtnBackContent}"
                     Command="{Binding NavigateBackCommand}" />
                     
             <Panel Background="Transparent" Cursor="No">
