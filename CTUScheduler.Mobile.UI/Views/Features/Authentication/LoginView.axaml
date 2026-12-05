@@ -189,7 +189,7 @@
                                        Source="avares://CTUScheduler/Assets/Images/CTU Logo/CTU_logo_200x200.png"
                                        Stretch="Uniform"
                                        HorizontalAlignment="Center"
-                                       AutomationProperties.Name="Logo Trường Đại học Cần Thơ" />
+                                       AutomationProperties.Name="Logo Đại học Cần Thơ" />
 
                                 <TextBlock x:Name="BrandTitle"
                                            Text="CTU Scheduler"
@@ -370,7 +370,7 @@
 
         <!-- Bottom Disclaimer -->
         <TextBlock Grid.Row="2"
-                   Text="Dự án NCKH sinh viên — không phải sản phẩm chính thức của Trường Đại học Cần Thơ"
+                   Text="Dự án NCKH sinh viên – không phải sản phẩm chính thức của Đại học Cần Thơ"
                    Classes="mobile-caption"
                    TextAlignment="Center"
                    HorizontalAlignment="Center"

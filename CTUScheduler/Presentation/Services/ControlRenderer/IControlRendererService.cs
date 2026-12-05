@@ -16,12 +16,12 @@ public interface IControlRendererService
     ///   <item><description>
     ///     <b>Physical Layout</b> (<paramref name="dpi"/> = <c>null</c>, mặc định):
     ///     Control được layout ở kích thước vật lý (<c>logicalSize × scale</c>), bitmap ở 96 DPI.
-    ///     Dùng cho ảnh thumbnail/preview — nội dung được vẽ lại ở kích thước lớn hơn.
+    ///     Dùng cho ảnh thumbnail/preview – nội dung được vẽ lại ở kích thước lớn hơn.
     ///   </description></item>
     ///   <item><description>
     ///     <b>High-DPI</b> (<paramref name="dpi"/> được đặt, ví dụ <c>144</c>):
     ///     Control được layout ở kích thước logic, bitmap ở DPI chỉ định.
-    ///     Dùng cho xuất ảnh chất lượng cao (clipboard, file) — sub-pixel anti-aliasing tốt hơn.
+    ///     Dùng cho xuất ảnh chất lượng cao (clipboard, file) – sub-pixel anti-aliasing tốt hơn.
     ///   </description></item>
     /// </list>
     /// </para>
@@ -43,12 +43,12 @@ public interface IControlRendererService
     ///   <item><description>
     ///     <b>Physical Layout</b> (<paramref name="dpi"/> = <c>null</c>, mặc định):
     ///     Control được layout ở kích thước vật lý (<c>logicalSize × scale</c>), bitmap ở 96 DPI.
-    ///     Dùng cho ảnh thumbnail/preview — nội dung được vẽ lại ở kích thước lớn hơn.
+    ///     Dùng cho ảnh thumbnail/preview – nội dung được vẽ lại ở kích thước lớn hơn.
     ///   </description></item>
     ///   <item><description>
     ///     <b>High-DPI</b> (<paramref name="dpi"/> được đặt, ví dụ <c>144</c>):
     ///     Control được layout ở kích thước logic, bitmap ở DPI chỉ định.
-    ///     Dùng cho xuất ảnh chất lượng cao (clipboard, file) — sub-pixel anti-aliasing tốt hơn.
+    ///     Dùng cho xuất ảnh chất lượng cao (clipboard, file) – sub-pixel anti-aliasing tốt hơn.
     ///   </description></item>
     /// </list>
     /// </para>

@@ -104,7 +104,7 @@ public class SelectionViewModelTests
 
             // Assert
             canExecuteAfter.Should().BeTrue();
-            nav.Received(1).NavigateTo<SchedulingWizardViewModel>(RegionIds.Scheduling, keepRegisteredStrategy);
+            await nav.Received(1).NavigateTo<SchedulingWizardViewModel>(RegionIds.Scheduling, keepRegisteredStrategy);
         }
     }
 
@@ -150,7 +150,7 @@ public class SelectionViewModelTests
             // Assert
             closed.Should().BeTrue();
             toastLight.Received(1).Error(Arg.Is<object>(m => m.ToString()!.Contains("Phiên hết hạn")), in Arg.Any<NotificationOptions>());
-            nav.Received(1).NavigateAndResetTo<LoginViewModel>(RegionIds.Root);
+            await nav.Received(1).NavigateAndResetTo<LoginViewModel>(RegionIds.Root);
         }
     }
 
@@ -171,7 +171,7 @@ public class SelectionViewModelTests
             // Assert
             toastLight.DidNotReceiveWithAnyArgs().Error(default!, in Arg.Any<NotificationOptions>());
             toastLight.DidNotReceiveWithAnyArgs().Success(default!, in Arg.Any<NotificationOptions>());
-            nav.DidNotReceiveWithAnyArgs().NavigateAndResetTo<LoginViewModel>(default!);
+            await nav.DidNotReceiveWithAnyArgs().NavigateAndResetTo<LoginViewModel>(default!);
         }
     }
 
@@ -182,6 +182,10 @@ public class SelectionViewModelTests
         var screen = Substitute.For<IScreen>();
         var nav = Substitute.For<INavigationRegionManager>();
         var (userInteraction, toastLight) = CreateUserInteractionMock();
+        var warningShown = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        toastLight
+            .When(x => x.Warning(Arg.Any<object>(), in Arg.Any<NotificationOptions>()))
+            .Do(_ => warningShown.TrySetResult());
         var step1 = Substitute.For<IWizardStep>();
         var step2 = Substitute.For<IWizardStep>();
         var strategy = new StubWarningStrategy(
@@ -201,6 +205,7 @@ public class SelectionViewModelTests
 
         // Act: load steps and advance to Step 2
         await wizard.LoadStepsCommand.Execute().FirstAsync();
+        await warningShown.Task.WaitAsync(TimeSpan.FromSeconds(2));
         wizard.CurrentStepIndex = 1;
 
         // Assert warning toast shown once and Step 2 label updated

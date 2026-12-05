@@ -351,7 +351,7 @@
                                 <StackPanel Spacing="8">
                                     <TextBlock Text="Môn lịch tự sắp xếp"
                                                Classes="mobile-title" />
-                                    <TextBlock Text="Các học phần không có tiết cố định trong tuần — chủ động liên hệ giảng viên."
+                                    <TextBlock Text="Các học phần không có tiết cố định trong tuần – chủ động liên hệ giảng viên."
                                                Classes="mobile-caption" />
 
                                     <Border Classes="SurfaceCard"

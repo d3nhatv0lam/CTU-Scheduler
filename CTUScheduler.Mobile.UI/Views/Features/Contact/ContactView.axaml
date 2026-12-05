@@ -83,7 +83,7 @@
                                                         VerticalAlignment="Top"
                                                         Margin="0,2,0,0" />
                             <TextBlock Grid.Column="1"
-                                       Text="CTU Scheduler là dự án NCKH sinh viên mã nguồn mở (MIT), phi lợi nhuận và không phải sản phẩm chính thức của Trường Đại học Cần Thơ."
+                                       Text="CTU Scheduler là dự án NCKH sinh viên mã nguồn mở (MIT), phi lợi nhuận và không phải sản phẩm chính thức của Đại học Cần Thơ."
                                        Classes="mobile-body" />
                         </Grid>
                     </Border>
@@ -288,7 +288,7 @@
                           HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="12" Margin="20,4,20,24">
                     <Border Classes="TonalCard" Padding="14">
-                        <TextBlock Text="CTU Scheduler là ứng dụng phi lợi nhuận do nhóm sinh viên phát triển trong khuôn khổ đề tài nghiên cứu khoa học — không phải sản phẩm chính thức của Trường Đại học Cần Thơ."
+                        <TextBlock Text="CTU Scheduler là ứng dụng phi lợi nhuận do nhóm sinh viên phát triển trong khuôn khổ đề tài nghiên cứu khoa học – không phải sản phẩm chính thức của Đại học Cần Thơ."
                                    Classes="mobile-body" />
                     </Border>
 
@@ -319,7 +319,7 @@
                     <Button Classes="mobile-primary-btn"
                             HorizontalAlignment="Stretch"
                             Command="{Binding OpenUrlCommand}"
-                            CommandParameter="https://github.com/d3nhatv0lam/CTU-Scheduler/blob/main/TERMS.md">
+                            CommandParameter="https://github.com/d3nhatv0lam/CTU-Scheduler/blob/master/TERMS.md">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <materialIcons:MaterialIcon Kind="OpenInNew"
                                                         Width="18"

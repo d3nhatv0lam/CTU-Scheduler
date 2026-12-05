@@ -173,7 +173,7 @@
                                        Foreground="{DynamicResource RedColor}"
                                        VerticalAlignment="Top" />
                     <TextBlock Grid.Column="1"
-                               Text="Dữ liệu thuộc học kỳ cũ — chỉ có thể xem lại các phương án đã lưu."
+                               Text="Dữ liệu thuộc học kỳ cũ – chỉ có thể xem lại các phương án đã lưu."
                                Classes="mobile-caption"
                                Foreground="{DynamicResource RedColor}" />
                 </Grid>

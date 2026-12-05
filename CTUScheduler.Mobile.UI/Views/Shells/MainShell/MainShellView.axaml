@@ -169,7 +169,7 @@
                                        VerticalAlignment="Center" />
                         </Grid>
                         <Border Classes="DividerHairline" />
-                        <TextBlock Text="CTU Scheduler không phải sản phẩm chính thức của Trường Đại học Cần Thơ. Đây là dự án nghiên cứu khoa học sinh viên mã nguồn mở, dữ liệu hiển thị chỉ phục vụ tham khảo."
+                        <TextBlock Text="CTU Scheduler không phải sản phẩm chính thức của Đại học Cần Thơ. Đây là dự án nghiên cứu khoa học sinh viên mã nguồn mở, dữ liệu hiển thị chỉ phục vụ tham khảo."
                                    Classes="mobile-caption" />
                     </StackPanel>
                 </Border>
