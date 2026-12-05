@@ -4,8 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Data;
-using Avalonia.Data.Converters;
 using Avalonia.Layout;
 using Avalonia.Media;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;
@@ -273,7 +271,7 @@ public sealed class MobileDialogService(
     private Control WrapOverlayControl(Control control, in DialogOptions options, bool isFullScreen)
     {
         if (isFullScreen)
-            return CreateFullScreenWrapper(control);
+            return CreateViewportWrapper(control, _viewContextService.CurrentTopLevel);
 
         if (options.SizeMode == DialogSizeMode.Absolute)
         {
@@ -288,44 +286,49 @@ public sealed class MobileDialogService(
         return control;
     }
 
-    private Border CreateFullScreenWrapper(Control control)
+    internal static Border CreateViewportWrapper(Control control, TopLevel? topLevel)
     {
         control.HorizontalAlignment = HorizontalAlignment.Stretch;
         control.VerticalAlignment = VerticalAlignment.Stretch;
 
-        TopLevel? topLevel = _viewContextService.CurrentTopLevel;
-        Border wrapper = topLevel is not null
-            ? CreateClientSizeBoundWrapper(control, new Binding("ClientSize") { Source = topLevel })
-            : CreateClientSizeBoundWrapper(control, new Binding("ClientSize")
-            {
-                RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(TopLevel) }
-            });
+        var wrapper = new Border
+        {
+            Child = control,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            Background = Brushes.Transparent
+        };
+
+        IDisposable? sizeSubscription = null;
+
+        void ApplySize(Size size)
+        {
+            wrapper.Width = Math.Max(0d, size.Width);
+            wrapper.Height = Math.Max(0d, size.Height);
+        }
+
+        if (topLevel is not null)
+            ApplySize(topLevel.ClientSize);
+
+        wrapper.AttachedToVisualTree += (_, _) =>
+        {
+            sizeSubscription?.Dispose();
+            TopLevel? resolved = topLevel ?? TopLevel.GetTopLevel(wrapper);
+            sizeSubscription = resolved?
+                .GetObservable(TopLevel.ClientSizeProperty)
+                .Subscribe(ApplySize);
+        };
 
         wrapper.DetachedFromVisualTree += (_, _) =>
         {
+            sizeSubscription?.Dispose();
+            sizeSubscription = null;
             wrapper.ClearValue(Layoutable.WidthProperty);
             wrapper.ClearValue(Layoutable.HeightProperty);
         };
 
         return wrapper;
     }
-
-    private static Border CreateClientSizeBoundWrapper(Control control, Binding sizeBinding) => new()
-    {
-        Child = control,
-        HorizontalAlignment = HorizontalAlignment.Stretch,
-        VerticalAlignment = VerticalAlignment.Stretch,
-        Background = Brushes.Transparent,
-        [!Layoutable.WidthProperty] = CloneWithConverter(sizeBinding, static s => Math.Max(0d, s.Width)),
-        [!Layoutable.HeightProperty] = CloneWithConverter(sizeBinding, static s => Math.Max(0d, s.Height))
-    };
-
-    private static Binding CloneWithConverter(Binding template, Func<Size, double> selector) => new(template.Path)
-    {
-        Source = template.Source,
-        RelativeSource = template.RelativeSource,
-        Converter = new FuncValueConverter<Size, double>(selector)
-    };
 
     private Control? ResolveControl<TViewModel>(TViewModel viewModel)
     {

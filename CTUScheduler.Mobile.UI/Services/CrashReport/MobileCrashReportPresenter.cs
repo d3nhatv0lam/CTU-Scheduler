@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media;
 using Avalonia.Threading;
+using CTUScheduler.Mobile.UI.Services.Dialogs;
 using CTUScheduler.Presentation.Features.CrashReport.ViewModels;
 using CTUScheduler.Presentation.Services.CrashReport;
 using CTUScheduler.Presentation.Shared.Models.Identifiers;
@@ -12,6 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ReactiveUI;
 using Serilog;
+using Ursa.Common;
 using Ursa.Controls;
 
 namespace CTUScheduler.Mobile.UI.Services.CrashReport;
@@ -53,7 +55,7 @@ public sealed class MobileCrashReportPresenter : ICrashReportPresenter
     private async Task ShowCrashCoreAsync(CrashReportViewModel viewModel, bool isFatal)
     {
         if (Application.Current?.ApplicationLifetime is not ISingleViewApplicationLifetime { MainView: { } mainView }
-            || TopLevel.GetTopLevel(mainView) is null)
+            || TopLevel.GetTopLevel(mainView) is not { } topLevel)
         {
             LogError(null, "Cannot display crash UI (Root single-view host is not active). IsFatal={IsFatal}. Details:\n{Details}",
                 isFatal, viewModel.ErrorDetailsText);
@@ -63,19 +65,28 @@ public sealed class MobileCrashReportPresenter : ICrashReportPresenter
         var resolvedControl = _viewLocator?.ResolveView(viewModel) as Control;
         var isFallback = resolvedControl is null;
         var control = resolvedControl ?? CreateFallbackControl(viewModel);
+        var hostControl = MobileDialogService.CreateViewportWrapper(control, topLevel);
 
         var options = new OverlayDialogOptions
         {
-            Title = viewModel.WindowTitle,
-            IsCloseButtonVisible = true,
-            CanLightDismiss = !isFatal,
-            Buttons = isFallback ? DialogButton.OK : DialogButton.None
+            Title = string.Empty,
+            FullScreen = true,
+            HorizontalAnchor = HorizontalPosition.Left,
+            VerticalAnchor = VerticalPosition.Top,
+            HorizontalOffset = 0,
+            VerticalOffset = 0,
+            IsCloseButtonVisible = false,
+            CanLightDismiss = false,
+            CanDragMove = false,
+            CanResize = false,
+            Buttons = isFallback ? DialogButton.OK : DialogButton.None,
+            StyleClass = "mobile-fullscreen-cover background-transparent"
         };
 
         try
         {
             await OverlayDialog.ShowCustomAsync<object?>(
-                control,
+                hostControl,
                 viewModel,
                 hostId: DialogIds.Root,
                 options: options);
