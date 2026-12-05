@@ -104,6 +104,7 @@ public static class SharedPresentationServiceExtensions
         // --- Scheduling Strategies ---
         services.AddTransient<ManualSchedulingStrategy>();
         services.AddTransient<QuickSchedulingStrategy>();
+        services.AddTransient<KeepRegisteredSchedulingStrategy>();
 
         // --- Lifecycle, Startup, Theme, CrashReport ---
         services.AddSingleton<AppLifecycleManager>()

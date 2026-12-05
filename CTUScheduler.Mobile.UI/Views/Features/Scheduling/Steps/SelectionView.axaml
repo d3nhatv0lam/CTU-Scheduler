@@ -10,6 +10,7 @@
     xmlns:rxui="http://reactiveui.net"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
+    xmlns:sharedControls="clr-namespace:CTUScheduler.Presentation.Shared.Controls;assembly=CTUScheduler"
     xmlns:stepVms="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;assembly=CTUScheduler"
     x:DataType="stepVms:SelectionViewModel"
     x:CompileBindings="True"
@@ -27,7 +28,6 @@
             <Setter Property="VerticalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Margin" Value="6" />
             <Setter Property="RenderTransform" Value="none" />
             <Setter Property="Transitions">
                 <Transitions>
@@ -54,11 +54,67 @@
             <Setter Property="BorderThickness" Value="2" />
         </Style>
 
-        <Style Selector="Grid#LayoutRoot.medium UniformGrid#ModeCardsGrid, Grid#LayoutRoot.expanded UniformGrid#ModeCardsGrid">
-            <Setter Property="Columns" Value="2" />
+        <!-- Keep-registered card: reserve right space for sibling CooldownButton & soften disabled appearance -->
+        <Style Selector="Button.selection-card.keep-registered-card">
+            <Setter Property="Padding" Value="18,18,68,18" />
         </Style>
-        <Style Selector="Grid#LayoutRoot.compact UniformGrid#ModeCardsGrid">
-            <Setter Property="Columns" Value="1" />
+        <Style Selector="Button.selection-card.keep-registered-card:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSecondaryBrush}" />
+        </Style>
+        <Style Selector="Button.selection-card.keep-registered-card:disabled Grid.keep-registered-content">
+            <Setter Property="Opacity" Value="0.58" />
+        </Style>
+
+        <Style Selector="Border.keep-registered-badge">
+            <Setter Property="Background" Value="{DynamicResource SurfaceTonalBrush}" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.keep-registered-badge TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource SubTextColor}" />
+        </Style>
+        <Style Selector="Border.keep-registered-badge.active">
+            <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+        </Style>
+        <Style Selector="Border.keep-registered-badge.active TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+        </Style>
+
+        <!-- Compact (< 600dp): 1 column stack (3 rows) -->
+        <Style Selector="Grid#ModeCardsGrid > Button.card-quick">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid#ModeCardsGrid > Button.card-manual">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid#ModeCardsGrid > Panel.card-keep-registered">
+            <Setter Property="Grid.Row" Value="2" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+
+        <!-- Medium / Expanded (>= 600dp): 2 + 1 layout -->
+        <Style Selector="Grid#LayoutRoot.medium Grid#ModeCardsGrid > Button.card-quick, Grid#LayoutRoot.expanded Grid#ModeCardsGrid > Button.card-quick">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+        </Style>
+        <Style Selector="Grid#LayoutRoot.medium Grid#ModeCardsGrid > Button.card-manual, Grid#LayoutRoot.expanded Grid#ModeCardsGrid > Button.card-manual">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+        </Style>
+        <Style Selector="Grid#LayoutRoot.medium Grid#ModeCardsGrid > Panel.card-keep-registered, Grid#LayoutRoot.expanded Grid#ModeCardsGrid > Panel.card-keep-registered">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
         </Style>
     </rxui:ReactiveUserControl.Styles>
 
@@ -84,18 +140,20 @@
             <StackPanel Grid.Row="0" Spacing="6">
                 <TextBlock Text="Bạn muốn xếp lịch theo cách nào?"
                            Classes="mobile-headline" />
-                <TextBlock Text="Chọn chế độ tự động lấy từ kế hoạch học tập hoặc tự tìm và chọn từng nhóm học phần."
+                <TextBlock Text="Chọn chế độ tự động lấy từ kế hoạch học tập, giữ môn đã đăng ký hoặc tự tìm và chọn từng nhóm học phần."
                            Classes="mobile-subtitle" />
             </StackPanel>
 
-            <UniformGrid x:Name="ModeCardsGrid"
-                         Grid.Row="1"
-                         Columns="1"
-                         Margin="-6,0"
-                         HorizontalAlignment="Stretch"
-                         VerticalAlignment="Top">
+            <Grid x:Name="ModeCardsGrid"
+                  Grid.Row="1"
+                  ColumnDefinitions="*, *"
+                  RowDefinitions="Auto, Auto, Auto"
+                  ColumnSpacing="12"
+                  RowSpacing="12"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Top">
                 <!-- Xếp lịch nhanh -->
-                <Button Classes="selection-card"
+                <Button Classes="selection-card card-quick"
                         Command="{Binding QuickSelectionCommand}">
                     <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                         <Border Grid.Column="0"
@@ -144,7 +202,7 @@
                 </Button>
 
                 <!-- Tự chọn thủ công -->
-                <Button Classes="selection-card"
+                <Button Classes="selection-card card-manual"
                         Command="{Binding ManualSelectionCommand}">
                     <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                         <Border Grid.Column="0"
@@ -178,7 +236,64 @@
                                                     VerticalAlignment="Center" />
                     </Grid>
                 </Button>
-            </UniformGrid>
+
+                <!-- Xếp lịch giữ môn đã đăng ký (Card + sibling CooldownButton) -->
+                <Panel Classes="card-keep-registered">
+                    <Button Classes="selection-card keep-registered-card"
+                            Command="{Binding KeepRegisteredSelectionCommand}">
+                        <Grid Classes="keep-registered-content"
+                              ColumnDefinitions="Auto, *"
+                              ColumnSpacing="14">
+                            <Border Grid.Column="0"
+                                    Width="52"
+                                    Height="52"
+                                    CornerRadius="14"
+                                    Background="{DynamicResource PrimaryContainerBrush}"
+                                    VerticalAlignment="Top">
+                                <materialIcons:MaterialIcon Kind="BookmarkCheckOutline"
+                                                            Width="26"
+                                                            Height="26"
+                                                            Foreground="{DynamicResource OnPrimaryContainerBrush}"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center" />
+                            </Border>
+
+                            <StackPanel Grid.Column="1"
+                                        Spacing="6"
+                                        VerticalAlignment="Center">
+                                <WrapPanel Orientation="Horizontal">
+                                    <TextBlock Text="Xếp lịch giữ môn đã đăng ký"
+                                               Classes="mobile-title"
+                                               Margin="0,0,8,0"
+                                               VerticalAlignment="Center" />
+                                    <Border Classes="keep-registered-badge"
+                                            Classes.active="{Binding HasRegisteredCourses, Mode=OneWay}">
+                                        <TextBlock Text="{Binding KeepRegisteredBadgeText, Mode=OneWay}" />
+                                    </Border>
+                                </WrapPanel>
+                                <TextBlock Text="Giữ cố định các nhóm bạn đã đăng ký trên HTQL, chỉ xếp bổ sung các môn còn lại và cho phép thêm môn bù tín chỉ."
+                                           Classes="mobile-subtitle" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+
+                    <sharedControls:CooldownButton Classes="touch-icon-btn"
+                                                   Command="{Binding RefreshPlannedCoursesCommand}"
+                                                   Width="44"
+                                                   Height="44"
+                                                   CornerRadius="22"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,12,0"
+                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                   AutomationProperties.Name="Làm mới dữ liệu học phần từ HTQL">
+                        <materialIcons:MaterialIcon Kind="Refresh"
+                                                    Width="20"
+                                                    Height="20"
+                                                    Foreground="{DynamicResource PrimaryBrush}" />
+                    </sharedControls:CooldownButton>
+                </Panel>
+            </Grid>
         </Grid>
     </ScrollViewer>
 </rxui:ReactiveUserControl>

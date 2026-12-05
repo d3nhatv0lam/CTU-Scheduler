@@ -137,7 +137,7 @@
                         <materialIcons:MaterialIcon Kind="ArrowLeft"
                                                     Width="18"
                                                     Height="18" />
-                        <TextBlock Text="Quay lại"
+                        <TextBlock Text="{Binding BtnBackContent, Mode=OneWay}"
                                    TextWrapping="Wrap"
                                    VerticalAlignment="Center" />
                     </StackPanel>

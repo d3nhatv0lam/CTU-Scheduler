@@ -72,9 +72,9 @@ public class ControlRendererService : IControlRendererService
     /// </summary>
     /// <param name="dpi">
     /// null  → Physical Layout mode (96 DPI): control layout ở physicalSize = logicalSize × scale.
-    ///         Dùng cho thumbnail/preview — vẽ lại chi tiết ở kích thước lớn hơn.<br/>
+    ///         Dùng cho thumbnail/preview – vẽ lại chi tiết ở kích thước lớn hơn.<br/>
     /// value → High-DPI mode: control layout ở logicalSize, bitmap ở DPI chỉ định.
-    ///         Dùng cho clipboard/export — sub-pixel anti-aliasing tốt hơn.
+    ///         Dùng cho clipboard/export – sub-pixel anti-aliasing tốt hơn.
     /// </param>
     private async Task<RenderTargetBitmap> RenderCoreAsync(
         Control control,

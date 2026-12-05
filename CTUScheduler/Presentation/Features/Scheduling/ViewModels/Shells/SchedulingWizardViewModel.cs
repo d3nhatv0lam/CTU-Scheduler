@@ -35,6 +35,7 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
     [ObservableAsProperty] private IWizardStep[] _stepsVM = [];
     [ObservableAsProperty] private IWizardStep? _currentWizardStep;
     [ObservableAsProperty] private string _btnNextContent = "Tiếp theo";
+    [ObservableAsProperty] private string _btnBackContent = "Quay lại";
     [Reactive] private int _currentStepIndex;
 
     public string UrlPathSegment => nameof(SchedulingWizardViewModel);
@@ -62,11 +63,20 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
             .DisposeWith(_disposables);
 
         // 1. Setup Step Loading Logic
-        LoadStepsCommand = ReactiveCommand.CreateFromTask(() => strategy.CreateStepsAsync(context, _disposables))
+        LoadStepsCommand = ReactiveCommand.CreateFromTask(() =>
+            {
+                context.ClearLoadWarnings();
+                return strategy.CreateStepsAsync(context, _disposables);
+            })
             .DisposeWith(_disposables);
 
         _stepsVMHelper = LoadStepsCommand
             .ToProperty(this, x => x.StepsVM, initialValue: [])
+            .DisposeWith(_disposables);
+
+        LoadStepsCommand
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(_ => ShowLoadWarnings(context))
             .DisposeWith(_disposables);
 
         LoadStepsCommand.ThrownExceptions
@@ -95,6 +105,11 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
                 return tuple.Item1 + 1 < tuple.Item2.Length ? "Tiếp theo" : "Hoàn thành";
             })
             .ToProperty(this, nameof(BtnNextContent), initialValue: "...")
+            .DisposeWith(_disposables);
+
+        _btnBackContentHelper = this.WhenAnyValue(x => x.CurrentStepIndex)
+            .Select(stepIndex => stepIndex > 0 ? "Chỉnh môn / nhóm" : "Quay lại")
+            .ToProperty(this, nameof(BtnBackContent), initialValue: "Quay lại")
             .DisposeWith(_disposables);
 
 
@@ -151,6 +166,21 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
         }
         else
             CurrentStepIndex--;
+    }
+
+    private void ShowLoadWarnings(SchedulingWizardContext context)
+    {
+        if (context.LoadWarnings.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var warning in context.LoadWarnings)
+        {
+            _userInteractionService.Toast.Light.Warning(warning);
+        }
+
+        context.ClearLoadWarnings();
     }
 
     public void Dispose()
