@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Web;
 using CTUScheduler.Core.Exceptions;
 using CTUScheduler.Core.Networking;
 using CTUScheduler.Infrastructure.Services.Network;
@@ -26,10 +27,18 @@ public class LegacyAuthClientTests
 {
     private static readonly IOptions<CtuHttpClientOptions> DefaultHttpOptions = Options.Create(new CtuHttpClientOptions());
     private static readonly ICtuHttpHandlerFactory DefaultHandlerFactory = new DefaultCtuHttpHandlerFactory();
-    private sealed class StubHttpMessageHandler(Func<HttpRequestMessage, HttpResponseMessage> handler) : HttpMessageHandler
+    private sealed class StubHttpMessageHandler : HttpMessageHandler
     {
+        private readonly Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> _handler;
+
+        public StubHttpMessageHandler(Func<HttpRequestMessage, HttpResponseMessage> handler)
+            => _handler = (request, _) => Task.FromResult(handler(request));
+
+        public StubHttpMessageHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> handler)
+            => _handler = handler;
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-            => Task.FromResult(handler(request));
+            => _handler(request, cancellationToken);
     }
 
     private sealed class DelegateCtuHttpHandlerFactory(Func<CookieContainer?, HttpMessageHandler> create) : ICtuHttpHandlerFactory
@@ -93,22 +102,82 @@ public class LegacyAuthClientTests
     }
 
     [Fact]
-    public async Task AuthenticateAsync_WhenLoginPostReturnsCaptcha_ThrowsCaptchaBlockedException()
+    public async Task AuthenticateAsync_WhenTokenBootstrapPostReturnsCaptcha_ThrowsCaptchaBlockedException()
     {
         const string captchaHtml = "<html><body><form action=\"/captcha_resp\"><img src=\"/captcha.gif\" /></form></body></html>";
+        var requests = new List<(HttpMethod Method, Uri? Uri)>();
         var pingClient = new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)));
         var client = new LegacyAuthClient(
             pingClient,
             NullLogger<LegacyAuthClient>.Instance,
             DefaultHttpOptions,
-            new DelegateCtuHttpHandlerFactory(_ => new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+            new DelegateCtuHttpHandlerFactory(_ => new StubHttpMessageHandler(req =>
             {
-                Content = new StringContent(captchaHtml, Encoding.UTF8, "text/html")
+                requests.Add((req.Method, req.RequestUri));
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(captchaHtml, Encoding.UTF8, "text/html")
+                };
             })));
 
         var act = () => client.AuthenticateAsync("B2000001", "secret");
 
         await act.Should().ThrowAsync<CaptchaBlockedException>();
+        requests.Should().Equal((HttpMethod.Post, HtqlEndpoints.LegacyLogin));
+    }
+
+    [Fact]
+    public async Task AuthenticateAsync_WhenLoginPostReturnsCaptcha_ThrowsCaptchaBlockedException()
+    {
+        const string captchaHtml = "<html><body><form action=\"/captcha_resp\"><img src=\"/captcha.gif\" /></form></body></html>";
+        var requests = new List<(HttpMethod Method, Uri? Uri)>();
+        int legacyAttempt = 0;
+        var pingClient = new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)));
+        var client = new LegacyAuthClient(
+            pingClient,
+            NullLogger<LegacyAuthClient>.Instance,
+            DefaultHttpOptions,
+            new DelegateCtuHttpHandlerFactory(_ => new StubHttpMessageHandler(req =>
+            {
+                requests.Add((req.Method, req.RequestUri));
+                legacyAttempt++;
+                string html = legacyAttempt == 1 ? CreateLegacyTokenHtml() : captchaHtml;
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(html, Encoding.UTF8, "text/html")
+                };
+            })));
+
+        var act = () => client.AuthenticateAsync("B2000001", "secret");
+
+        await act.Should().ThrowAsync<CaptchaBlockedException>();
+        requests.Should().Equal(
+            (HttpMethod.Post, HtqlEndpoints.LegacyLogin),
+            (HttpMethod.Post, HtqlEndpoints.LegacyLogin));
+    }
+
+    [Fact]
+    public async Task AuthenticateAsync_WhenLoginTokenMissingInBootstrapHtml_ThrowsInvalidOperationException()
+    {
+        var requests = new List<(HttpMethod Method, Uri? Uri)>();
+        var pingClient = new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)));
+        var client = new LegacyAuthClient(
+            pingClient,
+            NullLogger<LegacyAuthClient>.Instance,
+            DefaultHttpOptions,
+            new DelegateCtuHttpHandlerFactory(_ => new StubHttpMessageHandler(req =>
+            {
+                requests.Add((req.Method, req.RequestUri));
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("<html><body><form><input name=\"__ncforminfo\" value=\"abc\" /></form></body></html>", Encoding.UTF8, "text/html")
+                };
+            })));
+
+        var act = () => client.AuthenticateAsync("B2303830", "secret");
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        requests.Should().Equal((HttpMethod.Post, HtqlEndpoints.LegacyLogin));
     }
 
     [Theory]
@@ -133,7 +202,8 @@ public class LegacyAuthClientTests
     public async Task AuthenticateAsync_WhenLoginPostReturnsInvalidCredentialsScript_ThrowsInvalidCredentialsImmediately(
         string invalidHtml)
     {
-        var requests = new List<Uri?>();
+        var requests = new List<(HttpMethod Method, Uri? Uri)>();
+        int legacyAttempt = 0;
         var pingClient = new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)));
         var client = new LegacyAuthClient(
             pingClient,
@@ -141,10 +211,12 @@ public class LegacyAuthClientTests
             DefaultHttpOptions,
             new DelegateCtuHttpHandlerFactory(_ => new StubHttpMessageHandler(req =>
             {
-                requests.Add(req.RequestUri);
+                requests.Add((req.Method, req.RequestUri));
+                legacyAttempt++;
+                string html = legacyAttempt == 1 ? CreateLegacyTokenHtml() : invalidHtml;
                 return new HttpResponseMessage(HttpStatusCode.OK)
                 {
-                    Content = new StringContent(invalidHtml, Encoding.UTF8, "text/html")
+                    Content = new StringContent(html, Encoding.UTF8, "text/html")
                 };
             })));
 
@@ -152,7 +224,9 @@ public class LegacyAuthClientTests
 
         await act.Should().ThrowAsync<InvalidCredentialsException>()
             .WithMessage("Mã số đăng nhập hoặc Mật khẩu không đúng.");
-        requests.Should().ContainSingle().Which.Should().Be(HtqlEndpoints.LegacyLogin);
+        requests.Should().Equal(
+            (HttpMethod.Post, HtqlEndpoints.LegacyLogin),
+            (HttpMethod.Post, HtqlEndpoints.LegacyLogin));
     }
 
     [Fact]
@@ -192,6 +266,8 @@ public class LegacyAuthClientTests
     public async Task AuthenticateAsync_WhenLegacyLoginSucceeds_WarmsUpStudentHomeBeforeDkmhLogin()
     {
         var requests = new List<(HttpMethod Method, Uri? Uri)>();
+        var legacyPostPayloads = new List<Dictionary<string, string>>();
+        int legacyAttempt = 0;
         string testJwt = CreateTestJwt("B2303830");
 
         var pingClient = new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)));
@@ -199,16 +275,30 @@ public class LegacyAuthClientTests
             pingClient,
             NullLogger<LegacyAuthClient>.Instance,
             DefaultHttpOptions,
-            new DelegateCtuHttpHandlerFactory(cookies => new StubHttpMessageHandler(req =>
+            new DelegateCtuHttpHandlerFactory(cookies => new StubHttpMessageHandler(async (req, ct) =>
             {
                 requests.Add((req.Method, req.RequestUri));
 
                 if (req.RequestUri == HtqlEndpoints.LegacyLogin)
                 {
+                    legacyPostPayloads.Add(await ReadFormFieldsAsync(req, ct));
+                    legacyAttempt++;
+
+                    if (legacyAttempt == 1)
+                    {
+                        return new HttpResponseMessage(HttpStatusCode.OK)
+                        {
+                            Content = new StringContent(
+                                CreateLegacyTokenHtml("abc123", "xyz789", "nc-info&amp;part&#43;1"),
+                                Encoding.UTF8,
+                                "text/html")
+                        };
+                    }
+
                     cookies!.Add(new Cookie("PHPSESSID", "php-sess-1", "/", HtqlEndpoints.LegacyLogin.Host));
                     return new HttpResponseMessage(HttpStatusCode.OK)
                     {
-                        Content = new StringContent("<html><body>OK</body></html>", Encoding.UTF8, "text/html")
+                        Content = new StringContent("<script>location.href = 'hindex.php';</script>", Encoding.UTF8, "text/html")
                     };
                 }
 
@@ -236,16 +326,112 @@ public class LegacyAuthClientTests
 
         requests.Should().Equal(
             (HttpMethod.Post, HtqlEndpoints.LegacyLogin),
+            (HttpMethod.Post, HtqlEndpoints.LegacyLogin),
             (HttpMethod.Get, HtqlEndpoints.StudentHome),
             (HttpMethod.Post, DkmhEndpoints.Login));
+        legacyPostPayloads.Should().HaveCount(2);
+        legacyPostPayloads[0].Should().Equal(new Dictionary<string, string>
+        {
+            ["txtDinhDanh"] = "B2303830",
+            ["txtMatKhau"] = "secret",
+            ["login"] = string.Empty
+        });
+        legacyPostPayloads[1].Should().Equal(new Dictionary<string, string>
+        {
+            ["txtDinhDanh"] = "B2303830",
+            ["txtMatKhau"] = "secret",
+            ["login"] = string.Empty,
+            ["_lg_token"] = "abc123xyz789",
+            ["__ncforminfo"] = "nc-info&part+1"
+        });
         session.StudentId.Should().Be("B2303830");
         session.Htql.Should().NotBeNull();
         session.Htql!.Cookies.Should().ContainKey("PHPSESSID").WhoseValue.Should().Be("php-sess-1");
     }
 
     [Fact]
+    public async Task AuthenticateAsync_WhenNcFormInfoMissingAndMultiPartSingleQuotedToken_OmitsNcFormInfoAndAuthenticates()
+    {
+        var legacyPostPayloads = new List<Dictionary<string, string>>();
+        int legacyAttempt = 0;
+        string testJwt = CreateTestJwt("B2303830");
+        const string tokenHtmlWithoutNcFormInfo = """
+            <html>
+            <body>
+                <form method="post">
+                    <input type="hidden" id="_lgt" name="_lg_token" value="" />
+                </form>
+                <script>
+                    document.getElementById('_lgt').value = 'part1' + 'part2' + 'part3';
+                </script>
+            </body>
+            </html>
+            """;
+
+        var pingClient = new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)));
+        var client = new LegacyAuthClient(
+            pingClient,
+            NullLogger<LegacyAuthClient>.Instance,
+            DefaultHttpOptions,
+            new DelegateCtuHttpHandlerFactory(cookies => new StubHttpMessageHandler(async (req, ct) =>
+            {
+                if (req.RequestUri == HtqlEndpoints.LegacyLogin)
+                {
+                    legacyPostPayloads.Add(await ReadFormFieldsAsync(req, ct));
+                    legacyAttempt++;
+
+                    if (legacyAttempt == 1)
+                    {
+                        return new HttpResponseMessage(HttpStatusCode.OK)
+                        {
+                            Content = new StringContent(tokenHtmlWithoutNcFormInfo, Encoding.UTF8, "text/html")
+                        };
+                    }
+
+                    cookies!.Add(new Cookie("PHPSESSID", "php-sess-2", "/", HtqlEndpoints.LegacyLogin.Host));
+                    return new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = new StringContent("<script>location.href = 'hindex.php';</script>", Encoding.UTF8, "text/html")
+                    };
+                }
+
+                if (req.RequestUri == HtqlEndpoints.StudentHome)
+                {
+                    return new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = new StringContent("<html><body>OK</body></html>", Encoding.UTF8, "text/html")
+                    };
+                }
+
+                if (req.RequestUri == DkmhEndpoints.Login)
+                {
+                    cookies!.Add(DkmhEndpoints.BaseDomain, new Cookie("access_token", testJwt));
+                    return new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = new StringContent("<html><body>OK</body></html>", Encoding.UTF8, "text/html")
+                    };
+                }
+
+                return new HttpResponseMessage(HttpStatusCode.NotFound);
+            })));
+
+        var session = await client.AuthenticateAsync("B2303830", "secret");
+
+        legacyPostPayloads.Should().HaveCount(2);
+        legacyPostPayloads[1].Should().Equal(new Dictionary<string, string>
+        {
+            ["txtDinhDanh"] = "B2303830",
+            ["txtMatKhau"] = "secret",
+            ["login"] = string.Empty,
+            ["_lg_token"] = "part1part2part3"
+        });
+        session.StudentId.Should().Be("B2303830");
+    }
+
+    [Fact]
     public async Task AuthenticateAsync_WhenStudentHomeReturnsServerError_ContinuesGracefully()
     {
+        int legacyAttempt = 0;
         string testJwt = CreateTestJwt("B2303830");
         var pingClient = new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)));
         var client = new LegacyAuthClient(
@@ -256,10 +442,19 @@ public class LegacyAuthClientTests
             {
                 if (req.RequestUri == HtqlEndpoints.LegacyLogin)
                 {
+                    legacyAttempt++;
+                    if (legacyAttempt == 1)
+                    {
+                        return new HttpResponseMessage(HttpStatusCode.OK)
+                        {
+                            Content = new StringContent(CreateLegacyTokenHtml(), Encoding.UTF8, "text/html")
+                        };
+                    }
+
                     cookies!.Add(new Cookie("PHPSESSID", "php-sess-1", "/", HtqlEndpoints.LegacyLogin.Host));
                     return new HttpResponseMessage(HttpStatusCode.OK)
                     {
-                        Content = new StringContent("<html><body>OK</body></html>", Encoding.UTF8, "text/html")
+                        Content = new StringContent("<script>location.href = 'hindex.php';</script>", Encoding.UTF8, "text/html")
                     };
                 }
 
@@ -290,6 +485,7 @@ public class LegacyAuthClientTests
     public async Task AuthenticateAsync_WhenStudentHomeReturnsCaptcha_ThrowsCaptchaBlockedException()
     {
         const string captchaHtml = "<html><body><form action=\"/captcha_resp\"><img src=\"/captcha.gif\" /></form></body></html>";
+        int legacyAttempt = 0;
         var pingClient = new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)));
         var client = new LegacyAuthClient(
             pingClient,
@@ -297,6 +493,18 @@ public class LegacyAuthClientTests
             DefaultHttpOptions,
             new DelegateCtuHttpHandlerFactory(_ => new StubHttpMessageHandler(req =>
             {
+                if (req.RequestUri == HtqlEndpoints.LegacyLogin)
+                {
+                    legacyAttempt++;
+                    string html = legacyAttempt == 1
+                        ? CreateLegacyTokenHtml()
+                        : "<script>location.href = 'hindex.php';</script>";
+                    return new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = new StringContent(html, Encoding.UTF8, "text/html")
+                    };
+                }
+
                 if (req.RequestUri == HtqlEndpoints.StudentHome)
                 {
                     return new HttpResponseMessage(HttpStatusCode.OK)
@@ -389,6 +597,51 @@ public class LegacyAuthClientTests
         await act.Should().ThrowAsync<HttpRequestException>();
         handlerFactory.Received(1).CreateHandler(Arg.Any<CookieContainer?>());
         receivedCookies.Should().NotBeNull();
+    }
+
+    private static string CreateLegacyTokenHtml(
+        string tokenPart1 = "tok-part-1",
+        string tokenPart2 = "tok-part-2",
+        string? ncFormInfo = "nc-form-token")
+    {
+        string ncInput = ncFormInfo is null
+            ? string.Empty
+            : $"<input type=\"hidden\" name=\"__ncforminfo\" value=\"{ncFormInfo}\" />";
+
+        return $$"""
+            <html>
+            <body>
+                <form method="post">
+                    <input type="hidden" id="_lgt" name="_lg_token" value="" />
+                    {{ncInput}}
+                </form>
+                <script>
+                    document.getElementById("_lgt").value = "{{tokenPart1}}" + "{{tokenPart2}}";
+                </script>
+            </body>
+            </html>
+            """;
+    }
+
+    private static async Task<Dictionary<string, string>> ReadFormFieldsAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
+    {
+        string body = request.Content is null
+            ? string.Empty
+            : await request.Content.ReadAsStringAsync(cancellationToken);
+
+        var parsed = HttpUtility.ParseQueryString(body);
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (string? key in parsed.AllKeys)
+        {
+            if (key is not null)
+            {
+                result[key] = parsed[key] ?? string.Empty;
+            }
+        }
+
+        return result;
     }
 
     private static string CreateTestJwt(string studentId)
