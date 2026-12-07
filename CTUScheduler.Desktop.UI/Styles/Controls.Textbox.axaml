@@ -71,7 +71,7 @@
                                                        TextAlignment="{TemplateBinding TextAlignment}"
                                                        TextWrapping="{TemplateBinding TextWrapping}"
                                                        PasswordChar="{TemplateBinding PasswordChar}"
-                                                       RevealPassword="{TemplateBinding RevealPassword}"
+                                                       RevealPassword="{Binding #PART_RevealButton.IsChecked, FallbackValue=False, TargetNullValue=False}"
                                                        SelectionBrush="{TemplateBinding SelectionBrush}"
                                                        SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
                                                        CaretBrush="{TemplateBinding CaretBrush}"
@@ -86,7 +86,10 @@
                                                   BorderThickness="0"
                                                   Padding="4"
                                                   IsVisible="False"
-                                                  IsChecked="{Binding $parent[TextBox].RevealPassword, Mode=TwoWay}"
+                                                  IsChecked="False"
+                                                  IsThreeState="False"
+                                                  Focusable="False"
+                                                  AutomationProperties.Name="Hiện hoặc ẩn mật khẩu"
                                                   Cursor="Hand">
                                         <ToggleButton.Styles>
                                             <Style Selector="ToggleButton:pointerover /template/ ContentPresenter">

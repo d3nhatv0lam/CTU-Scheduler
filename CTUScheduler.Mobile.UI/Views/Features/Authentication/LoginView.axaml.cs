@@ -2,6 +2,7 @@ using System;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using CTUScheduler.Mobile.UI.Helpers;
@@ -17,6 +18,7 @@ namespace CTUScheduler.Mobile.UI.Views.Features.Authentication;
 public partial class LoginView : ReactiveUserControl<LoginViewModel>
 {
     private readonly IThemeService? _themeService;
+    private bool _isPasswordRevealed;
 
     public LoginView()
     {
@@ -24,6 +26,8 @@ public partial class LoginView : ReactiveUserControl<LoginViewModel>
 
         this.WhenActivated(disposables =>
         {
+            _isPasswordRevealed = false;
+            ApplyPasswordVisibility();
             UpdateThemeToggleIcon();
 
             if (Application.Current is { } app)
@@ -85,9 +89,19 @@ public partial class LoginView : ReactiveUserControl<LoginViewModel>
 
     private void OnTogglePasswordVisibilityClick(object? sender, RoutedEventArgs e)
     {
-        bool reveal = !PasswordTextBox.RevealPassword;
-        PasswordTextBox.RevealPassword = reveal;
-        RevealPasswordIcon.Kind = reveal ? MaterialIconKind.EyeOffOutline : MaterialIconKind.EyeOutline;
+        _isPasswordRevealed = !_isPasswordRevealed;
+        ApplyPasswordVisibility();
+    }
+
+    private void ApplyPasswordVisibility()
+    {
+        PasswordTextBox.PasswordChar = _isPasswordRevealed ? '\0' : '*';
+        RevealPasswordIcon.Kind = _isPasswordRevealed
+            ? MaterialIconKind.EyeOffOutline
+            : MaterialIconKind.EyeOutline;
+        AutomationProperties.SetName(
+            RevealPasswordButton,
+            _isPasswordRevealed ? "Ẩn mật khẩu" : "Hiện mật khẩu");
     }
 
     private void OnUserNameKeyDown(object? sender, KeyEventArgs e)
