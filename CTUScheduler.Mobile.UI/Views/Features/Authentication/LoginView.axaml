@@ -236,7 +236,6 @@
                                              Text="{Binding Password, Mode=TwoWay}"
                                              PlaceholderText="Nhập mật khẩu"
                                              PasswordChar="*"
-                                             RevealPassword="False"
                                              TextInputOptions.ReturnKeyType="Done"
                                              TextInputOptions.ContentType="Password"
                                              TextInputOptions.IsSensitive="True"
@@ -247,8 +246,9 @@
                                                     Classes="touch-icon-btn"
                                                     MinWidth="46"
                                                     MinHeight="46"
+                                                    Focusable="False"
                                                     Click="OnTogglePasswordVisibilityClick"
-                                                    AutomationProperties.Name="Hiện hoặc ẩn mật khẩu">
+                                                    AutomationProperties.Name="Hiện mật khẩu">
                                                 <materialIcons:MaterialIcon x:Name="RevealPasswordIcon"
                                                                             Kind="EyeOutline"
                                                                             Width="20"
