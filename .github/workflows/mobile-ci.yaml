@@ -115,6 +115,9 @@ jobs:
       - name: Restore iOS
         run: dotnet restore CTUScheduler.iOS/CTUScheduler.iOS.csproj -r iossimulator-arm64
 
+      - name: Sync system clock
+        run: sudo sntp -sS time.apple.com || sudo sntp -sS pool.ntp.org || sudo sntp -sS time.windows.com || true
+
       # shortcut: use Debug on iOS Simulator CI
       # use Release when setting up a dedicated iOS device/IPA release CD workflow.
       - name: Build iOS (Simulator ARM64)
