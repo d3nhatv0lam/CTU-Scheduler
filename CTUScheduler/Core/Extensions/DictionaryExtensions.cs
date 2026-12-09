@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 
 namespace CTUScheduler.Core.Extensions;
 
@@ -22,15 +20,5 @@ public static class DictionaryExtensions
                 return false;
         }
         return true;
-    }
-
-    public static string GetDictionaryId<TKey,TValue>(
-        this IReadOnlyDictionary<TKey, TValue> dictionary,
-        Func<TKey,string> keySelector,
-        Func<TKey,string> valueSelector)
-    {
-        return string.Join("|", dictionary
-            .OrderBy(kv => keySelector(kv.Key))
-            .Select(kv => $"{keySelector(kv.Key)}:{valueSelector(kv.Key)}"));
     }
 }

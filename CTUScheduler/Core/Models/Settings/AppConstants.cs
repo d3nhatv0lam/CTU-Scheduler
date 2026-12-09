@@ -25,7 +25,6 @@ public static class AppConstants
     public static class Files
     {
         public const string UserPreferences = "UserPreferences.json";
-        public const string AppLog = "app_log.log";
     }
 
     // ====================================================
@@ -43,8 +42,6 @@ public static class AppConstants
             StandardPathBuilder.GetLocalCachePath(PublisherConstants.Name, AppNameWindows, AppNameUnix);
 
         public static string UserPreferencesFilePath => Path.Combine(BaseRoamingPath, Files.UserPreferences);
-
-        public static string AppLogFilePath => Path.Combine(BaseRoamingPath, Files.AppLog);
     }
 
     // ====================================================

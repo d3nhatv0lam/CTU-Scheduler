@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reactive;
 using System.Reactive.Linq;
+using CTUScheduler.Core.Models.Shared.Results;
 
-namespace CTUScheduler.Core.Models.Shared.Results;
+namespace CTUScheduler.AppServices.Extensions;
 
 public static class OperationResultRxExtensions
 {
