@@ -74,16 +74,15 @@ public class WorkspaceStore : IWorkspaceStore
 
     private WorkspaceSnapshot BuildSnapshot()
     {
-        var courseSnapshot = _scheduleManager.GetCoursesSnapshot().ToList();
-        var profileSnapshot = _scheduleManager.GetProfileSnapshot().ToList();
+        var courseSnapshot = _scheduleManager.GetCoursesSnapshot();
+        var profileSnapshot = _scheduleManager.GetProfileSnapshot();
 
-        // Prune returns a new list
-        var prunedCourses = ScheduleDataPruner.Prune(courseSnapshot, profileSnapshot);
+        var (prunedCourses, prunedProfiles) = ScheduleDataPruner.Prune(courseSnapshot, profileSnapshot);
 
         return new WorkspaceSnapshot(
             _userSessionService.CurrentContext,
             prunedCourses,
-            profileSnapshot,
+            prunedProfiles,
             DateTimeOffset.Now
         );
     }

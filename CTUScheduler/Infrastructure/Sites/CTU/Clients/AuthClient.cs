@@ -595,7 +595,7 @@ internal sealed class AuthClient : IAuthClient
     internal static (Dictionary<string, string> Cookies, DateTimeOffset ExpiresAt) ExtractLegacyCookies(
         CookieContainer cookieContainer,
         IEnumerable<Uri> domains,
-        IDictionary<string, string>? initialCookies = null)
+        IReadOnlyDictionary<string, string>? initialCookies = null)
     {
         var cookies = initialCookies is not null
             ? new Dictionary<string, string>(initialCookies)

@@ -82,7 +82,7 @@ public class CourseRegistrationClient : IRegistrationRulesClient, ICourseRegistr
     public async Task<RawDmhpPayload> GetCoursesRawAsync(int academicYear, int semester, string courseCode,
         CancellationToken ct = default)
     {
-        var url = DkmhEndpoints.HocPhan.AbsoluteUri.ParseQueryString(new Dictionary<string, string>
+        var url = DkmhEndpoints.HocPhan.AbsoluteUri.AppendQueryString(new Dictionary<string, string>
         {
             { "dkmh_tu_dien_nien_khoa_nam_hoc", academicYear.ToString() },
             { "dkmh_tu_dien_hoc_ky_ma", semester.ToString() },
