@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.Core.Exceptions;
 using CTUScheduler.Core.Extensions;
-using CTUScheduler.Core.Networking;
+using CTUScheduler.Infrastructure.Sites.CTU.Endpoints;
 using CTUScheduler.Infrastructure.Sites.CTU.Abstractions;
 using CTUScheduler.Infrastructure.Sites.CTU.Extensions;
 using CTUScheduler.Infrastructure.Sites.CTU.Models.Curriculum;

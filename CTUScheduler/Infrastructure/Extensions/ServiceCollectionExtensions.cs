@@ -33,6 +33,7 @@ public static class ServiceCollectionExtensions
         services.Configure<UserPreferencesOptions>(options =>
         {
             options.FilePath = AppConstants.Paths.UserPreferencesFilePath;
+            options.LegacyFilePath = AppConstants.Paths.LegacyUserPreferencesFilePath;
         }).AddSingleton<IUserPreferencesRepository, UserPreferencesRepository>();
 
         // --- CTU HTTP Configuration ---

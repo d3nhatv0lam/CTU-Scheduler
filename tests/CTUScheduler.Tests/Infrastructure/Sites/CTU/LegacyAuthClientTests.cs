@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using System.Web;
 using CTUScheduler.Core.Exceptions;
 using CTUScheduler.Core.Networking;
+using CTUScheduler.Infrastructure.Sites.CTU.Endpoints;
 using CTUScheduler.Infrastructure.Services.Network;
 using CTUScheduler.Infrastructure.Sites.CTU.Clients;
 using CTUScheduler.Infrastructure.Sites.CTU.Models.Auth;

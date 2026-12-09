@@ -10,6 +10,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.Core.Networking;
+using CTUScheduler.Infrastructure.Sites.CTU.Endpoints;
 using CTUScheduler.Infrastructure.Sites.CTU.Abstractions;
 using CTUScheduler.Infrastructure.Sites.CTU.Models.Auth;
 using Microsoft.Extensions.Logging;

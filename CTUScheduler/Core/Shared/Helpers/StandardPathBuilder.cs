@@ -5,6 +5,12 @@ namespace CTUScheduler.Core.Shared.Helpers;
 
 public static class StandardPathBuilder
 {
+    public static string GetRoamingPath(string appName)
+    {
+        var roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        return Path.Combine(roaming, appName);
+    }
+
     /// <summary>
     /// Constructs and returns the full roaming folder path for the application based on the operating system.
     /// </summary>
@@ -21,6 +27,12 @@ public static class StandardPathBuilder
             : Path.Combine(roaming, appNameUnix); // Mac/Linux không dùng publisher
     }
 
+    public static string GetLocalCachePath(string appName)
+    {
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        return Path.Combine(local, appName, "cache");
+    }
+
     /// <summary>
     /// Constructs and returns the full local cache folder path for the application based on the operating system.
     /// </summary>
@@ -35,6 +47,12 @@ public static class StandardPathBuilder
         return OperatingSystem.IsWindows() 
             ? Path.Combine(local, publisherName, appNameWindows, "Cache")
             : Path.Combine(local, appNameUnix, "cache");
+    }
+
+    public static string GetLogPath(string appName)
+    {
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        return Path.Combine(local, appName, "logs");
     }
     
     /// <summary>

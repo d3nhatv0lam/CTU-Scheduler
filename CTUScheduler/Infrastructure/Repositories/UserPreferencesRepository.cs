@@ -63,14 +63,18 @@ public class UserPreferencesRepository : IUserPreferencesRepository
 
     public async Task<OperationResult<UserPreferences>> LoadAsync(CancellationToken cancellationToken = default)
     {
-        await _lock.WaitAsync(cancellationToken);
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             var filePath = _options.FilePath;
 
             if (!File.Exists(filePath))
             {
-                return new UserPreferences();
+                filePath = TryResolveOrMigrateLegacyPreferences(filePath);
+                if (filePath is null)
+                {
+                    return new UserPreferences();
+                }
             }
 
             var preferences = await JsonHelper
@@ -99,6 +103,42 @@ public class UserPreferencesRepository : IUserPreferencesRepository
         }
     }
 
+
+    private string? TryResolveOrMigrateLegacyPreferences(string targetFilePath)
+    {
+        var legacyFilePath = _options.LegacyFilePath;
+        if (string.IsNullOrWhiteSpace(legacyFilePath)
+            || string.Equals(legacyFilePath, targetFilePath, StringComparison.OrdinalIgnoreCase)
+            || !File.Exists(legacyFilePath))
+        {
+            return null;
+        }
+
+        try
+        {
+            var targetDir = Path.GetDirectoryName(targetFilePath);
+            if (!string.IsNullOrEmpty(targetDir))
+            {
+                Directory.CreateDirectory(targetDir);
+            }
+
+            File.Copy(legacyFilePath, targetFilePath, overwrite: false);
+            _logger.LogInformation(
+                "Migrated legacy user preferences from {LegacyFilePath} to {TargetFilePath}",
+                legacyFilePath,
+                targetFilePath);
+            return targetFilePath;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                ex,
+                "Failed to copy legacy user preferences from {LegacyFilePath} to {TargetFilePath}; falling back to legacy file.",
+                legacyFilePath,
+                targetFilePath);
+            return legacyFilePath;
+        }
+    }
 
     private static OperationResult<T> MapException<T>(Exception ex) => ex switch
     {

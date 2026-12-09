@@ -1,6 +1,6 @@
 using System;
 
-namespace CTUScheduler.Core.Networking;
+namespace CTUScheduler.Infrastructure.Sites.CTU.Endpoints;
 
 internal static class HtqlEndpoints
 {
@@ -11,7 +11,6 @@ internal static class HtqlEndpoints
     public static readonly Uri BaseDomain = new("https://ctu.edu.vn");
     public static readonly Uri AccountsDomain = new(AccountsBase);
     public static readonly Uri HtqlDomain = new(HtqlBase);
-    public static readonly Uri AccountDomain = new($"{AccountsBase}");
 
     public static readonly Uri SessionKey =
         new($"{HtqlBase}/htql/login.php");
