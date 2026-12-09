@@ -104,6 +104,7 @@ public class UserPreferencesRepository : IUserPreferencesRepository
     }
 
 
+    // shortcut: [v2.0] Remove legacy RxAmethyst UserPreferences.json migration helper after v1.x users migrate.
     private string? TryResolveOrMigrateLegacyPreferences(string targetFilePath)
     {
         var legacyFilePath = _options.LegacyFilePath;

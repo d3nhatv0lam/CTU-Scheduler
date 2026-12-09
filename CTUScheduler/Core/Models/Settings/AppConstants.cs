@@ -15,6 +15,7 @@ public static class AppConstants
     public const string AppFolderName = "ctu-scheduler";
     public const string AppNameWindows = "CTUScheduler";
     public const string AppNameUnix = "ctu-scheduler";
+    // shortcut: [v2.0] Remove legacy RxAmethyst publisher constant and UserPreferences migration after v1.x users migrate.
     private const string LegacyWindowsPublisher = "RxAmethyst";
 
     public const int DefaultMaxScheduleProfiles = 10;
@@ -48,6 +49,7 @@ public static class AppConstants
 
         public static string UserPreferencesFilePath => Path.Combine(BaseRoamingPath, Files.UserPreferences);
 
+        // shortcut: [v2.0] Remove legacy RxAmethyst UserPreferences.json path after v1.x users migrate.
         public static string? LegacyUserPreferencesFilePath =>
             OperatingSystem.IsWindows()
                 ? Path.Combine(
