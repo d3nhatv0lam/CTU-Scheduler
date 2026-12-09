@@ -33,6 +33,8 @@ public static class ServiceCollectionExtensions
         services.Configure<UserPreferencesOptions>(options =>
         {
             options.FilePath = AppConstants.Paths.UserPreferencesFilePath;
+            // shortcut: [v2.0] Remove legacy RxAmethyst UserPreferences.json migration wiring after v1.x users migrate.
+            options.LegacyFilePath = AppConstants.Paths.LegacyUserPreferencesFilePath;
         }).AddSingleton<IUserPreferencesRepository, UserPreferencesRepository>();
 
         // --- CTU HTTP Configuration ---

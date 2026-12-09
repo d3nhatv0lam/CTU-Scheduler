@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
 
-namespace CTUScheduler.Core.Utils;
+namespace CTUScheduler.Core.Helpers;
 
 public static class ZlibHelper
 {
@@ -19,11 +19,11 @@ public static class ZlibHelper
 
             zlibStream.CopyTo(msOutput);
 
-            return Encoding.UTF8.GetString(msOutput.ToArray());
+            return Encoding.UTF8.GetString(msOutput.GetBuffer(), 0, (int)msOutput.Length);
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Giải nén thông tin sinh viên (Zlib) thất bại.", ex);
+            throw new InvalidOperationException("Failed to decompress Zlib payload.", ex);
         }
     }
 }

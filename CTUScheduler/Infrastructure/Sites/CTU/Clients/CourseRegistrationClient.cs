@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.Core.Exceptions;
 using CTUScheduler.Core.Extensions;
-using CTUScheduler.Core.Networking;
+using CTUScheduler.Infrastructure.Sites.CTU.Endpoints;
 using CTUScheduler.Infrastructure.Sites.CTU.Abstractions;
 using CTUScheduler.Infrastructure.Sites.CTU.Extensions;
 using CTUScheduler.Infrastructure.Sites.CTU.Models.Curriculum;
@@ -82,7 +82,7 @@ public class CourseRegistrationClient : IRegistrationRulesClient, ICourseRegistr
     public async Task<RawDmhpPayload> GetCoursesRawAsync(int academicYear, int semester, string courseCode,
         CancellationToken ct = default)
     {
-        var url = DkmhEndpoints.HocPhan.AbsoluteUri.ParseQueryString(new Dictionary<string, string>
+        var url = DkmhEndpoints.HocPhan.AbsoluteUri.AppendQueryString(new Dictionary<string, string>
         {
             { "dkmh_tu_dien_nien_khoa_nam_hoc", academicYear.ToString() },
             { "dkmh_tu_dien_hoc_ky_ma", semester.ToString() },

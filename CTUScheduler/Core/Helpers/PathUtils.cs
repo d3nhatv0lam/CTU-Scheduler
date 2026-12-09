@@ -1,13 +1,13 @@
-﻿using System;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using Path = System.IO.Path;
 
-namespace CTUScheduler.Core.Utils.IO;
+namespace CTUScheduler.Core.Helpers;
 
 public static class PathUtils
 {
-    public static bool IsValidFilePath(string? path,[NotNullWhen(false)] out string? errorMessage)
+    public static bool IsValidFilePath(string? path, [NotNullWhen(false)] out string? errorMessage)
     {
         errorMessage = null;
         if (string.IsNullOrWhiteSpace(path))
@@ -38,14 +38,14 @@ public static class PathUtils
         return false;
     }
 
-    public static bool TryCreateDirectoryForFile(string filePath,[NotNullWhen(false)] out string? errorMessage)
+    public static bool TryCreateDirectoryForFile(string filePath, [NotNullWhen(false)] out string? errorMessage)
     {
         errorMessage = null;
         try
         {
             var fullPath = Path.GetFullPath(filePath);
             var directory = Path.GetDirectoryName(fullPath);
-            
+
             if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
             {
                 Directory.CreateDirectory(directory);

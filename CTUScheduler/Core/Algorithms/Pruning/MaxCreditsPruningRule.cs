@@ -2,7 +2,7 @@ using System;
 using CTUScheduler.Core.Interfaces;
 using CTUScheduler.Core.Models.Shared;
 
-namespace CTUScheduler.Core.Models.Timetable;
+namespace CTUScheduler.Core.Algorithms.Pruning;
 
 public sealed class MaxCreditsPruningRule(int maxCredits) : IPruningRule
 {

@@ -1,8 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using CTUScheduler.Core.Models.Contributors;
-using CTUScheduler.Core.Shared;
-using CTUScheduler.Core.Shared.Helpers;
+using CTUScheduler.Core.Helpers;
 
 namespace CTUScheduler.Core.Models.Settings;
 
@@ -12,8 +12,11 @@ public static class AppConstants
     // CÁC HẰNG SỐ CHUNG (ROOT LEVEL)
     // Những cái này dùng chung cho toàn app, không thuộc nhóm cụ thể nào
     // ====================================================
+    public const string AppFolderName = "ctu-scheduler";
     public const string AppNameWindows = "CTUScheduler";
     public const string AppNameUnix = "ctu-scheduler";
+    // shortcut: [v2.0] Remove legacy RxAmethyst publisher constant and UserPreferences migration after v1.x users migrate.
+    private const string LegacyWindowsPublisher = "RxAmethyst";
 
     public const int DefaultMaxScheduleProfiles = 10;
     public const int WorkspaceSnapshotVersion = 1;
@@ -25,7 +28,6 @@ public static class AppConstants
     public static class Files
     {
         public const string UserPreferences = "UserPreferences.json";
-        public const string AppLog = "app_log.log";
     }
 
     // ====================================================
@@ -35,16 +37,25 @@ public static class AppConstants
     public static class Paths
     {
         public static string BaseRoamingPath =>
-            StandardPathBuilder.GetRoamingPath(PublisherConstants.Name, AppNameWindows, AppNameUnix);
+            StandardPathBuilder.GetRoamingPath(AppFolderName);
 
         public static string BaseAppContext => StandardPathBuilder.GetAppBaseDirectory();
 
         public static string BaseLocalPath =>
-            StandardPathBuilder.GetLocalCachePath(PublisherConstants.Name, AppNameWindows, AppNameUnix);
+            StandardPathBuilder.GetLocalCachePath(AppFolderName);
+
+        public static string LogFolderPath =>
+            StandardPathBuilder.GetLogPath(AppFolderName);
 
         public static string UserPreferencesFilePath => Path.Combine(BaseRoamingPath, Files.UserPreferences);
 
-        public static string AppLogFilePath => Path.Combine(BaseRoamingPath, Files.AppLog);
+        // shortcut: [v2.0] Remove legacy RxAmethyst UserPreferences.json path after v1.x users migrate.
+        public static string? LegacyUserPreferencesFilePath =>
+            OperatingSystem.IsWindows()
+                ? Path.Combine(
+                    StandardPathBuilder.GetRoamingPath(LegacyWindowsPublisher, AppNameWindows, AppNameUnix),
+                    Files.UserPreferences)
+                : null;
     }
 
     // ====================================================

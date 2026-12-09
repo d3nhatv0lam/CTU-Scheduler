@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using CTUScheduler.Core.Exceptions;
 using CTUScheduler.Core.Interfaces;
 using CTUScheduler.Core.Models.Academic.Grades;
-using CTUScheduler.Core.Networking;
+using CTUScheduler.Infrastructure.Sites.CTU.Endpoints;
 using CTUScheduler.Infrastructure.Sites.CTU.Abstractions;
 using CTUScheduler.Infrastructure.Sites.CTU.Helpers;
 using Microsoft.Extensions.Logging;

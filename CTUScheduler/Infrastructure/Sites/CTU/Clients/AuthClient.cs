@@ -9,7 +9,8 @@ using System.Threading.Tasks;
 using CTUScheduler.Core.Exceptions;
 using CTUScheduler.Core.Models.Shared;
 using CTUScheduler.Core.Networking;
-using CTUScheduler.Core.Utils;
+using CTUScheduler.Infrastructure.Sites.CTU.Endpoints;
+using CTUScheduler.Core.Helpers;
 using CTUScheduler.Infrastructure.Services.Network;
 using CTUScheduler.Infrastructure.Sites.CTU.Abstractions;
 using CTUScheduler.Infrastructure.Sites.CTU.Helpers;
@@ -595,7 +596,7 @@ internal sealed class AuthClient : IAuthClient
     internal static (Dictionary<string, string> Cookies, DateTimeOffset ExpiresAt) ExtractLegacyCookies(
         CookieContainer cookieContainer,
         IEnumerable<Uri> domains,
-        IDictionary<string, string>? initialCookies = null)
+        IReadOnlyDictionary<string, string>? initialCookies = null)
     {
         var cookies = initialCookies is not null
             ? new Dictionary<string, string>(initialCookies)

@@ -21,14 +21,14 @@ public static partial class OperationResultExtensions
     public static async Task<OperationResult<T>> SelectAsync<T>(this OperationResult result, Func<Task<T>> selector)
     {
         if (result.IsFailed) return OperationResult<T>.FailureFrom(result);
-        return OperationResult<T>.Success(await selector());
+        return OperationResult<T>.Success(await selector().ConfigureAwait(false));
     }
 
     public static async ValueTask<OperationResult<T>> SelectAsync<T>(this OperationResult result,
         Func<ValueTask<T>> selector)
     {
         if (result.IsFailed) return OperationResult<T>.FailureFrom(result);
-        return OperationResult<T>.Success(await selector());
+        return OperationResult<T>.Success(await selector().ConfigureAwait(false));
     }
 
     // [NEW] SelectMany for non-generic
@@ -42,7 +42,7 @@ public static partial class OperationResultExtensions
     public static async Task<OperationResult> SelectManyAsync(this OperationResult result, Func<Task<OperationResult>> nextSelector)
     {
         if (result.IsFailed) return result;
-        return await nextSelector();
+        return await nextSelector().ConfigureAwait(false);
     }
 
     #endregion
@@ -60,14 +60,14 @@ public static partial class OperationResultExtensions
         Func<T, Task<TResult>> selector)
     {
         if (result.IsFailed) return OperationResult<TResult>.FailureFrom(result);
-        return OperationResult<TResult>.Success(await selector(result.Content!));
+        return OperationResult<TResult>.Success(await selector(result.Content!).ConfigureAwait(false));
     }
 
     public static async ValueTask<OperationResult<TResult>> SelectAsync<T, TResult>(this OperationResult<T> result,
         Func<T, ValueTask<TResult>> selector)
     {
         if (result.IsFailed) return OperationResult<TResult>.FailureFrom(result);
-        return OperationResult<TResult>.Success(await selector(result.Content!));
+        return OperationResult<TResult>.Success(await selector(result.Content!).ConfigureAwait(false));
     }
 
     public static OperationResult<TResult> SelectMany<T, TResult>(this OperationResult<T> result,
@@ -82,7 +82,7 @@ public static partial class OperationResultExtensions
         Func<T, Task<OperationResult<TResult>>> nextSelector)
     {
         if (result.IsFailed) return OperationResult<TResult>.FailureFrom(result);
-        return await nextSelector(result.Content!);
+        return await nextSelector(result.Content!).ConfigureAwait(false);
     }
 
     public static async ValueTask<OperationResult<TResult>> SelectManyAsync<T, TResult>(
@@ -90,7 +90,7 @@ public static partial class OperationResultExtensions
         Func<T, ValueTask<OperationResult<TResult>>> nextSelector)
     {
         if (result.IsFailed) return OperationResult<TResult>.FailureFrom(result);
-        return await nextSelector(result.Content!);
+        return await nextSelector(result.Content!).ConfigureAwait(false);
     }
 
     #endregion
@@ -99,7 +99,7 @@ public static partial class OperationResultExtensions
 
     public static async Task<OperationResult<T>> Select<T>(this Task<OperationResult> resultTask, Func<T> selector)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsFailed) return OperationResult<T>.FailureFrom(result);
         return OperationResult<T>.Success(selector());
     }
@@ -107,15 +107,15 @@ public static partial class OperationResultExtensions
     public static async Task<OperationResult<T>> SelectAsync<T>(this Task<OperationResult> resultTask,
         Func<Task<T>> selector)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsFailed) return OperationResult<T>.FailureFrom(result);
-        return OperationResult<T>.Success(await selector());
+        return OperationResult<T>.Success(await selector().ConfigureAwait(false));
     }
 
     public static async Task<OperationResult> SelectMany(this Task<OperationResult> resultTask,
         Func<OperationResult> nextSelector)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsFailed) return result;
         return nextSelector();
     }
@@ -123,9 +123,9 @@ public static partial class OperationResultExtensions
     public static async Task<OperationResult> SelectManyAsync(this Task<OperationResult> resultTask,
         Func<Task<OperationResult>> nextSelector)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsFailed) return result;
-        return await nextSelector();
+        return await nextSelector().ConfigureAwait(false);
     }
 
     #endregion
@@ -135,7 +135,7 @@ public static partial class OperationResultExtensions
     public static async Task<OperationResult<TResult>> Select<T, TResult>(this Task<OperationResult<T>> resultTask,
         Func<T, TResult> selector)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsFailed) return OperationResult<TResult>.FailureFrom(result);
         return OperationResult<TResult>.Success(selector(result.Content!));
     }
@@ -143,15 +143,15 @@ public static partial class OperationResultExtensions
     public static async Task<OperationResult<TResult>> SelectAsync<T, TResult>(this Task<OperationResult<T>> resultTask,
         Func<T, Task<TResult>> selector)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsFailed) return OperationResult<TResult>.FailureFrom(result);
-        return OperationResult<TResult>.Success(await selector(result.Content!));
+        return OperationResult<TResult>.Success(await selector(result.Content!).ConfigureAwait(false));
     }
 
     public static async Task<OperationResult<TResult>> SelectMany<T, TResult>(this Task<OperationResult<T>> resultTask,
         Func<T, OperationResult<TResult>> nextSelector)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsFailed) return OperationResult<TResult>.FailureFrom(result);
         return nextSelector(result.Content!);
     }
@@ -159,9 +159,9 @@ public static partial class OperationResultExtensions
     public static async Task<OperationResult<TResult>> SelectManyAsync<T, TResult>(
         this Task<OperationResult<T>> resultTask, Func<T, Task<OperationResult<TResult>>> nextSelector)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsFailed) return OperationResult<TResult>.FailureFrom(result);
-        return await nextSelector(result.Content!);
+        return await nextSelector(result.Content!).ConfigureAwait(false);
     }
 
     #endregion

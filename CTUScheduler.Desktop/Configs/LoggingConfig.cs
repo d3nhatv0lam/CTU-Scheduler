@@ -32,7 +32,6 @@ public static class LoggingConfig
                 outputTemplate: logTemplate)
             .CreateLogger();
         LogHeader();
-        PathProvider.CreateLogShortcut();
     }
 
     private static void LogHeader()

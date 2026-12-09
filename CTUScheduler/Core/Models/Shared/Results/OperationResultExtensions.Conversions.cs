@@ -23,7 +23,7 @@ public static partial class OperationResultExtensions
 
     public static async Task<OperationResult> ToResult<T>(this Task<OperationResult<T>> resultTask)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         return result.IsSuccess
             ? OperationResult.Success()
             : OperationResult.FailureFrom(result);

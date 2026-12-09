@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 using CTUScheduler.Core.Models.Shared;
-using CTUScheduler.Core.Models.Timetable;
+using CTUScheduler.Core.Algorithms.Pruning;
 using FluentAssertions;
 using Xunit;
 

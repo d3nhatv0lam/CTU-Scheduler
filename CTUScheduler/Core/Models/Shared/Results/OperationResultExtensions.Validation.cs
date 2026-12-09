@@ -28,7 +28,7 @@ public static partial class OperationResultExtensions
         OperationFailureReason kind = OperationFailureReason.Validation)
     {
         if (result.IsFailed) return result;
-        return await predicate(result.Content!) ? result : OperationResult<T>.Failed(error, kind);
+        return await predicate(result.Content!).ConfigureAwait(false) ? result : OperationResult<T>.Failed(error, kind);
     }
 
     // Legacy overload
@@ -52,7 +52,7 @@ public static partial class OperationResultExtensions
         Func<OperationResult<T>, Task<OperationResult<T>>> recoveryFunc)
     {
         if (result.IsSuccess) return result;
-        return await recoveryFunc(result);
+        return await recoveryFunc(result).ConfigureAwait(false);
     }
 
     #endregion
@@ -62,7 +62,7 @@ public static partial class OperationResultExtensions
     public static async Task<OperationResult<T>> Ensure<T>(this Task<OperationResult<T>> resultTask,
         Func<T, bool> predicate, OperationError error, OperationFailureReason kind = OperationFailureReason.Validation)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsFailed) return result;
         return predicate(result.Content!) ? result : OperationResult<T>.Failed(error, kind);
     }
@@ -71,16 +71,16 @@ public static partial class OperationResultExtensions
     public static async Task<OperationResult<T>> EnsureAsync<T>(this Task<OperationResult<T>> resultTask,
         Func<T, Task<bool>> predicate, OperationError error, OperationFailureReason kind = OperationFailureReason.Validation)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsFailed) return result;
-        return await predicate(result.Content!) ? result : OperationResult<T>.Failed(error, kind);
+        return await predicate(result.Content!).ConfigureAwait(false) ? result : OperationResult<T>.Failed(error, kind);
     }
 
     // Legacy overload
     public static async Task<OperationResult<T>> Compensate<T>(this Task<OperationResult<T>> resultTask,
         Func<IReadOnlyList<OperationError>, OperationResult<T>> recoveryFunc)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsSuccess) return result;
         return recoveryFunc(result.Errors);
     }
@@ -89,7 +89,7 @@ public static partial class OperationResultExtensions
     public static async Task<OperationResult<T>> Compensate<T>(this Task<OperationResult<T>> resultTask,
         Func<OperationResult<T>, OperationResult<T>> recoveryFunc)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsSuccess) return result;
         return recoveryFunc(result);
     }
@@ -98,9 +98,9 @@ public static partial class OperationResultExtensions
     public static async Task<OperationResult<T>> CompensateAsync<T>(this Task<OperationResult<T>> resultTask,
         Func<OperationResult<T>, Task<OperationResult<T>>> recoveryFunc)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         if (result.IsSuccess) return result;
-        return await recoveryFunc(result);
+        return await recoveryFunc(result).ConfigureAwait(false);
     }
 
     #endregion
