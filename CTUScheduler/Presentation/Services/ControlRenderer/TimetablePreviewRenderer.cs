@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Avalonia.Layout;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using CTUScheduler.Core.Utils;
+using CTUScheduler.Core.Helpers;
 using CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;
 using CTUScheduler.Presentation.Services.Factories;
 using ReactiveUI;

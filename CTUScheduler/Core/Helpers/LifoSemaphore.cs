@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace CTUScheduler.Core.Utils;
+namespace CTUScheduler.Core.Helpers;
 
 /// <summary>
 /// Lightweight LIFO semaphore for prioritizing the most recent work items.

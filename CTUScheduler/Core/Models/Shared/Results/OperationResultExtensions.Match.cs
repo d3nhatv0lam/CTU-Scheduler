@@ -37,9 +37,9 @@ public static partial class OperationResultExtensions
         Func<IReadOnlyList<OperationError>, OperationFailureReason, Task> onFailure,
         Func<Exception, Task>? onException = null)
     {
-        if (result.IsSuccess) await onSuccess();
-        else if (result.Exception != null && onException != null) await onException(result.Exception);
-        else await onFailure(result.Errors, result.Kind);
+        if (result.IsSuccess) await onSuccess().ConfigureAwait(false);
+        else if (result.Exception != null && onException != null) await onException(result.Exception).ConfigureAwait(false);
+        else await onFailure(result.Errors, result.Kind).ConfigureAwait(false);
     }
 
     public static async Task<R> MatchAsync<R>(this OperationResult result,
@@ -47,9 +47,9 @@ public static partial class OperationResultExtensions
         Func<IReadOnlyList<OperationError>, OperationFailureReason, Task<R>> onFailure,
         Func<Exception, Task<R>>? onException = null)
     {
-        if (result.IsSuccess) return await onSuccess();
-        if (result.Exception != null && onException != null) return await onException(result.Exception);
-        return await onFailure(result.Errors, result.Kind);
+        if (result.IsSuccess) return await onSuccess().ConfigureAwait(false);
+        if (result.Exception != null && onException != null) return await onException(result.Exception).ConfigureAwait(false);
+        return await onFailure(result.Errors, result.Kind).ConfigureAwait(false);
     }
 
     #endregion
@@ -81,9 +81,9 @@ public static partial class OperationResultExtensions
         Func<IReadOnlyList<OperationError>, OperationFailureReason, Task> onFailure,
         Func<Exception, Task>? onException = null)
     {
-        if (result.IsSuccess) await onSuccess(result.Content!);
-        else if (result.Exception != null && onException != null) await onException(result.Exception);
-        else await onFailure(result.Errors, result.Kind);
+        if (result.IsSuccess) await onSuccess(result.Content!).ConfigureAwait(false);
+        else if (result.Exception != null && onException != null) await onException(result.Exception).ConfigureAwait(false);
+        else await onFailure(result.Errors, result.Kind).ConfigureAwait(false);
     }
 
     public static async Task<R> MatchAsync<T, R>(this OperationResult<T> result,
@@ -91,9 +91,9 @@ public static partial class OperationResultExtensions
         Func<IReadOnlyList<OperationError>, OperationFailureReason, Task<R>> onFailure,
         Func<Exception, Task<R>>? onException = null)
     {
-        if (result.IsSuccess) return await onSuccess(result.Content!);
-        if (result.Exception != null && onException != null) return await onException(result.Exception);
-        return await onFailure(result.Errors, result.Kind);
+        if (result.IsSuccess) return await onSuccess(result.Content!).ConfigureAwait(false);
+        if (result.Exception != null && onException != null) return await onException(result.Exception).ConfigureAwait(false);
+        return await onFailure(result.Errors, result.Kind).ConfigureAwait(false);
     }
 
     #endregion
@@ -105,7 +105,7 @@ public static partial class OperationResultExtensions
         Action<IReadOnlyList<OperationError>, OperationFailureReason> onFailure,
         Action<Exception>? onException = null)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         result.Match(onSuccess, onFailure, onException);
     }
 
@@ -114,7 +114,7 @@ public static partial class OperationResultExtensions
         Func<IReadOnlyList<OperationError>, OperationFailureReason, R> onFailure,
         Func<Exception, R>? onException = null)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         return result.Match(onSuccess, onFailure, onException);
     }
 
@@ -123,8 +123,8 @@ public static partial class OperationResultExtensions
         Func<IReadOnlyList<OperationError>, OperationFailureReason, Task> onFailure,
         Func<Exception, Task>? onException = null)
     {
-        var result = await resultTask;
-        await result.MatchAsync(onSuccess, onFailure, onException);
+        var result = await resultTask.ConfigureAwait(false);
+        await result.MatchAsync(onSuccess, onFailure, onException).ConfigureAwait(false);
     }
 
     public static async Task<R> MatchAsync<R>(this Task<OperationResult> resultTask,
@@ -132,8 +132,8 @@ public static partial class OperationResultExtensions
         Func<IReadOnlyList<OperationError>, OperationFailureReason, Task<R>> onFailure,
         Func<Exception, Task<R>>? onException = null)
     {
-        var result = await resultTask;
-        return await result.MatchAsync(onSuccess, onFailure, onException);
+        var result = await resultTask.ConfigureAwait(false);
+        return await result.MatchAsync(onSuccess, onFailure, onException).ConfigureAwait(false);
     }
 
     #endregion
@@ -145,7 +145,7 @@ public static partial class OperationResultExtensions
         Action<IReadOnlyList<OperationError>, OperationFailureReason> onFailure,
         Action<Exception>? onException = null)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         result.Match(onSuccess, onFailure, onException);
     }
 
@@ -154,7 +154,7 @@ public static partial class OperationResultExtensions
         Func<IReadOnlyList<OperationError>, OperationFailureReason, R> onFailure,
         Func<Exception, R>? onException = null)
     {
-        var result = await resultTask;
+        var result = await resultTask.ConfigureAwait(false);
         return result.Match(onSuccess, onFailure, onException);
     }
 
@@ -163,8 +163,8 @@ public static partial class OperationResultExtensions
         Func<IReadOnlyList<OperationError>, OperationFailureReason, Task> onFailure,
         Func<Exception, Task>? onException = null)
     {
-        var result = await resultTask;
-        await result.MatchAsync(onSuccess, onFailure, onException);
+        var result = await resultTask.ConfigureAwait(false);
+        await result.MatchAsync(onSuccess, onFailure, onException).ConfigureAwait(false);
     }
 
     public static async Task<R> MatchAsync<T, R>(this Task<OperationResult<T>> resultTask,
@@ -172,8 +172,8 @@ public static partial class OperationResultExtensions
         Func<IReadOnlyList<OperationError>, OperationFailureReason, Task<R>> onFailure,
         Func<Exception, Task<R>>? onException = null)
     {
-        var result = await resultTask;
-        return await result.MatchAsync(onSuccess, onFailure, onException);
+        var result = await resultTask.ConfigureAwait(false);
+        return await result.MatchAsync(onSuccess, onFailure, onException).ConfigureAwait(false);
     }
 
     #endregion

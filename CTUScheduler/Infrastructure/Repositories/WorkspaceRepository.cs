@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using CTUScheduler.AppServices.Helpers.Json;
 using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Core.Models.Shared.Results;
-using CTUScheduler.Core.Utils.IO;
+using CTUScheduler.Core.Helpers;
 using Microsoft.Extensions.Logging;
 
 namespace CTUScheduler.Infrastructure.Repositories;

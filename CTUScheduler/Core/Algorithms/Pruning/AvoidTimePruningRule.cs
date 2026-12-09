@@ -1,12 +1,13 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CTUScheduler.Core.Extensions;
 using CTUScheduler.Core.Interfaces;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 using CTUScheduler.Core.Models.Shared;
+using CTUScheduler.Core.Models.Timetable;
 
-namespace CTUScheduler.Core.Models.Timetable;
+namespace CTUScheduler.Core.Algorithms.Pruning;
 
 public class AvoidTimePruningRule : IPruningRule
 {
@@ -34,5 +35,4 @@ public class AvoidTimePruningRule : IPruningRule
 
         return dayMatch && timeMatch;
     }
-    
 }

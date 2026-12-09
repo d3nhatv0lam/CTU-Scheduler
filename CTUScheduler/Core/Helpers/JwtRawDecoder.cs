@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Buffers.Text;
 using System.Text;
 
-namespace CTUScheduler.Core.Utils;
+namespace CTUScheduler.Core.Helpers;
 
 public static class JwtRawDecoder
 {

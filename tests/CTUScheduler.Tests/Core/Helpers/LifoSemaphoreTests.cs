@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using CTUScheduler.Core.Utils;
+using CTUScheduler.Core.Helpers;
 using FluentAssertions;
 using Xunit;
 

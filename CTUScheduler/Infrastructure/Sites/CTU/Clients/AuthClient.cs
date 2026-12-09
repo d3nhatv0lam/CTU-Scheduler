@@ -10,7 +10,7 @@ using CTUScheduler.Core.Exceptions;
 using CTUScheduler.Core.Models.Shared;
 using CTUScheduler.Core.Networking;
 using CTUScheduler.Infrastructure.Sites.CTU.Endpoints;
-using CTUScheduler.Core.Utils;
+using CTUScheduler.Core.Helpers;
 using CTUScheduler.Infrastructure.Services.Network;
 using CTUScheduler.Infrastructure.Sites.CTU.Abstractions;
 using CTUScheduler.Infrastructure.Sites.CTU.Helpers;

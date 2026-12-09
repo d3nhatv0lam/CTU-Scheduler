@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using CTUScheduler.Core.Models.Contributors;
-using CTUScheduler.Core.Shared.Helpers;
+using CTUScheduler.Core.Helpers;
 
 namespace CTUScheduler.Core.Models.Settings;
 

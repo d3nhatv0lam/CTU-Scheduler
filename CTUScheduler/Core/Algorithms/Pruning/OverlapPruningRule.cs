@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using CTUScheduler.Core.Interfaces;
 using CTUScheduler.Core.Models.Shared;
 using CTUScheduler.Core.Validators;
 
-namespace CTUScheduler.Core.Models.Timetable;
+namespace CTUScheduler.Core.Algorithms.Pruning;
 
-public class OverlapPruningRule: IPruningRule
+public class OverlapPruningRule : IPruningRule
 {
     public bool CanContinue(ReadOnlySpan<SectionChoice> currentPath, SectionChoice nextCandidate)
     {
