@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 
 namespace CTUScheduler.Presentation.Shared.Behaviors;
@@ -18,7 +19,9 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
 
         AssociatedObject.AttachedToVisualTree += OnAttachedToVisualTree;
         AssociatedObject.DetachedFromVisualTree += OnDetachedFromVisualTree;
-        AccessibilityPreferences.ReduceMotionChanged += OnReduceMotionChanged;
+        if (AssociatedObject.IsAttachedToVisualTree())
+            SubscribeReduceMotion();
+
         _boundsSubscription = AssociatedObject
             .GetObservable(Visual.BoundsProperty)
             .Subscribe(_ => UpdateClasses());
@@ -49,10 +52,18 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
 
     private void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
+        SubscribeReduceMotion();
         AttachTopLevelObserver();
         ApplyPlatformClasses(isAttached: true);
         UpdateAccessibilityClasses(isAttached: true);
         UpdateClasses();
+    }
+
+    // Sự kiện static giữ cả view sống, nên chỉ đăng ký khi control còn trong visual tree
+    private void SubscribeReduceMotion()
+    {
+        AccessibilityPreferences.ReduceMotionChanged -= OnReduceMotionChanged;
+        AccessibilityPreferences.ReduceMotionChanged += OnReduceMotionChanged;
     }
 
     private void OnReduceMotionChanged(object? sender, EventArgs e)
@@ -62,6 +73,7 @@ public sealed class WindowSizeClassBehavior : Behavior<Control>
 
     private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
+        AccessibilityPreferences.ReduceMotionChanged -= OnReduceMotionChanged;
         _topLevelSizeSubscription?.Dispose();
         _topLevelSizeSubscription = null;
 
