@@ -126,7 +126,8 @@ public class SessionHeartbeatService : ISessionHeartbeatService, IDisposable
             {
                 var refreshed = await _sessionCoordinatorLazy.Value.RefreshSessionAsync(currentSession, ct);
                 
-                if (refreshed is null)
+                // ct bị hủy nghĩa là heartbeat này đã dừng (đăng xuất), không được dừng nhầm heartbeat của phiên mới
+                if (refreshed is null && !ct.IsCancellationRequested)
                 {
                     _logger.LogError("Cứu phiên HTQL ngầm thất bại. Dừng heartbeat...");
                     Stop();

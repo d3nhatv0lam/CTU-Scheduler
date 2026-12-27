@@ -157,6 +157,13 @@ public class SessionCoordinator : ISessionCoordinator
 
             if (refreshedSession is not null)
             {
+                // Đăng xuất không chờ _sessionLock nên phiên có thể đã bị xoá hoặc thay bằng phiên khác trong lúc await
+                if (!ReferenceEquals(_sessionStore.Current, current))
+                {
+                    _logger.LogInformation("Phiên đã thay đổi trong lúc khôi phục. Bỏ qua kết quả Re-Auth.");
+                    return null;
+                }
+
                 _logger.LogInformation("Khôi phục phiên ngầm tập trung thành công!");
                 _sessionStore.Update(refreshedSession);
                 return refreshedSession;
@@ -183,7 +190,7 @@ public class SessionCoordinator : ISessionCoordinator
 
                     _logger.LogWarning(
                         "Không thể khôi phục phân hệ HtqlSession. Vô hiệu hóa phân hệ này nhưng giữ trạng thái đăng nhập JWT.");
-                    InvalidateHtqlSession(expiredSession.Htql);
+                    ClearHtqlSession(expiredSession.Htql);
                 }
 
                 return null;
@@ -212,17 +219,23 @@ public class SessionCoordinator : ISessionCoordinator
         _sessionLock.Wait();
         try
         {
-            var current = _sessionStore.Current;
-            // Chỉ vô hiệu hóa nếu phân hệ HTQL hiện tại trùng khớp với đối tượng báo lỗi lúc phát sinh
-            if (current is null || current.Htql?.InstanceId != failedSession.InstanceId) return;
-
-            _sessionStore.Update(current with { Htql = null });
-            _logger.LogWarning("Đã vô hiệu hóa phân hệ HtqlSession do mất phiên hoặc lỗi kết nối thực tế.");
+            ClearHtqlSession(failedSession);
         }
         finally
         {
             _sessionLock.Release();
         }
+    }
+
+    // Chỉ gọi khi đang giữ _sessionLock (SemaphoreSlim không cho phép cùng một luồng chờ lại)
+    private void ClearHtqlSession(HtqlSession failedSession)
+    {
+        var current = _sessionStore.Current;
+        // Chỉ vô hiệu hóa nếu phân hệ HTQL hiện tại trùng khớp với đối tượng báo lỗi lúc phát sinh
+        if (current is null || current.Htql?.InstanceId != failedSession.InstanceId) return;
+
+        _sessionStore.Update(current with { Htql = null });
+        _logger.LogWarning("Đã vô hiệu hóa phân hệ HtqlSession do mất phiên hoặc lỗi kết nối thực tế.");
     }
 
     public async Task EndSessionAsync()
