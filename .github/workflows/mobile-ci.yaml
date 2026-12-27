@@ -110,7 +110,8 @@ jobs:
           xcode-version: '26.0'
 
       - name: Install .NET iOS Workload
-        run: dotnet workload install ios
+        # Bộ workload mới hơn (từ 11.0.101.2) đòi Xcode 27.3, chưa có trên runner macos-26; nâng cùng lúc với Xcode ở trên
+        run: dotnet workload install ios --version 11.0.101.1
 
       - name: Restore iOS
         run: dotnet restore CTUScheduler.iOS/CTUScheduler.iOS.csproj -r iossimulator-arm64
