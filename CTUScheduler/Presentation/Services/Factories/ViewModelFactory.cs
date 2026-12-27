@@ -25,7 +25,8 @@ public class ViewModelFactory : IViewModelFactory
         Type vmType)
     {
         EnsureIsViewModel(vmType);
-        return (IViewModel)_sp.GetRequiredService(vmType);
+        // GetRequiredService khiến container gốc giữ ViewModel IDisposable tới khi tắt app
+        return (IViewModel)ActivatorUtilities.CreateInstance(_sp, vmType);
     }
 
     public IViewModel Create(
@@ -51,7 +52,7 @@ public class ViewModelFactory : IViewModelFactory
                 $"ViewModel '{vmType.Name}' yêu cầu tham số kiểu '{requiredArgsType.Name}', nhưng bạn lại truyền vào '{args.GetType().Name}'.");
         }
         
-        return (IViewModel)_sp.GetRequiredService(vmType);
+        return (IViewModel)ActivatorUtilities.CreateInstance(_sp, vmType);
     }
     
     public IViewModel Create(Type vmType, params object[] inputs)
