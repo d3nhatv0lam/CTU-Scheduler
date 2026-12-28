@@ -40,7 +40,8 @@
                 Icon="{StaticResource SemiIconGithubLogo}" 
                 Command="{Binding OpenGithubRepoCommand}"/>
             <u:ThemeToggleButton
-                Mode="Controller" />
+                Mode="Controller"
+                IsThreeState="True" />
         </StackPanel>
     </u:ReactiveUrsaWindow.RightContent>
 
