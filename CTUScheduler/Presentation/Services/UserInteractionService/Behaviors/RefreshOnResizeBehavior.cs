@@ -41,8 +41,9 @@ public class RefreshOnResizeBehavior : Behavior<OverlayDialogHost>
         if (top is null) return;
         if (top is Window window)
         {
-            _subscription = window.GetObservable(Window.WindowStateProperty)
-                .Where(x => x == WindowState.Maximized)
+            // Ursa căn popup theo bề rộng cũ khi cửa sổ to ra; WindowState không đổi trên tiling WM nên theo dõi ClientSize
+            _subscription = window.GetObservable(TopLevel.ClientSizeProperty)
+                .Throttle(TimeSpan.FromMilliseconds(100))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe( _ =>
                 {
