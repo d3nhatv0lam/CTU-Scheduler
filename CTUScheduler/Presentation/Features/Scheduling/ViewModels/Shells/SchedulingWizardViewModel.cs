@@ -38,8 +38,10 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
 
     [ObservableAsProperty] private IWizardStep[] _stepsVM = [];
     [ObservableAsProperty] private IWizardStep? _currentWizardStep;
-    [ObservableAsProperty] private string _btnNextContent = "Tiếp theo";
-    [ObservableAsProperty] private string _btnBackContent = "Quay lại";
+    [ObservableAsProperty] private string _btnNextContent = "Xong";
+
+    /// <summary>Đang ở trang thêm môn, không phải màn xếp lịch</summary>
+    [ObservableAsProperty] private bool _isAddingCourses;
     [Reactive] private int _currentStepIndex;
 
     /// <summary>Trang thêm môn được mở từ màn xếp lịch, nên quay lại sẽ về màn đó</summary>
@@ -105,18 +107,19 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
             .ToProperty(this, nameof(CurrentWizardStep))
             .DisposeWith(_disposables);
 
-        _btnNextContentHelper = this.WhenAnyValue(x => x.CurrentStepIndex, x => x.StepsVM)
-            .Select(tuple =>
-            {
-                if (tuple.Item2.Length == 0) return "...";
-                return tuple.Item1 + 1 < tuple.Item2.Length ? "Tiếp theo" : "Hoàn thành";
-            })
-            .ToProperty(this, nameof(BtnNextContent), initialValue: "...")
+        _btnNextContentHelper = this.WhenAnyValue(x => x.CurrentWizardStep)
+            .Select(step => step is TimetableSchedulerViewModel scheduler
+                ? scheduler.WhenAnyValue(x => x.PaginationTimeTableViewModel.SelectedItemCount)
+                    .Select(count => count > 0 ? $"Lưu {count} lịch" : "Chọn lịch để lưu")
+                : Observable.Return("Xong"))
+            .Switch()
+            .ToProperty(this, nameof(BtnNextContent), scheduler: RxSchedulers.MainThreadScheduler,
+                initialValue: "Xong")
             .DisposeWith(_disposables);
 
-        _btnBackContentHelper = this.WhenAnyValue(x => x.CurrentStepIndex)
-            .Select(stepIndex => stepIndex > 0 ? "Chỉnh môn / nhóm" : "Quay lại")
-            .ToProperty(this, nameof(BtnBackContent), initialValue: "Quay lại")
+        _isAddingCoursesHelper = this.WhenAnyValue(x => x.CurrentWizardStep)
+            .Select(step => step is FindCourseViewModel)
+            .ToProperty(this, nameof(IsAddingCourses))
             .DisposeWith(_disposables);
 
 

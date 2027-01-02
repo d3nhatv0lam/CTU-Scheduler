@@ -76,6 +76,15 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
 
     [ObservableAsProperty] private string _coursesSummary = string.Empty;
 
+    /// <summary>Có nhóm hết chỗ đang không được xếp</summary>
+    [ObservableAsProperty] private bool _hasSkippedFullSections;
+
+    /// <summary>Nêu mã các môn chưa tải được, trống nếu đủ môn</summary>
+    [ObservableAsProperty] private string _missingCoursesMessage = string.Empty;
+
+    /// <summary>Lượt xếp đã chạy đủ lâu để cần báo tiến độ, xếp xong ngay thì không nháy thanh load</summary>
+    [ObservableAsProperty] private bool _isGeneratingSlowly;
+
     private static IComparer<SelectableTimetableLayout> TimetableOrder =>
         SortExpressionComparer<SelectableTimetableLayout>
             .Descending(x => x.IsKept)
@@ -172,6 +181,18 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
             .ToProperty(this, nameof(CoursesSummary), initialValue: string.Empty)
             .DisposeWith(_disposables);
 
+        _hasSkippedFullSectionsHelper = SchedulingCourseCoordinatorVM.CoursesChanged
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Select(_ => SchedulingCourseCoordinatorVM.SchedulingCourses.Any(x => x.SkippedFullSectionCount > 0))
+            .ToProperty(this, nameof(HasSkippedFullSections))
+            .DisposeWith(_disposables);
+
+        _missingCoursesMessageHelper = context.WhenAnyValue(x => x.MissingCourseCodes)
+            .Select(codes => codes.Count > 0 ? $"Chưa tải được {string.Join(", ", codes)}" : string.Empty)
+            .ToProperty(this, nameof(MissingCoursesMessage), scheduler: RxSchedulers.MainThreadScheduler,
+                initialValue: string.Empty)
+            .DisposeWith(_disposables);
+
         _selectedPreset = Presets[0];
         AvoidanceFilterVM = new AvoidanceFilterViewModel().DisposeWith(_disposables);
 
@@ -244,6 +265,14 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
         CancelGenerationCommand = ReactiveCommand.Create(
                 () => _logger.LogInformation("Timetable generation stopped by user."),
                 GenerateTimeTableCommand.IsExecuting)
+            .DisposeWith(_disposables);
+
+        _isGeneratingSlowlyHelper = GenerateTimeTableCommand.IsExecuting
+            .Select(isExecuting => isExecuting
+                ? Observable.Timer(TimeSpan.FromMilliseconds(300)).Select(_ => true)
+                : Observable.Return(false))
+            .Switch()
+            .ToProperty(this, nameof(IsGeneratingSlowly), scheduler: RxSchedulers.MainThreadScheduler)
             .DisposeWith(_disposables);
 
         _hasNoResultsHelper = this.WhenAnyValue(x => x.NoResultsMessage)

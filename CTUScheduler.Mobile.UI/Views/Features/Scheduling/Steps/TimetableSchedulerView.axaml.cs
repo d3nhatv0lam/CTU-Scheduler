@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia.Controls;
@@ -125,8 +124,6 @@ public partial class TimetableSchedulerView : ReactiveUserControl<TimetableSched
         RegeneratingBar.IsVisible = _isGenerating && hasTimetables;
         ResultsScrollViewer.IsVisible = hasTimetables;
         EmptyResultsPanel.IsVisible = !_isGenerating && _hasNoResults && hasCourses;
-        IncludeFullButton.IsVisible = ViewModel?.SchedulingCourseCoordinatorVM.SchedulingCourses
-            .Any(x => x.SkippedFullSectionCount > 0) ?? false;
         InitialReadyPanel.IsVisible = isReady;
         ReadyTitle.Text = hasCourses ? "Chưa có lịch nào" : "Chưa có môn nào để xếp";
         ReadyAddCourseButton.IsVisible = !hasCourses;

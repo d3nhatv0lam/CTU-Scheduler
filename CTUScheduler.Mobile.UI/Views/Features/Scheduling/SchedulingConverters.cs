@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Avalonia.Data.Converters;
 using CTUScheduler.Core.Models.Timetable;
 using CTUScheduler.Presentation.Features.Scheduling.Models;
@@ -15,10 +14,6 @@ public static class SchedulingConverters
 
     public static readonly IValueConverter IntIsZero =
         new FuncValueConverter<int, bool>(static value => value == 0);
-
-    public static readonly IValueConverter MissingCourses =
-        new FuncValueConverter<IReadOnlyList<string>?, string>(static codes =>
-            $"Chưa tải được {string.Join(", ", codes ?? [])}");
 
     public static readonly IValueConverter IsZeroOrLess =
         new FuncValueConverter<int, bool>(static value => value <= 0);

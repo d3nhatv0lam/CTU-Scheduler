@@ -130,7 +130,7 @@
             <Button Classes="mobile-primary-btn"
                     HorizontalAlignment="Stretch"
                     Command="{Binding NavigateNextCommand}">
-                <TextBlock x:Name="PrimaryActionText"
+                <TextBlock Text="{Binding BtnNextContent, Mode=OneWay}"
                            TextWrapping="Wrap"
                            VerticalAlignment="Center" />
             </Button>

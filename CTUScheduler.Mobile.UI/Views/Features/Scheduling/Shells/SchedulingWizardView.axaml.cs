@@ -45,16 +45,6 @@ public partial class SchedulingWizardView : ReactiveUserControl<SchedulingWizard
                 .Subscribe(state => UpdateStep(state.Item1, state.Item2))
                 .DisposeWith(disposables);
 
-            this.WhenAnyValue(x => x.ViewModel!.CurrentWizardStep)
-                .Select(step => step is TimetableSchedulerViewModel scheduler
-                    ? scheduler.WhenAnyValue(x => x.PaginationTimeTableViewModel.SelectedItemCount)
-                        .Select(count => count > 0 ? $"Lưu {count} lịch" : "Chọn lịch để lưu")
-                    : Observable.Return("Xong"))
-                .Switch()
-                .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(text => PrimaryActionText.Text = text)
-                .DisposeWith(disposables);
-
             if (_backNavigationCoordinator is not null)
             {
                 _backNavigationCoordinator

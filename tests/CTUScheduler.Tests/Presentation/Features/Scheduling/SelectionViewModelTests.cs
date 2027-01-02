@@ -163,7 +163,7 @@ public class SelectionViewModelTests
     }
 
     [Fact]
-    public async Task SchedulingWizardViewModel_UpdatesBtnBackContentAndShowsLoadWarnings()
+    public async Task SchedulingWizardViewModel_ShowsLoadWarningsOnce()
     {
         // Arrange
         var screen = Substitute.For<IScreen>();
@@ -187,19 +187,14 @@ public class SelectionViewModelTests
             userInteraction,
             NullLogger<SchedulingWizardViewModel>.Instance);
 
-        // Assert initial Step 1 label
-        wizard.BtnBackContent.Should().Be("Quay lại");
-
         // Act: load steps and advance to Step 2
         await wizard.LoadStepsCommand.Execute().FirstAsync();
         await warningShown.Task.WaitAsync(TimeSpan.FromSeconds(2));
-        wizard.CurrentStepIndex = 1;
 
-        // Assert warning toast shown once and Step 2 label updated
+        // Assert warning toast shown once
         toastLight.Received(1).Warning(
             Arg.Is<object>(m => m.ToString()!.Contains("CT101")),
             in Arg.Any<NotificationOptions>());
-        wizard.BtnBackContent.Should().Be("Chỉnh môn / nhóm");
     }
 
     private static (
