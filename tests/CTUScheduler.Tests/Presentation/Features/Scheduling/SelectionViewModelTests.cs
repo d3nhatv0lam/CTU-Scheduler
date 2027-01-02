@@ -26,26 +26,12 @@ using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using ReactiveUI;
-using ReactiveUI.Builder;
 using Xunit;
 
 namespace CTUScheduler.Tests.Presentation.Features.Scheduling;
 
 public class SelectionViewModelTests
 {
-    static SelectionViewModelTests()
-    {
-        try
-        {
-            RxAppBuilder.CreateReactiveUIBuilder()
-                .WithCoreServices()
-                .BuildApp();
-        }
-        catch (InvalidOperationException)
-        {
-        }
-    }
-
     [Fact]
     public async Task CountsAndBadge_ExcludeShcvhtAndReactToStoreUpdates()
     {

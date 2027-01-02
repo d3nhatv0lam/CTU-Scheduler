@@ -21,25 +21,13 @@ using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
-using ReactiveUI.Builder;
 using Xunit;
+using static CTUScheduler.Tests.ReactiveUiTestSetup;
 
 namespace CTUScheduler.Tests.Presentation.Features.Scheduling;
 
 public class KeepRegisteredSchedulingStrategyTests
 {
-    static KeepRegisteredSchedulingStrategyTests()
-    {
-        try
-        {
-            RxAppBuilder.CreateReactiveUIBuilder()
-                .WithCoreServices()
-                .BuildApp();
-        }
-        catch (InvalidOperationException)
-        {
-        }
-    }
     [Fact]
     public void StartStepIndex_MatchesExpectedWizardEntrySteps()
     {
@@ -101,10 +89,10 @@ public class KeepRegisteredSchedulingStrategyTests
         context.CourseBlueprints.Items.Should().HaveCount(2);
 
         var ct101Blueprint = context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT101");
-        ct101Blueprint.Sections.Should().ContainSingle().Which.Should().Be(ct101s2);
+        OnUi(() => ct101Blueprint.Sections.ToList()).Should().ContainSingle().Which.Should().Be(ct101s2);
 
         var ct102Blueprint = context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT102");
-        ct102Blueprint.Sections.Should().BeEquivalentTo([ct102s2], "nhóm hết chỗ mặc định không được xếp");
+        OnUi(() => ct102Blueprint.Sections.ToList()).Should().BeEquivalentTo([ct102s2], "nhóm hết chỗ mặc định không được xếp");
     }
 
     [Fact]
@@ -143,10 +131,10 @@ public class KeepRegisteredSchedulingStrategyTests
         // Assert
         context.LoadWarnings.Should().ContainSingle()
             .Which.Should().Contain("CT101").And.Contain("CT102");
-        context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT101")
-            .Sections.Should().BeEquivalentTo(ct101Sections);
-        context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT102")
-            .Sections.Should().BeEquivalentTo(ct102Sections);
+        OnUi(() => context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT101").Sections.ToList())
+            .Should().BeEquivalentTo(ct101Sections);
+        OnUi(() => context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT102").Sections.ToList())
+            .Should().BeEquivalentTo(ct102Sections);
     }
 
     [Fact]
@@ -187,7 +175,7 @@ public class KeepRegisteredSchedulingStrategyTests
         context.CourseBlueprints.Items.Should().ContainSingle();
         context.LoadWarnings.Should().ContainSingle().Which.Should().Contain("CT200");
         context.CourseBlueprints.Items[0].CoreCourse.Code.Should().Be("CT101");
-        context.CourseBlueprints.Items[0].Sections.Should().ContainSingle().Which.Should().Be(ct101s2);
+        OnUi(() => context.CourseBlueprints.Items[0].Sections.ToList()).Should().ContainSingle().Which.Should().Be(ct101s2);
     }
 
     [Fact]

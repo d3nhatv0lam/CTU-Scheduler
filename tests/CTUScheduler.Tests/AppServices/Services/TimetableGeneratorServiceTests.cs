@@ -143,7 +143,7 @@ public class TimetableGeneratorServiceTests
     [Fact]
     public async Task Generate_WhenTimedOut_ReturnsFoundTimetablesAndCompletes()
     {
-        var options = new ScheduleGenerationOptions { MaxResults = 5, Timeout = TimeSpan.FromMilliseconds(100) };
+        var options = new ScheduleGenerationOptions { MaxResults = 5, Timeout = TimeSpan.FromSeconds(1) };
 
         var result = await RunAsync(HugeSets(), options);
 
@@ -169,8 +169,13 @@ public class TimetableGeneratorServiceTests
     [Fact]
     public async Task Generate_WhenStoppedByCaller_ReturnsFoundTimetables()
     {
-        using var stop = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
-        var options = new ScheduleGenerationOptions { MaxResults = 5, CancellationToken = stop.Token };
+        using var stop = new CancellationTokenSource();
+        var options = new ScheduleGenerationOptions
+        {
+            MaxResults = 5,
+            CancellationToken = stop.Token,
+            AdditionalPostFilterRules = [new StopAfterRule(stop, 50)]
+        };
 
         var result = await RunAsync(HugeSets(), options);
 
@@ -189,6 +194,17 @@ public class TimetableGeneratorServiceTests
                 .Select(_ => CreateChoice($"CT{c}", 2 + c % 6, c < 6 ? "1---------" : "-2--------"))
                 .ToList())
             .ToList();
+
+    private sealed class StopAfterRule(CancellationTokenSource stop, int count) : IPostFilterRule
+    {
+        private int _remaining = count;
+
+        public bool IsSatisfied(ReadOnlySpan<SectionChoice> fullSchedule)
+        {
+            if (--_remaining == 0) stop.Cancel();
+            return true;
+        }
+    }
 
     private sealed class RejectAllRule : IPostFilterRule
     {

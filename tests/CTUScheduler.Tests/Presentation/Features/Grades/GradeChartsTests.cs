@@ -14,26 +14,12 @@ using LiveChartsCore.Measure;
 using LiveChartsCore.SkiaSharpView;
 using NSubstitute;
 using ReactiveUI;
-using ReactiveUI.Builder;
 using Xunit;
 
 namespace CTUScheduler.Tests.Presentation.Features.Grades;
 
 public class GradeChartsTests
 {
-    static GradeChartsTests()
-    {
-        try
-        {
-            RxAppBuilder.CreateReactiveUIBuilder()
-                .WithCoreServices()
-                .BuildApp();
-        }
-        catch (InvalidOperationException)
-        {
-        }
-    }
-
     private static GradeTranscript CreateSampleTranscript()
     {
         var sem1Courses = new List<CourseGrade>

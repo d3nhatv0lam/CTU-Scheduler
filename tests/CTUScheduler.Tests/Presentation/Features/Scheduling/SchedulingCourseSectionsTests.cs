@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading;
-using System.Threading.Tasks;
 using CTUScheduler.AppServices.Services.CtuSessions;
 using CTUScheduler.AppServices.Services.ScheduleService;
 using CTUScheduler.AppServices.Services.TimetableGeneratorService;
@@ -18,6 +17,7 @@ using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Xunit;
+using static CTUScheduler.Tests.ReactiveUiTestSetup;
 
 namespace CTUScheduler.Tests.Presentation.Features.Scheduling;
 
@@ -71,8 +71,11 @@ public class SchedulingCourseSectionsTests
         using var vm = Scheduler(context);
         var (main, alternative) = AddMainAndAlternative(context, vm);
 
-        main.Sections[1].IsSelected = true;
-        alternative.Sections[1].IsSelected = true;
+        OnUi(() =>
+        {
+            main.Sections[1].IsSelected = true;
+            alternative.Sections[1].IsSelected = true;
+        });
 
         alternative.SelectedReplacement.Should().BeSameAs(main);
         var groups = vm.SchedulingCourseCoordinatorVM.GetGroupedCourses();
@@ -81,13 +84,13 @@ public class SchedulingCourseSectionsTests
     }
 
     [Fact]
-    public async Task RemovingMainCourse_TurnsItsAlternativeBackIntoMain()
+    public void RemovingMainCourse_TurnsItsAlternativeBackIntoMain()
     {
         using var context = new SchedulingWizardContext();
         using var vm = Scheduler(context);
         var (main, alternative) = AddMainAndAlternative(context, vm);
 
-        await vm.RemoveCourseCommand.Execute(main);
+        OnUi(() => { vm.RemoveCourseCommand.Execute(main).Subscribe(); });
 
         WaitUntil(() => vm.SchedulingCourseCoordinatorVM.SchedulingCourses.Count == 1 && alternative.IsMainCourse);
         vm.SchedulingCourseCoordinatorVM.GetGroupedCourses()
@@ -101,7 +104,7 @@ public class SchedulingCourseSectionsTests
         using var vm = Scheduler(context);
         var (_, alternative) = AddMainAndAlternative(context, vm);
 
-        alternative.SelectedReplacement = null;
+        OnUi(() => { alternative.SelectedReplacement = null; });
 
         vm.SchedulingCourseCoordinatorVM.GetGroupedCourses().Should().HaveCount(2);
     }
@@ -109,16 +112,19 @@ public class SchedulingCourseSectionsTests
     private static (SchedulingCourseViewModel Main, SchedulingCourseViewModel Alternative) AddMainAndAlternative(
         SchedulingWizardContext context, TimetableSchedulerViewModel vm)
     {
-        context.CourseBlueprints.Edit(list =>
+        OnUi(() => context.CourseBlueprints.Edit(list =>
         {
             list.Add(Blueprint("CT101", 1, (1, 10), (2, 5)));
             list.Add(Blueprint("CT102", 1, (1, 10), (2, 5)));
-        });
+        }));
         var courses = vm.SchedulingCourseCoordinatorVM.SchedulingCourses;
         WaitUntil(() => courses.Count == 2);
-        courses[1].IsMainCourse = false;
-        courses[1].SelectedReplacement = courses[0];
-        return (courses[0], courses[1]);
+        return OnUi(() =>
+        {
+            courses[1].IsMainCourse = false;
+            courses[1].SelectedReplacement = courses[0];
+            return (courses[0], courses[1]);
+        });
     }
 
     private static void WaitUntil(Func<bool> condition) =>

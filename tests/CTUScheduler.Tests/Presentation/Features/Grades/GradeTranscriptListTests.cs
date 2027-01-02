@@ -5,25 +5,12 @@ using CTUScheduler.Presentation.Features.Grades.Helpers;
 using CTUScheduler.Presentation.Features.Grades.ViewModels.Components;
 using FluentAssertions;
 using ReactiveUI;
-using ReactiveUI.Builder;
 using Xunit;
 
 namespace CTUScheduler.Tests.Presentation.Features.Grades;
 
 public class GradeTranscriptListTests
 {
-    static GradeTranscriptListTests()
-    {
-        try
-        {
-            RxAppBuilder.CreateReactiveUIBuilder()
-                .WithCoreServices()
-                .BuildApp();
-        }
-        catch (InvalidOperationException)
-        {
-        }
-    }
     private static GradeTranscript CreateSampleTranscript()
     {
         var sem1Courses = new List<CourseGrade>

@@ -21,6 +21,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using ReactiveUI;
 using Xunit;
+using static CTUScheduler.Tests.ReactiveUiTestSetup;
 
 namespace CTUScheduler.Tests.Presentation.Features.Grades;
 
@@ -66,10 +67,10 @@ public class GradesSessionExpiryTests
         var navigation = Substitute.For<INavigationRegionManager>();
         navigation.Get(RegionIds.Root).Returns(root);
 
-        using var vm = new GradesViewModel(Substitute.For<IScreen>(), gradeService, gradeStore, session,
+        using var vm = OnUi(() => new GradesViewModel(Substitute.For<IScreen>(), gradeService, gradeStore, session,
             Substitute.For<IThemeService>(), interaction, navigation, connectivity,
-            NullLogger<GradesViewModel>.Instance);
-        using var activation = vm.Activator.Activate();
+            NullLogger<GradesViewModel>.Instance));
+        using var activation = OnUi(() => vm.Activator.Activate());
 
         if (jwtHoursLeft > 0) await prompted.Task.WaitAsync(Timeout);
         if (expectsLogin) await loginShown.Task.WaitAsync(Timeout);
