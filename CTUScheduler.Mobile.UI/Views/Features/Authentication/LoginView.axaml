@@ -233,6 +233,7 @@
                                                Classes="mobile-label" />
                                     <TextBox x:Name="PasswordTextBox"
                                              Classes="mobile-field"
+                                             Padding="14,0"
                                              Text="{Binding Password, Mode=TwoWay}"
                                              PlaceholderText="Nhập mật khẩu"
                                              PasswordChar="*"

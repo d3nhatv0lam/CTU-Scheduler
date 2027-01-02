@@ -266,7 +266,8 @@
                                            Text="{Binding SelectedPreset.Name, Mode=OneWay, FallbackValue='Ưu tiên'}"
                                            FontSize="12.5"
                                            FontWeight="SemiBold"
-                                           MaxLines="1"
+                                           MaxLines="2"
+                                           TextWrapping="Wrap"
                                            TextTrimming="CharacterEllipsis"
                                            VerticalAlignment="Center" />
                                 <materialIcons:MaterialIcon Grid.Column="2"
