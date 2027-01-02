@@ -15,6 +15,9 @@ public class SelectableTimetableLayout: SelectableItem<TimetablePreviewViewModel
         set => this.RaiseAndSetIfChanged(ref _isEnabled, value);
     }
     
+    /// <summary>Lịch đã được chọn từ lần xếp trước, luôn nằm đầu danh sách</summary>
+    public bool IsKept { get; set; }
+
     public SelectableTimetableLayout(TimetablePreviewViewModel vm) : base(vm)
     {
     }

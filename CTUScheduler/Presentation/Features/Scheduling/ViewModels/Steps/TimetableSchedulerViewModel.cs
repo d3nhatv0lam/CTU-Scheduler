@@ -5,6 +5,7 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using System.Threading.Tasks;
 using CTUScheduler.AppServices.Services.CtuSessions;
 using CTUScheduler.AppServices.Services.ScheduleService;
@@ -50,7 +51,18 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
 
     [Reactive] private SchedulingPreset? _selectedPreset;
     [ObservableAsProperty] private bool _hasNoResults;
+    private readonly BehaviorSubject<IComparer<SelectableTimetableLayout>> _timetableOrder = new(TimetableOrder);
+    private readonly Subject<Unit> _generationSuperseded = new();
     private bool _hasGeneratedAtLeastOnce;
+    private string _lastScheduledCourses = string.Empty;
+
+    /// <summary>Đang mở bảng sửa môn, chờ sửa xong mới xếp lại</summary>
+    [Reactive] private bool _isEditingCourses;
+
+    private static IComparer<SelectableTimetableLayout> TimetableOrder =>
+        SortExpressionComparer<SelectableTimetableLayout>
+            .Descending(x => x.IsKept)
+            .ThenByDescending(x => x.Item.TotalScore);
 
     public IReadOnlyList<SchedulingPreset> Presets { get; } = SchedulingPresetViewModel.DefaultPresets;
     public SchedulingCourseCoordinatorViewModel SchedulingCourseCoordinatorVM { get; }
@@ -110,9 +122,7 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                 new PaginationOptions<SelectableTimetableLayout>
                 {
                     PageSize = 12,
-                    SortObservable =
-                        Observable.Return(
-                            SortExpressionComparer<SelectableTimetableLayout>.Descending(x => x.Item.TotalScore))
+                    SortObservable = _timetableOrder
                 })
             .DisposeWith(_disposables);
 
@@ -125,8 +135,9 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                     stopSource =>
                     {
                         _hasGeneratedAtLeastOnce = true;
-                        var courseSectionFlatten =
-                            CourseSectionsTrackerFlatten(SchedulingCourseCoordinatorVM.GetGroupedCourses());
+                        var groupedCourses = SchedulingCourseCoordinatorVM.GetGroupedCourses();
+                        _lastScheduledCourses = GetCoursesKey(groupedCourses);
+                        var courseSectionFlatten = CourseSectionsTrackerFlatten(groupedCourses);
                         var scorers = SelectedPreset?.Profile.Scorers;
 
                         var avoidanceSlots = AvoidanceFilterVM.GetActiveAvoidanceSlots();
@@ -145,7 +156,8 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                         var options = new ScheduleGenerationOptions()
                         {
                             CancellationToken = stopSource.Token,
-                            MaxResults = 1000,
+                            // Thuật toán luôn giữ các lịch điểm cao nhất, 20 trang là quá đủ để chọn
+                            MaxResults = 240,
                             Scorers = scorers ?? [],
                             AdditionalPruningRules = pruningRules
                         };
@@ -156,7 +168,8 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                             () => CancelGenerationCommand!.Subscribe(_ => stopSource.Dispose()),
                             _ => _timetableGeneratorService.Generate(courseSectionFlatten, options)
                                 .SubscribeOn(RxSchedulers.TaskpoolScheduler));
-                    }))
+                    })
+                    .TakeUntil(_generationSuperseded))
             .DisposeWith(_disposables);
 
         // Phải tạo sau GenerateTimeTableCommand, nếu không nút dừng sẽ luôn bị khóa
@@ -183,10 +196,13 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                     if (result.Timetables.Count == 0) return;
                 }
 
-                PaginationTimeTableViewModel.Clear();
+                var kept = PaginationTimeTableViewModel.GetSelectedItems();
+                var keptKeys = kept.Select(x => GetTimetableKey(x.Item.Choices)).ToHashSet();
+                foreach (var item in kept) item.IsKept = true;
+                _timetableOrder.OnNext(TimetableOrder);
 
                 var timetableLayout =
-                    result.Timetables.Select(x =>
+                    result.Timetables.Where(x => !keptKeys.Contains(GetTimetableKey(x.Choices))).Select(x =>
                     {
                         var layout =
                             viewModelFactory.Create<TimetablePreviewViewModel, IReadOnlyList<SectionChoice>>(x.Choices);
@@ -195,26 +211,37 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                         return new SelectableTimetableLayout(layout);
                     });
 
-                PaginationTimeTableViewModel.AddRange(timetableLayout);
+                PaginationTimeTableViewModel.ReplaceUnselected(timetableLayout);
             })
             .DisposeWith(_disposables);
 
-        // Tự động tạo lại lịch theo tiêu chí mới nếu trước đó đã từng tạo lịch
-        this.WhenAnyValue(x => x.SelectedPreset)
+        var presetChanged = this.WhenAnyValue(x => x.SelectedPreset)
             .Skip(1)
             .WhereNotNull()
-            .Where(_ => _hasGeneratedAtLeastOnce)
             .Throttle(TimeSpan.FromMilliseconds(300))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Select(_ => Unit.Default)
-            .InvokeCommand(GenerateTimeTableCommand)
-            .DisposeWith(_disposables);
+            .Select(_ => Unit.Default);
 
-        // Tự động tạo lại lịch khi bộ lọc tránh ngày/buổi thay đổi và đóng Flyout
-        AvoidanceFilterVM.FilterCommitted
-            .Where(_ => _hasGeneratedAtLeastOnce)
+        var coursesSettled = SchedulingCourseCoordinatorVM.CoursesChanged
+            .Throttle(TimeSpan.FromMilliseconds(500));
+
+        var editingFinished = this.WhenAnyValue(x => x.IsEditingCourses)
+            .Skip(1)
+            .Select(_ => Unit.Default);
+
+        // Tự xếp lại khi có thay đổi, chỉ sau khi người dùng đã xếp lần đầu. Lượt đang chạy bị bỏ vì kết quả đã cũ.
+        Observable.Merge(
+                presetChanged,
+                AvoidanceFilterVM.FilterCommitted,
+                coursesSettled.Merge(editingFinished)
+                    .ObserveOn(RxSchedulers.MainThreadScheduler)
+                    .Where(_ => !IsEditingCourses && HasCourseChanges()))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .InvokeCommand(GenerateTimeTableCommand)
+            .Where(_ => _hasGeneratedAtLeastOnce)
+            .Subscribe(_ =>
+            {
+                _generationSuperseded.OnNext(Unit.Default);
+                GenerateTimeTableCommand.Execute().Subscribe(_ => { }, _ => { });
+            })
             .DisposeWith(_disposables);
 
         ShowTimetableDetailsCommand = ReactiveCommand.CreateFromTask<SelectableTimetableLayout>(async
@@ -233,6 +260,16 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
             .DisposeWith(_disposables);
     }
 
+
+    private bool HasCourseChanges() =>
+        GetCoursesKey(SchedulingCourseCoordinatorVM.GetGroupedCourses()) != _lastScheduledCourses;
+
+    private static string GetCoursesKey(IEnumerable<IReadOnlyList<Course>> groupedCourses) =>
+        string.Join(';', groupedCourses.Select(group => string.Join('|', group.Select(
+            course => $"{course.Code}:{string.Join(',', course.Sections.Select(x => x.Group))}"))));
+
+    private static string GetTimetableKey(IEnumerable<SectionChoice> choices) =>
+        string.Join('|', choices.Select(x => $"{x.Course.Code}:{x.Section.Group}").Order(StringComparer.Ordinal));
 
     private int? ResolveMaxCredits()
     {

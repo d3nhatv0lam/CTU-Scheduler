@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
+using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
@@ -21,9 +22,18 @@ public class SchedulingCourseCoordinatorViewModel : ViewModelBase, IDisposable
 
     public ReadOnlyObservableCollection<SchedulingCourseViewModel> SchedulingCourses => _scheduledCourses;
 
+    /// <summary>Phát khi có thay đổi làm kết quả xếp lịch hiện tại không còn đúng</summary>
+    public IObservable<Unit> CoursesChanged { get; }
+
     public SchedulingCourseCoordinatorViewModel(IObservableList<SchedulingCourseViewModel> source,
         ILogger<SchedulingCourseCoordinatorViewModel>? logger)
     {
+        CoursesChanged = source.Connect()
+            .AutoRefreshOnObservable(x => x
+                .WhenAnyValue(c => c.Item, c => c.IsMainCourse, c => c.SelectedReplacement)
+                .Skip(1))
+            .Select(_ => Unit.Default);
+
         var sharedConnect = source.Connect()
             .Publish();
         

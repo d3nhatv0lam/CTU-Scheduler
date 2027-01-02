@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using CTUScheduler.Presentation.Features.Pagination.Models;
 using CTUScheduler.Presentation.Features.Pagination.ViewModels;
 using CTUScheduler.Presentation.Shared.Models;
@@ -33,5 +35,15 @@ public class TimetablePaginationViewModel : LimitedSelectionPaginationViewModel<
         IObservable<int> maxItemCanSelectObservable, PaginationOptions<SelectableTimetableLayout> options,
         bool ownsData) : base(sourceList, maxItemCanSelectObservable, options, ownsData)
     {
+    }
+
+    /// <summary>Thay các lịch chưa chọn bằng danh sách mới, giữ nguyên các lịch đã chọn</summary>
+    public void ReplaceUnselected(IEnumerable<SelectableTimetableLayout> items)
+    {
+        DataList.Edit(list =>
+        {
+            list.RemoveMany(list.Where(x => !x.IsSelected).ToList());
+            list.AddRange(items);
+        });
     }
 }
