@@ -346,6 +346,12 @@
                                 Command="{Binding CancelGenerationCommand}" />
                     </Grid>
 
+                    <TextBlock Grid.Row="2"
+                               Margin="12 8"
+                               Text="{Binding StatusMessage}"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
                     <Border Grid.Row="3" Padding="8" ClipToBounds="False">
                         <Grid>
                             <ScrollViewer IsVisible="{Binding !HasNoResults}">
@@ -439,7 +445,7 @@
                                         Spacing="12">
                                 <Image Source="avares://CTUScheduler/Assets/Images/Course/EmptyScheduleTable.png" Stretch="None" />
                                 <TextBlock Text="Không có thời khóa biểu nào hợp lệ" Classes="EmptyStateTitle" />
-                                <TextBlock Text="Vui lòng thử điều chỉnh lại nhóm môn học hoặc tiêu chí ưu tiên" Classes="EmptyStateSubtitle" />
+                                <TextBlock Text="{Binding NoResultsMessage}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="480" Classes="EmptyStateSubtitle" />
                             </StackPanel>
                         </Grid>
                     </Border>

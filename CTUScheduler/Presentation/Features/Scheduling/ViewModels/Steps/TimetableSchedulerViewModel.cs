@@ -12,6 +12,7 @@ using CTUScheduler.AppServices.Services.ScheduleService;
 using CTUScheduler.AppServices.Services.TimetableGeneratorService;
 using CTUScheduler.AppServices.Services.TimetableGeneratorService.Models;
 using CTUScheduler.AppServices.Services.UserSessionService;
+using CTUScheduler.Core.Algorithms;
 using CTUScheduler.Core.Algorithms.Pruning;
 using CTUScheduler.Core.Interfaces;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
@@ -55,6 +56,13 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
     private readonly Subject<Unit> _generationSuperseded = new();
     private bool _hasGeneratedAtLeastOnce;
     private string _lastScheduledCourses = string.Empty;
+    private Func<string> _explainNoResults = () => string.Empty;
+
+    /// <summary>Lý do không có lịch nào để hiện, trống nếu có lịch</summary>
+    [Reactive] private string _noResultsMessage = string.Empty;
+
+    /// <summary>Lưu ý về kết quả đang hiện, trống nếu không có gì cần nói</summary>
+    [Reactive] private string _statusMessage = string.Empty;
 
     /// <summary>Đang mở bảng sửa môn, chờ sửa xong mới xếp lại</summary>
     [Reactive] private bool _isEditingCourses;
@@ -135,6 +143,7 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                     stopSource =>
                     {
                         _hasGeneratedAtLeastOnce = true;
+                        StatusMessage = string.Empty;
                         var groupedCourses = SchedulingCourseCoordinatorVM.GetGroupedCourses();
                         _lastScheduledCourses = GetCoursesKey(groupedCourses);
                         var courseSectionFlatten = CourseSectionsTrackerFlatten(groupedCourses);
@@ -152,6 +161,9 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                         {
                             pruningRules.Add(new MaxCreditsPruningRule(maxCredits.Value));
                         }
+
+                        _explainNoResults = () => DescribeNoTimetable(
+                            NoTimetableExplainer.Explain(courseSectionFlatten, maxCredits, avoidanceSlots), maxCredits);
 
                         var options = new ScheduleGenerationOptions()
                         {
@@ -178,8 +190,8 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                 GenerateTimeTableCommand.IsExecuting)
             .DisposeWith(_disposables);
 
-        _hasNoResultsHelper = GenerateTimeTableCommand
-            .Select(x => x.Timetables.Count == 0 && !x.IsPartial)
+        _hasNoResultsHelper = this.WhenAnyValue(x => x.NoResultsMessage)
+            .Select(message => message.Length > 0)
             .ToProperty(this, nameof(HasNoResults), scheduler: RxSchedulers.MainThreadScheduler, initialValue: false)
             .DisposeWith(_disposables);
 
@@ -187,16 +199,20 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(result =>
             {
-                if (result.IsPartial)
+                if (result is { IsPartial: true, Timetables.Count: 0 })
                 {
-                    userInteractionService.Toast.Light.Warning(result.Timetables.Count > 0
-                        ? "Chưa duyệt hết các phương án, có thể còn lịch tốt hơn."
-                        : "Đã dừng khi chưa tìm được lịch nào. Thử bớt nhóm hoặc tạo lại.");
-
-                    if (result.Timetables.Count == 0) return;
+                    StatusMessage = "Đã dừng khi chưa tìm được lịch nào. Thử bớt nhóm hoặc xếp lại.";
+                    return;
                 }
 
                 var kept = PaginationTimeTableViewModel.GetSelectedItems();
+                var reason = result.Timetables.Count == 0 ? _explainNoResults() : string.Empty;
+                // Còn lịch đã chọn thì vẫn phải thấy chúng, lý do chỉ hiện thành một dòng phía trên
+                NoResultsMessage = kept.Count == 0 ? reason : string.Empty;
+                StatusMessage = result.IsPartial
+                    ? "Chưa duyệt hết các phương án, có thể còn lịch tốt hơn."
+                    : kept.Count > 0 && reason.Length > 0 ? $"Không có lịch mới. {reason}" : string.Empty;
+
                 var keptKeys = kept.Select(x => GetTimetableKey(x.Item.Choices)).ToHashSet();
                 foreach (var item in kept) item.IsKept = true;
                 _timetableOrder.OnNext(TimetableOrder);
@@ -260,6 +276,24 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
             .DisposeWith(_disposables);
     }
 
+
+    private static string DescribeNoTimetable(NoTimetableReason reason, int? maxCredits)
+    {
+        var names = string.Join(" và ", reason.Courses.Select(x => $"{x.Code} {x.Name_VN}"));
+        return reason.Kind switch
+        {
+            NoTimetableReasonKind.NoCourses => "Chưa có môn nào để xếp.",
+            NoTimetableReasonKind.TooManyCredits =>
+                $"Các môn đang xếp cần ít nhất {reason.MinimumCredits} tín chỉ, vượt giới hạn {maxCredits} tín chỉ. Hãy bớt môn.",
+            NoTimetableReasonKind.BlockedByAvoidance =>
+                $"{names} chỉ có nhóm rơi vào buổi bạn muốn tránh. Hãy bỏ bớt buổi tránh hoặc thêm nhóm.",
+            NoTimetableReasonKind.AlwaysOverlapping =>
+                $"{names} trùng giờ ở mọi nhóm đang chọn. Hãy thêm nhóm hoặc bỏ một trong hai môn.",
+            NoTimetableReasonKind.OverlappingAfterAvoidance =>
+                $"{names} trùng giờ ở mọi nhóm còn lại sau khi tránh buổi. Hãy bỏ bớt buổi tránh hoặc thêm nhóm.",
+            _ => "Các môn đang xếp không khớp giờ với nhau. Hãy thêm nhóm hoặc bớt môn."
+        };
+    }
 
     private bool HasCourseChanges() =>
         GetCoursesKey(SchedulingCourseCoordinatorVM.GetGroupedCourses()) != _lastScheduledCourses;

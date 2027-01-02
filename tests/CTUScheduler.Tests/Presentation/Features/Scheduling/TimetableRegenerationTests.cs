@@ -166,6 +166,31 @@ public sealed class TimetableRegenerationTests : IDisposable
         _generator.CallCount.Should().Be(1);
     }
 
+    [Fact]
+    public void RemovingLastCourse_ClearsTimetablesAndSaysWhy()
+    {
+        GenerateFirstResult();
+
+        OnUi(() => { _vm.RemoveCourseCommand.Execute(Courses[0]).Subscribe(); });
+
+        WaitUntil(() => _vm.HasNoResults && Timetables.Count == 0);
+        _vm.NoResultsMessage.Should().Contain("Chưa có môn");
+    }
+
+    [Fact]
+    public void NoNewTimetable_StillShowsSelectedOnesWithReason()
+    {
+        GenerateFirstResult();
+        var selected = Timetables[0];
+        OnUi(() => { selected.IsSelected = true; });
+
+        OnUi(() => { _vm.RemoveCourseCommand.Execute(Courses[0]).Subscribe(); });
+
+        WaitUntil(() => _vm.StatusMessage.Contains("Chưa có môn") && Timetables.Count == 1);
+        Timetables.Should().Equal(selected);
+        _vm.HasNoResults.Should().BeFalse();
+    }
+
     private IReadOnlyList<SchedulingCourseViewModel> Courses => _vm.SchedulingCourseCoordinatorVM.SchedulingCourses;
     private IReadOnlyList<SelectableTimetableLayout> Timetables =>
         OnUi(() => _vm.PaginationTimeTableViewModel.PagedData.ToList());
@@ -204,7 +229,7 @@ public sealed class TimetableRegenerationTests : IDisposable
         public IObservable<TimetableGenerationResult> Generate(
             IEnumerable<IReadOnlyList<SectionChoice>> sets, ScheduleGenerationOptions? options = null)
         {
-            var timetables = sets.First()
+            var timetables = (sets.FirstOrDefault() ?? [])
                 .Select(x => new RawTimetableData([x]) { Score = 1.0 / x.Section.Key })
                 .ToList();
             var block = BlockNextCall;
