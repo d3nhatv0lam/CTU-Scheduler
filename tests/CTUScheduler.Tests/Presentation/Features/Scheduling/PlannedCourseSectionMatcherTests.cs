@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
-using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
+using CTUScheduler.Presentation.Features.Scheduling.Models;
 using FluentAssertions;
 using Xunit;
 
@@ -43,7 +43,7 @@ public class PlannedCourseSectionMatcherTests
     }
 
     [Fact]
-    public void Match_WhenRegisteredGroupNotFoundInCatalog_FallsBackToAllSections()
+    public void Match_WhenRegisteredGroupNotFoundInCatalog_FallsBackToAvailableSections()
     {
         // Arrange
         var section1 = CreateSection("CT101", "01", remainingStudents: 10);
@@ -56,14 +56,14 @@ public class PlannedCourseSectionMatcherTests
 
         // Assert
         result.IsFallback.Should().BeTrue();
-        result.Sections.Should().BeEquivalentTo([section1, section2]);
+        result.Sections.Should().Equal(section1);
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void Match_WhenRegisteredGroupIsMissing_FallsBackToAllSections(string? group)
+    public void Match_WhenRegisteredGroupIsMissing_FallsBackToAvailableSections(string? group)
     {
         // Arrange
         var sections = new[] { CreateSection("CT101", "01", 5), CreateSection("CT101", "02", 0) };
@@ -75,11 +75,11 @@ public class PlannedCourseSectionMatcherTests
 
         // Assert
         result.IsFallback.Should().BeTrue();
-        result.Sections.Should().BeEquivalentTo(sections);
+        result.Sections.Should().Equal(sections[0]);
     }
 
     [Fact]
-    public void Match_WhenNotRegistered_ReturnsAllSectionsWithoutFallback()
+    public void Match_WhenNotRegistered_ReturnsAvailableSectionsWithoutFallback()
     {
         // Arrange
         var fullSection = CreateSection("CT102", "01", remainingStudents: 0);
@@ -92,7 +92,18 @@ public class PlannedCourseSectionMatcherTests
 
         // Assert
         result.IsFallback.Should().BeFalse();
-        result.Sections.Should().BeEquivalentTo([fullSection, openSection]);
+        result.Sections.Should().Equal(openSection);
+    }
+
+    [Fact]
+    public void Match_WhenEverySectionIsFull_ReturnsAllSections()
+    {
+        var sections = new[] { CreateSection("CT102", "01", 0), CreateSection("CT102", "02", 0) };
+
+        var result = PlannedCourseSectionMatcher.Match(
+            CreateCourse("CT102", sections), CreatePlannedCourse("CT102", group: null, isRegistered: false));
+
+        result.Sections.Should().Equal(sections);
     }
 
     [Theory]

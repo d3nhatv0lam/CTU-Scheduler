@@ -44,7 +44,7 @@ public abstract partial class TimetableLayoutBaseViewModel : ViewModelBase, IDis
     protected readonly ITimetablePreviewRenderer TimetablePreviewRenderer;
     protected readonly IUserInteractionService UserInteractionService;
     protected readonly IThemeService ThemeService;
-    private string _name = "New Schedule";
+    private string _name = "Lịch mới";
     private int _subjectCount = 0;
     private int _totalCredits = 0;
     private DateTimeOffset _lastUpdated = DateTimeOffset.Now;

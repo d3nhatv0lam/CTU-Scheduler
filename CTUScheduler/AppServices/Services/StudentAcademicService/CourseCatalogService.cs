@@ -309,7 +309,8 @@ public class CourseCatalogService : ICourseCatalogService
 
                     throw new BatchFetchAbortedException(
                         $"Lỗi nghiêm trọng khiến tiến trình cào bị hủy tại môn {courseCode}: {stringMessage}",
-                        result.Exception
+                        result.Exception,
+                        result.Kind
                     );
                 }
 

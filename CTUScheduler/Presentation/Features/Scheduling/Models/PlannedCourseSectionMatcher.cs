@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 
-namespace CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
+namespace CTUScheduler.Presentation.Features.Scheduling.Models;
 
 public readonly record struct SectionMatchResult(IReadOnlyList<CourseSection> Sections, bool IsFallback);
 
@@ -23,12 +23,12 @@ public static class PlannedCourseSectionMatcher
 
         if (!plannedCourse.IsRegistered)
         {
-            return new SectionMatchResult(course.Sections, IsFallback: false);
+            return new SectionMatchResult(GetDefaultSections(course), IsFallback: false);
         }
 
         if (string.IsNullOrWhiteSpace(plannedCourse.Group))
         {
-            return new SectionMatchResult(course.Sections, IsFallback: true);
+            return new SectionMatchResult(GetDefaultSections(course), IsFallback: true);
         }
 
         var targetGroup = plannedCourse.Group.Trim();
@@ -41,6 +41,13 @@ public static class PlannedCourseSectionMatcher
             return new SectionMatchResult(matchedSections, IsFallback: false);
         }
 
-        return new SectionMatchResult(course.Sections, IsFallback: true);
+        return new SectionMatchResult(GetDefaultSections(course), IsFallback: true);
+    }
+
+    /// <summary>Các nhóm còn chỗ, hoặc mọi nhóm nếu môn đã hết chỗ toàn bộ</summary>
+    private static IReadOnlyList<CourseSection> GetDefaultSections(Course course)
+    {
+        var available = course.Sections.Where(section => section.RemainingStudents > 0).ToList();
+        return available.Count > 0 ? available : course.Sections;
     }
 }

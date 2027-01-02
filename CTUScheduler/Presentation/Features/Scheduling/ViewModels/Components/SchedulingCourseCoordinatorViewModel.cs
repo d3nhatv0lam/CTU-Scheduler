@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
+using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
@@ -21,9 +22,18 @@ public class SchedulingCourseCoordinatorViewModel : ViewModelBase, IDisposable
 
     public ReadOnlyObservableCollection<SchedulingCourseViewModel> SchedulingCourses => _scheduledCourses;
 
+    /// <summary>Phát khi có thay đổi làm kết quả xếp lịch hiện tại không còn đúng</summary>
+    public IObservable<Unit> CoursesChanged { get; }
+
     public SchedulingCourseCoordinatorViewModel(IObservableList<SchedulingCourseViewModel> source,
         ILogger<SchedulingCourseCoordinatorViewModel>? logger)
     {
+        CoursesChanged = source.Connect()
+            .AutoRefreshOnObservable(x => x
+                .WhenAnyValue(c => c.Item, c => c.IsMainCourse, c => c.SelectedReplacement)
+                .Skip(1))
+            .Select(_ => Unit.Default);
+
         var sharedConnect = source.Connect()
             .Publish();
         
@@ -42,6 +52,19 @@ public class SchedulingCourseCoordinatorViewModel : ViewModelBase, IDisposable
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Bind(out var mainCourses)
             .Do(_ => logger?.LogDebug("MainCourses updated"))
+            .Subscribe()
+            .DisposeWith(_disposables);
+
+        // Môn chính bị xóa thì các môn thay thế cho nó trở lại thành môn chính, nếu không chúng sẽ bị bỏ khỏi lịch
+        sharedConnect
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .OnItemRemoved(removed =>
+            {
+                foreach (var course in source.Items.Where(x => x.Blueprint != removed.Blueprint))
+                {
+                    if (ReferenceEquals(course.SelectedReplacement, removed)) course.IsMainCourse = true;
+                }
+            }, invokeOnUnsubscribe: false)
             .Subscribe()
             .DisposeWith(_disposables);
 
@@ -74,11 +97,12 @@ public class SchedulingCourseCoordinatorViewModel : ViewModelBase, IDisposable
         // Nhóm các môn lại dựa trên quan hệ thay thế
         var lookup = SchedulingCourses
             .Where(x => x is { IsMainCourse: false, SelectedReplacement: not null })
-            .ToLookup(x => x.SelectedReplacement!.Item, x => x.Item);
+            .ToLookup(x => x.SelectedReplacement!, x => x.Item);
 
+        // Môn thay thế chưa chọn thay cho môn nào thì vẫn xếp như môn chính, không được âm thầm bỏ qua
         return SchedulingCourses
-            .Where(x => x.IsMainCourse)
-            .Select(main => (IReadOnlyList<Course>)lookup[main.Item].Prepend(main.Item).ToList())
+            .Where(x => x.IsMainCourse || x.SelectedReplacement is null)
+            .Select(main => (IReadOnlyList<Course>)lookup[main].Prepend(main.Item).ToList())
             .ToList();
     }
 

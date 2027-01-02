@@ -7,8 +7,10 @@ using System.Reactive.Threading.Tasks;
 using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.AppServices.Abstractions;
+using CTUScheduler.AppServices.Services.CtuSessions;
 using CTUScheduler.AppServices.Services.UserSettingService;
 using CTUScheduler.Core.Models.Settings;
+using CTUScheduler.Presentation.Features.Authentication.ViewModels;
 using CTUScheduler.Presentation.Services.ApplicationLifetime;
 using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Services.Navigation.Models;
@@ -19,7 +21,9 @@ using CTUScheduler.Presentation.Services.UserInteractionService.Models;
 using CTUScheduler.Presentation.Services.UserInteractionService.Models.Dialogs;
 using CTUScheduler.Presentation.Services.ViewContext.Interfaces;
 using CTUScheduler.Presentation.Shared.Dialogs.ViewModels;
+using CTUScheduler.Presentation.Shared.Models.Identifiers;
 using CTUScheduler.Presentation.Shells.AppShell.ViewModels;
+using CTUScheduler.Presentation.Shells.MainShell.ViewModels;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
@@ -39,6 +43,7 @@ public class MainViewModelExitTests
     private readonly IAppLifecycleService _appLifecycleService;
     private readonly IExternalLauncherService _externalLauncherService;
     private readonly IThemeService _themeService;
+    private readonly ISessionCoordinator _sessionCoordinator = Substitute.For<ISessionCoordinator>();
     private readonly ILogger<MainViewModel> _logger;
 
     public MainViewModelExitTests()
@@ -82,8 +87,24 @@ public class MainViewModelExitTests
             _userSettingService,
             _appLifecycleService,
             _externalLauncherService,
+            _sessionCoordinator,
             _themeService,
             _logger);
+    }
+
+    [Theory]
+    [InlineData(true, typeof(MainShellViewModel))]
+    [InlineData(false, typeof(LoginViewModel))]
+    public void Constructor_NavigatesAccordingToRestoredSession(bool isRestored, Type expectedViewModel)
+    {
+        _sessionCoordinator.TryRestoreSession().Returns(isRestored);
+
+        using var vm = CreateViewModel();
+
+        _navigationRegionManager.Get(RegionIds.Root).ReceivedCalls()
+            .SelectMany(call => call.GetArguments().Concat(call.GetMethodInfo().GetGenericArguments()))
+            .OfType<Type>()
+            .Should().Equal(expectedViewModel);
     }
 
     [Fact]

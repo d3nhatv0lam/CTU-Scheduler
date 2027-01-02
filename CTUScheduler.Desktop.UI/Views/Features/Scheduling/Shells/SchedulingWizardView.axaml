@@ -57,20 +57,54 @@
         <rxui:ViewModelViewHost Grid.Row="0"
                                 ViewModel="{Binding CurrentWizardStep}"
                                 x:Name="vmRounter" />
-        
-        <!-- Button navigate -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12" Margin="0 8 0 0">
-            <Button x:Name="btnBack"
-                    Classes="NavBtn BtnBack"
-                    Content="{Binding BtnBackContent}"
+
+        <StackPanel Grid.Row="0"
+                    IsVisible="{Binding IsLoading^, FallbackValue=False}"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Width="320"
+                    Spacing="12">
+            <ProgressBar IsIndeterminate="{Binding !Context.TotalCourseCount}"
+                         Maximum="{Binding Context.TotalCourseCount}"
+                         Value="{Binding Context.LoadedCourseCount, Mode=OneWay}"
+                         Height="4"
+                         Foreground="{DynamicResource PrimaryBrush}" />
+            <TextBlock Text="Đang tải nhóm học phần" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
+            <TextBlock HorizontalAlignment="Center"
+                       Foreground="{DynamicResource SubTextColor}"
+                       IsVisible="{Binding !!Context.TotalCourseCount}">
+                <TextBlock.Text>
+                    <MultiBinding StringFormat="Đã xong {0}/{1} môn. Lịch sẽ hiện ngay khi tải đủ.">
+                        <Binding Path="Context.LoadedCourseCount" />
+                        <Binding Path="Context.TotalCourseCount" />
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
+        </StackPanel>
+
+        <StackPanel Grid.Row="0"
+                    IsVisible="{Binding HasLoadFailed}"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Spacing="12">
+            <TextBlock Text="Không tải được kế hoạch học tập" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
+            <TextBlock Text="Kiểm tra kết nối mạng rồi thử lại, hoặc tự tìm môn để xếp."
+                       Foreground="{DynamicResource SubTextColor}" HorizontalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
+                <Button Classes="NavBtn BtnBack" Content="Tự thêm môn" Command="{Binding AddManuallyCommand}" />
+                <Button Classes="NavBtn BtnNext" Content="Thử lại" Command="{Binding LoadCommand}" />
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12" Margin="0 8 10 0"
+                    IsVisible="{Binding IsReady}">
+            <Button Classes="NavBtn BtnBack"
+                    Content="Quay lại"
+                    IsVisible="{Binding IsAddingCourses}"
                     Command="{Binding NavigateBackCommand}" />
-                    
-            <Panel Background="Transparent" Cursor="No">
-                <Button x:Name="btnNext"
-                        Classes="NavBtn BtnNext"
-                        Content="{Binding BtnNextContent}"
-                        Command="{Binding NavigateNextCommand}" />
-            </Panel>
+            <Button Classes="NavBtn BtnNext"
+                    Content="{Binding BtnNextContent}"
+                    Command="{Binding NavigateNextCommand}" />
         </StackPanel>
     </Grid>
 

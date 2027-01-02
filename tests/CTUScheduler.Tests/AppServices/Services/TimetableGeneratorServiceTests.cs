@@ -2,9 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
+using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.AppServices.Services.TimetableGeneratorService;
+using CTUScheduler.AppServices.Services.TimetableGeneratorService.Models;
 using CTUScheduler.Core.Algorithms.Pruning;
+using CTUScheduler.Core.Interfaces;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 using CTUScheduler.Core.Models.Shared;
 using CTUScheduler.Core.Models.Timetable;
@@ -41,7 +45,7 @@ public class TimetableGeneratorServiceTests
 
         var sets = new List<IReadOnlyList<SectionChoice>> { set1, set2 };
 
-        var results = await _service.Generate(sets).FirstAsync();
+        var results = (await _service.Generate(sets).FirstAsync()).Timetables;
 
         results.Should().NotBeNull();
         results.Should().HaveCount(2); // 2 x 1 = 2
@@ -61,7 +65,7 @@ public class TimetableGeneratorServiceTests
 
         var sets = new List<IReadOnlyList<SectionChoice>> { set1, set2 };
 
-        var results = await _service.Generate(sets).FirstAsync();
+        var results = (await _service.Generate(sets).FirstAsync()).Timetables;
 
         // Only choice1 + choice2B is valid
         results.Should().HaveCount(1);
@@ -96,7 +100,7 @@ public class TimetableGeneratorServiceTests
             AdditionalPruningRules = [new MaxCreditsPruningRule(6)]
         };
 
-        var results = await _service.Generate(sets, options).FirstAsync();
+        var results = (await _service.Generate(sets, options).FirstAsync()).Timetables;
 
         results.Should().HaveCount(1);
         results[0].Choices.Should().Contain(choice2B);
@@ -123,9 +127,88 @@ public class TimetableGeneratorServiceTests
             MaxResults = 3
         };
 
-        var results = await _service.Generate(sets, options).FirstAsync();
+        var results = (await _service.Generate(sets, options).FirstAsync()).Timetables;
 
         results.Should().HaveCount(3);
+    }
+
+    [Fact]
+    public async Task Generate_WhenFinished_IsNotPartial()
+    {
+        var result = await _service.Generate([[CreateChoice("CT101", 2, "1---------")]]).ToTask();
+
+        result.IsPartial.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Generate_WhenTimedOut_ReturnsFoundTimetablesAndCompletes()
+    {
+        var options = new ScheduleGenerationOptions { MaxResults = 5, Timeout = TimeSpan.FromSeconds(1) };
+
+        var result = await RunAsync(HugeSets(), options);
+
+        result.IsPartial.Should().BeTrue();
+        result.Timetables.Should().HaveCount(5);
+    }
+
+    [Fact]
+    public async Task Generate_WhenTimedOutBeforeAnyMatch_ReturnsEmptyPartialResult()
+    {
+        var options = new ScheduleGenerationOptions
+        {
+            Timeout = TimeSpan.FromMilliseconds(100),
+            AdditionalPostFilterRules = [new RejectAllRule()]
+        };
+
+        var result = await RunAsync(HugeSets(), options);
+
+        result.IsPartial.Should().BeTrue();
+        result.Timetables.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Generate_WhenStoppedByCaller_ReturnsFoundTimetables()
+    {
+        using var stop = new CancellationTokenSource();
+        var options = new ScheduleGenerationOptions
+        {
+            MaxResults = 5,
+            CancellationToken = stop.Token,
+            AdditionalPostFilterRules = [new StopAfterRule(stop, 50)]
+        };
+
+        var result = await RunAsync(HugeSets(), options);
+
+        result.IsPartial.Should().BeTrue();
+        result.Timetables.Should().HaveCount(5);
+    }
+
+    private Task<TimetableGenerationResult> RunAsync(
+        IEnumerable<IReadOnlyList<SectionChoice>> sets, ScheduleGenerationOptions options) =>
+        Task.Run(() => _service.Generate(sets, options).ToTask()).WaitAsync(TimeSpan.FromSeconds(10));
+
+    // 20^12 tổ hợp, không thể duyệt hết trong thời gian test
+    private static List<IReadOnlyList<SectionChoice>> HugeSets() =>
+        Enumerable.Range(0, 12)
+            .Select(c => (IReadOnlyList<SectionChoice>)Enumerable.Range(0, 20)
+                .Select(_ => CreateChoice($"CT{c}", 2 + c % 6, c < 6 ? "1---------" : "-2--------"))
+                .ToList())
+            .ToList();
+
+    private sealed class StopAfterRule(CancellationTokenSource stop, int count) : IPostFilterRule
+    {
+        private int _remaining = count;
+
+        public bool IsSatisfied(ReadOnlySpan<SectionChoice> fullSchedule)
+        {
+            if (--_remaining == 0) stop.Cancel();
+            return true;
+        }
+    }
+
+    private sealed class RejectAllRule : IPostFilterRule
+    {
+        public bool IsSatisfied(ReadOnlySpan<SectionChoice> fullSchedule) => false;
     }
 
     private static SectionChoice CreateChoice(string courseCode, int day, string period)

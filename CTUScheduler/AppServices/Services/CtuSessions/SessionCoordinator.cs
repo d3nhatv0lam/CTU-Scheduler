@@ -130,6 +130,15 @@ public class SessionCoordinator : ISessionCoordinator
         }
     }
 
+    public bool TryRestoreSession()
+    {
+        if (!_sessionStore.TryRestore()) return false;
+
+        _heartbeatService.Start();
+        _logger.LogInformation("Đã khôi phục phiên đăng nhập lưu trên thiết bị.");
+        return true;
+    }
+
     public async Task<CtuSession?> RefreshSessionAsync(CtuSession expiredSession, CancellationToken ct)
     {
         var current = _sessionStore.Current;

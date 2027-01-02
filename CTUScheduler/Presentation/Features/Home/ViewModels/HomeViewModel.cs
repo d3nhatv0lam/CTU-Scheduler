@@ -30,6 +30,8 @@ public partial class HomeViewModel : SessionSyncViewModelBase, IRoutableViewMode
     private static partial Regex CohortNumberRegex();
 
     private readonly IRegistrationRulesService _registrationRulesService;
+    private readonly ITeachingPlanLoaderService _teachingPlanLoaderService;
+    private readonly ITeachingPlanStore _teachingPlanStore;
 
     private readonly ObservableAsPropertyHelper<RegistrationInformation?> _registrationInfo;
     [ObservableAsProperty] private IReadOnlyList<PlannedCourse>? _plannedCourses;
@@ -56,6 +58,7 @@ public partial class HomeViewModel : SessionSyncViewModelBase, IRoutableViewMode
         IPlannedCourseStore plannedCourseStore,
         ITuitionFeeStore tuitionFeeStore,
         ITeachingPlanStore teachingPlanStore,
+        ITeachingPlanLoaderService teachingPlanLoaderService,
         IUserInteractionService userInteractionService,
         INavigationRegionManager navigationRegionManager,
         IConnectivityService connectivityService,
@@ -64,6 +67,8 @@ public partial class HomeViewModel : SessionSyncViewModelBase, IRoutableViewMode
     {
         HostScreen = hostScreen;
         _registrationRulesService = registrationRulesService;
+        _teachingPlanLoaderService = teachingPlanLoaderService;
+        _teachingPlanStore = teachingPlanStore;
 
         _registrationInfo = userSessionService.RegistrationInfoChanged
             .ToProperty(this, nameof(RegistrationInfo), scheduler: RxSchedulers.MainThreadScheduler)
@@ -126,6 +131,8 @@ public partial class HomeViewModel : SessionSyncViewModelBase, IRoutableViewMode
 
     protected override async Task<OperationResult> ExecuteSyncTaskAsync(CancellationToken cancellationToken)
     {
+        var teachingPlanTask = LoadTeachingPlanIfMissingAsync(cancellationToken);
+
         // lấy registration info trước mới có context học kỳ - năm
         var rulesTask = _registrationRulesService.RefreshRegistrationAsync(cancellationToken);
         var plannedTask = LoadPlannedCoursesCommand.Execute().ToTask(cancellationToken);
@@ -135,7 +142,18 @@ public partial class HomeViewModel : SessionSyncViewModelBase, IRoutableViewMode
 
         var tuitionResult = await LoadTuitionFeeCommand.Execute().ToTask(cancellationToken);
 
+        await teachingPlanTask;
+
         return OperationResult.Combine(plannedTask.Result, tuitionResult);
+    }
+
+    // Phiên khôi phục bỏ qua màn hình đăng nhập, nơi vốn nạp kế hoạch giảng dạy
+    private async Task LoadTeachingPlanIfMissingAsync(CancellationToken cancellationToken)
+    {
+        if (_teachingPlanStore.Current is not null) return;
+
+        var result = await _teachingPlanLoaderService.LoadLatestAsync(cancellationToken);
+        if (result.IsSuccess) _teachingPlanStore.Update(result.Content!);
     }
 
     private void ApplyTeachingPlanToTimeline(TeachingPlanData? teachingPlan)

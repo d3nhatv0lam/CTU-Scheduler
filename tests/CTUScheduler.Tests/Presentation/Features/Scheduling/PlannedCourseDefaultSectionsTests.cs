@@ -1,64 +1,24 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reactive.Disposables;
-using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.AppServices.Abstractions;
-using CTUScheduler.AppServices.Services.CtuSessions;
-using CTUScheduler.AppServices.Services.ScheduleService;
-using CTUScheduler.AppServices.Services.TimetableGeneratorService;
 using CTUScheduler.AppServices.Services.UserSessionService;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
-using CTUScheduler.Core.Models.Shared;
+using CTUScheduler.Presentation.Features.Scheduling.Models;
 using CTUScheduler.Presentation.Features.Scheduling.Models.Context;
-using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
-using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;
-using CTUScheduler.Presentation.Services.Factories;
-using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
-using ReactiveUI.Builder;
 using Xunit;
+using static CTUScheduler.Tests.ReactiveUiTestSetup;
 
 namespace CTUScheduler.Tests.Presentation.Features.Scheduling;
 
-public class KeepRegisteredSchedulingStrategyTests
+public class PlannedCourseDefaultSectionsTests
 {
-    static KeepRegisteredSchedulingStrategyTests()
-    {
-        try
-        {
-            RxAppBuilder.CreateReactiveUIBuilder()
-                .WithCoreServices()
-                .BuildApp();
-        }
-        catch (InvalidOperationException)
-        {
-        }
-    }
     [Fact]
-    public void StartStepIndex_MatchesExpectedWizardEntrySteps()
-    {
-        // Arrange
-        var factory = Substitute.For<IViewModelFactory>();
-        var catalog = Substitute.For<ICourseCatalogService>();
-        var store = Substitute.For<IPlannedCourseStore>();
-
-        // Act
-        var keepRegistered = new KeepRegisteredSchedulingStrategy(
-            factory, catalog, store, NullLogger<KeepRegisteredSchedulingStrategy>.Instance);
-        var quick = new QuickSchedulingStrategy(factory, catalog, store);
-
-        // Assert
-        keepRegistered.StartStepIndex.Should().Be(0);
-        quick.StartStepIndex.Should().Be(1);
-    }
-
-    [Fact]
-    public async Task CreateStepsAsync_FiltersShcvhtAndKeepsOnlyRegisteredGroupForRegisteredCourses()
+    public async Task LoadAsync_FiltersShcvhtAndKeepsOnlyRegisteredGroupForRegisteredCourses()
     {
         // Arrange
         var store = Substitute.For<IPlannedCourseStore>();
@@ -87,29 +47,25 @@ public class KeepRegisteredSchedulingStrategyTests
             ]));
 
         using var context = new SchedulingWizardContext();
-        using var disposables = new CompositeDisposable();
-        var factory = CreateStepViewModelFactory(context, catalog);
-        var strategy = new KeepRegisteredSchedulingStrategy(
-            factory, catalog, store, NullLogger<KeepRegisteredSchedulingStrategy>.Instance);
+        var loader = CreateLoader(catalog, store);
 
         // Act
-        var steps = await strategy.CreateStepsAsync(context, disposables);
+        await loader.LoadAsync(context);
 
         // Assert
-        steps.Should().HaveCount(2);
         fetchedCodes.Should().BeEquivalentTo(["CT101", "CT102"]);
         context.LoadWarnings.Should().BeEmpty();
         context.CourseBlueprints.Items.Should().HaveCount(2);
 
         var ct101Blueprint = context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT101");
-        ct101Blueprint.Sections.Should().ContainSingle().Which.Should().Be(ct101s2);
+        OnUi(() => ct101Blueprint.Sections.ToList()).Should().ContainSingle().Which.Should().Be(ct101s2);
 
         var ct102Blueprint = context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT102");
-        ct102Blueprint.Sections.Should().BeEquivalentTo([ct102s1, ct102s2]);
+        OnUi(() => ct102Blueprint.Sections.ToList()).Should().BeEquivalentTo([ct102s2], "nhóm hết chỗ mặc định không được xếp");
     }
 
     [Fact]
-    public async Task CreateStepsAsync_WhenRegisteredGroupsNotFound_FallsBackAndAddsSingleAggregatedWarning()
+    public async Task LoadAsync_WhenRegisteredGroupsNotFound_FallsBackAndAddsSingleAggregatedWarning()
     {
         // Arrange
         var store = Substitute.For<IPlannedCourseStore>();
@@ -134,25 +90,22 @@ public class KeepRegisteredSchedulingStrategyTests
             ]));
 
         using var context = new SchedulingWizardContext();
-        using var disposables = new CompositeDisposable();
-        var factory = CreateStepViewModelFactory(context, catalog);
-        var strategy = new KeepRegisteredSchedulingStrategy(
-            factory, catalog, store, NullLogger<KeepRegisteredSchedulingStrategy>.Instance);
+        var loader = CreateLoader(catalog, store);
 
         // Act
-        await strategy.CreateStepsAsync(context, disposables);
+        await loader.LoadAsync(context);
 
         // Assert
         context.LoadWarnings.Should().ContainSingle()
             .Which.Should().Contain("CT101").And.Contain("CT102");
-        context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT101")
-            .Sections.Should().BeEquivalentTo(ct101Sections);
-        context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT102")
-            .Sections.Should().BeEquivalentTo(ct102Sections);
+        OnUi(() => context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT101").Sections.ToList())
+            .Should().BeEquivalentTo(ct101Sections);
+        OnUi(() => context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT102").Sections.ToList())
+            .Should().BeEquivalentTo(ct102Sections);
     }
 
     [Fact]
-    public async Task CreateStepsAsync_WhenDuplicateCodesAndEmptySectionsExist_PrefersRegisteredAndSkipsEmpty()
+    public async Task LoadAsync_WhenDuplicateCodesAndEmptySectionsExist_PrefersRegisteredAndSkipsEmpty()
     {
         // Arrange
         var store = Substitute.For<IPlannedCourseStore>();
@@ -178,22 +131,20 @@ public class KeepRegisteredSchedulingStrategyTests
             ]));
 
         using var context = new SchedulingWizardContext();
-        using var disposables = new CompositeDisposable();
-        var factory = CreateStepViewModelFactory(context, catalog);
-        var strategy = new KeepRegisteredSchedulingStrategy(
-            factory, catalog, store, NullLogger<KeepRegisteredSchedulingStrategy>.Instance);
+        var loader = CreateLoader(catalog, store);
 
         // Act
-        await strategy.CreateStepsAsync(context, disposables);
+        await loader.LoadAsync(context);
 
         // Assert
         context.CourseBlueprints.Items.Should().ContainSingle();
+        context.LoadWarnings.Should().ContainSingle().Which.Should().Contain("CT200");
         context.CourseBlueprints.Items[0].CoreCourse.Code.Should().Be("CT101");
-        context.CourseBlueprints.Items[0].Sections.Should().ContainSingle().Which.Should().Be(ct101s2);
+        OnUi(() => context.CourseBlueprints.Items[0].Sections.ToList()).Should().ContainSingle().Which.Should().Be(ct101s2);
     }
 
     [Fact]
-    public async Task QuickSchedulingStrategy_ReadsFreshPlannedCoursesAfterStoreUpdate()
+    public async Task LoadAsync_ReadsFreshPlannedCoursesAfterStoreUpdate()
     {
         // Arrange
         var store = Substitute.For<IPlannedCourseStore>();
@@ -210,51 +161,21 @@ public class KeepRegisteredSchedulingStrategyTests
             .Returns(ToAsyncEnumerable([CreateCourse("CT300", ct300Sections)]));
 
         using var context = new SchedulingWizardContext();
-        using var disposables = new CompositeDisposable();
-        var factory = CreateStepViewModelFactory(context, catalog);
-        var quickStrategy = new QuickSchedulingStrategy(factory, catalog, store);
+        var loader = CreateLoader(catalog, store);
 
-        // Simulate store update AFTER strategy construction (e.g., Refresh button on SelectionView)
+        // Simulate store update AFTER loader construction
         store.Current.Returns([CreatePlanned("CT300", "01", isRegistered: false)]);
 
         // Act
-        await quickStrategy.CreateStepsAsync(context, disposables);
+        await loader.LoadAsync(context);
 
         // Assert
         context.CourseBlueprints.Items.Should().ContainSingle()
             .Which.CoreCourse.Code.Should().Be("CT300");
     }
 
-    private static IViewModelFactory CreateStepViewModelFactory(
-        SchedulingWizardContext context,
-        ICourseCatalogService catalogService)
-    {
-        var userInteraction = Substitute.For<IUserInteractionService>();
-        var profileQuery = Substitute.For<IProfileQueryService>();
-        profileQuery.ProfileUsageState.Returns(Observable.Return(new ProfileUsageState(0, 5)));
-
-        var factory = Substitute.For<IViewModelFactory>();
-        factory.Create(typeof(FindCourseViewModel), context)
-            .Returns(_ => new FindCourseViewModel(
-                context,
-                catalogService,
-                userInteraction,
-                NullLogger<FindCourseViewModel>.Instance));
-
-        factory.Create(typeof(TimetableSchedulerViewModel), context)
-            .Returns(_ => new TimetableSchedulerViewModel(
-                context,
-                Substitute.For<IScheduleRegistrationService>(),
-                Substitute.For<ITimetableGeneratorService>(),
-                Substitute.For<IUserSessionService>(),
-                Substitute.For<ICtuSessionAccessor>(),
-                userInteraction,
-                profileQuery,
-                factory,
-                NullLoggerFactory.Instance));
-
-        return factory;
-    }
+    private static PlannedCourseLoader CreateLoader(ICourseCatalogService catalog, IPlannedCourseStore store) =>
+        new(catalog, Substitute.For<ICourseRegistrationService>(), store, NullLogger<PlannedCourseLoader>.Instance);
 
     private static async IAsyncEnumerable<Course> ToAsyncEnumerable(IEnumerable<Course> courses)
     {

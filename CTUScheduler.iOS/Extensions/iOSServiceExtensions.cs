@@ -11,6 +11,7 @@ public static class iOSServiceExtensions
     {
         services.AddSingleton<IExternalLauncherService, iOSExternalLauncherService>();
         services.AddSingleton<IFileExportService, iOSFileExportService>();
+        services.AddSingleton<ISecureStorage, iOSSecureStorage>();
 
         return services;
     }

@@ -6,6 +6,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using CTUScheduler.Presentation.Features.Scheduling.Models;
+using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Components;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;
 using CTUScheduler.Presentation.Shared.Behaviors;
 using ReactiveUI;
@@ -57,10 +58,11 @@ public partial class TimetableSchedulerView : ReactiveUserControl<TimetableSched
 
             this.WhenAnyValue(x => x.ViewModel)
                 .Select(vm => vm is null
-                    ? Observable.Return((false, 0))
+                    ? Observable.Return((false, 0, string.Empty))
                     : vm.WhenAnyValue(
                         v => v.HasNoResults,
-                        v => v.PaginationTimeTableViewModel.TotalPages))
+                        v => v.PaginationTimeTableViewModel.TotalPages,
+                        v => v.CoursesSummary))
                 .Switch()
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(state =>
@@ -114,10 +116,18 @@ public partial class TimetableSchedulerView : ReactiveUserControl<TimetableSched
 
     private void UpdateContentVisibility()
     {
-        GeneratingOverlay.IsVisible = _isGenerating;
-        EmptyResultsPanel.IsVisible = !_isGenerating && _hasNoResults;
-        ResultsScrollViewer.IsVisible = !_isGenerating && !_hasNoResults && _totalPages > 0;
-        InitialReadyPanel.IsVisible = !_isGenerating && !_hasNoResults && _totalPages == 0;
+        bool hasTimetables = !_hasNoResults && _totalPages > 0;
+        bool hasCourses = ViewModel?.SchedulingCourseCoordinatorVM.SchedulingCourses.Count > 0;
+        bool isReady = !_isGenerating && !hasTimetables && (!_hasNoResults || !hasCourses);
+
+        GeneratingOverlay.IsVisible = _isGenerating && !hasTimetables;
+        RegeneratingBar.IsVisible = _isGenerating && hasTimetables;
+        ResultsScrollViewer.IsVisible = hasTimetables;
+        EmptyResultsPanel.IsVisible = !_isGenerating && _hasNoResults && hasCourses;
+        InitialReadyPanel.IsVisible = isReady;
+        ReadyTitle.Text = hasCourses ? "Chưa có lịch nào" : "Chưa có môn nào để xếp";
+        ReadyAddCourseButton.IsVisible = !hasCourses;
+        ReadyGenerateButton.IsVisible = hasCourses;
     }
 
     private void OnOpenPresetSheetClick(object? sender, RoutedEventArgs e)
@@ -140,9 +150,65 @@ public partial class TimetableSchedulerView : ReactiveUserControl<TimetableSched
         AvoidanceSheet.Open();
     }
 
-    private void OnOpenCoursesConfigSheetClick(object? sender, RoutedEventArgs e)
+    private void OnOpenCoursesSheetClick(object? sender, RoutedEventArgs e)
     {
-        CoursesConfigSheet.Open();
+        CoursesSheet.Open();
+    }
+
+    private void OnOpenCourseClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: SchedulingCourseViewModel course })
+            OpenSections(course);
+    }
+
+    private void OnEditNoResultsCourseClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.NoResultsCourse is { } course)
+            OpenSections(course);
+    }
+
+    private void OpenSections(SchedulingCourseViewModel course)
+    {
+        SectionsSheet.Title = $"{course.Item.Code} - {course.Item.Name_VN}";
+        SectionsSheet.SheetDataContext = course;
+        SectionsSheet.Open();
+    }
+
+    private void OnReplacementSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (sender is Control { DataContext: SchedulingCourseViewModel course } &&
+            e.AddedItems is [SchedulingCourseViewModel replacement])
+        {
+            course.SelectedReplacement = replacement;
+        }
+    }
+
+    private void OnRemoveCourseClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: SchedulingCourseViewModel course })
+            return;
+
+        SectionsSheet.Close();
+        ViewModel?.RemoveCourseCommand.Execute(course).Subscribe();
+    }
+
+    private void OnFinishEditingClick(object? sender, RoutedEventArgs e)
+    {
+        SectionsSheet.Close();
+        CoursesSheet.Close();
+    }
+
+    private void OnAddCourseClick(object? sender, RoutedEventArgs e)
+    {
+        ViewModel?.AddCourseCommand.Execute().Subscribe();
+        CoursesSheet.Close();
+    }
+
+    // Đang sửa thì chưa xếp lại, đóng hết bảng mới xếp một lần
+    private void OnEditingSheetChanged(object? sender, EventArgs e)
+    {
+        if (ViewModel is not null)
+            ViewModel.IsEditingCourses = CoursesSheet.IsOpen || SectionsSheet.IsOpen;
     }
 
     private void OnAvoidanceApplyRequested(object? sender, EventArgs e)

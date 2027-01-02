@@ -78,8 +78,9 @@ public abstract partial class SessionSyncViewModelBase : ViewModelBase, IActivat
                         onSuccess: OnSyncSuccess,
                         onFailure: (errors, reason) =>
                         {
-                            if (reason == OperationFailureReason.Unauthorized ||
-                                errors.Any(e => e.Code.Contains("Auth") || e.Code.Contains("Session")))
+                            if ((reason == OperationFailureReason.Unauthorized ||
+                                 errors.Any(e => e.Code.Contains("Auth") || e.Code.Contains("Session"))) &&
+                                RequiresLogin)
                             {
                                 NavigationRegionManager.NavigateAndResetTo<LoginViewModel>(RegionIds.Root);
                             }
@@ -102,6 +103,9 @@ public abstract partial class SessionSyncViewModelBase : ViewModelBase, IActivat
     }
 
     protected abstract Task<OperationResult> ExecuteSyncTaskAsync(CancellationToken cancellationToken);
+
+    /// <summary>Lỗi xác thực có buộc rời về màn hình đăng nhập hay không.</summary>
+    protected virtual bool RequiresLogin => true;
 
     protected virtual void OnSyncStarted()
     {

@@ -8,8 +8,6 @@
     d:DesignWidth="412"
     d:DesignHeight="915"
     xmlns:rxui="http://reactiveui.net"
-    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-    xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
     xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
     xmlns:shellVms="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;assembly=CTUScheduler"
     x:DataType="shellVms:SchedulingDialogViewModel"
@@ -39,27 +37,9 @@
             <sharedBehaviors:WindowSizeClassBehavior />
         </Interaction.Behaviors>
 
-        <Grid RowDefinitions="Auto, *">
-            <controls:AdaptiveTopBar Grid.Row="0"
-                                     Title="Tạo thời khóa biểu"
-                                     Subtitle="Chọn phương thức lập lịch"
-                                     IsVisible="{Binding IsSelectionMode, Mode=OneWay}">
-                <controls:AdaptiveTopBar.TrailingContent>
-                    <Button Classes="touch-icon-btn"
-                            Command="{Binding CloseDialogCommand}"
-                            AutomationProperties.Name="Đóng hộp thoại lập lịch">
-                        <materialIcons:MaterialIcon Kind="Close"
-                                                    Width="22"
-                                                    Height="22" />
-                    </Button>
-                </controls:AdaptiveTopBar.TrailingContent>
-            </controls:AdaptiveTopBar>
-
-            <rxui:RoutedViewHost Grid.Row="1"
-                                 x:Name="DialogRoutedViewHost"
-                                 Router="{Binding Router, Mode=OneWay}"
-                                 HorizontalContentAlignment="Stretch"
-                                 VerticalContentAlignment="Stretch" />
-        </Grid>
+        <rxui:RoutedViewHost x:Name="DialogRoutedViewHost"
+                             Router="{Binding Router, Mode=OneWay}"
+                             HorizontalContentAlignment="Stretch"
+                             VerticalContentAlignment="Stretch" />
     </Border>
 </rxui:ReactiveUserControl>

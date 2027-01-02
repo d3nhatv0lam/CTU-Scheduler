@@ -131,7 +131,7 @@
                     <TextBlock Grid.Row="0"
                                Classes="Title"
                                MaxHeight="80"
-                               Text="Tạo thời khóa biểu thủ công"
+                               Text="Thêm môn"
                                HorizontalAlignment="Left"
                                Margin="10 10 0 10"
                                TextWrapping="WrapWithOverflow" />

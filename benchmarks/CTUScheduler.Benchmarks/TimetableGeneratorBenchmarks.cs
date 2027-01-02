@@ -45,6 +45,6 @@ public class TimetableGeneratorBenchmarks
     {
         var sets = _cachedSets[CourseCount];
         var results = await _service.Generate(sets, _options).FirstAsync();
-        return results.Count;
+        return results.Timetables.Count;
     }
 }

@@ -10,6 +10,7 @@
     xmlns:rxui="http://reactiveui.net"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:controls="clr-namespace:CTUScheduler.Mobile.UI.Controls"
+    xmlns:local="clr-namespace:CTUScheduler.Mobile.UI.Views.Features.Scheduling"
     xmlns:sharedBehaviors="clr-namespace:CTUScheduler.Presentation.Shared.Behaviors;assembly=CTUScheduler"
     xmlns:shellVms="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;assembly=CTUScheduler"
     x:DataType="shellVms:SchedulingWizardViewModel"
@@ -18,15 +19,14 @@
     VerticalAlignment="Stretch"
     x:Class="CTUScheduler.Mobile.UI.Views.Features.Scheduling.Shells.SchedulingWizardView">
 
-    <Grid RowDefinitions="Auto, Auto, *, Auto"
+    <Grid RowDefinitions="Auto, *, Auto"
           Background="{DynamicResource BaseBackgroundColor}">
         <controls:AdaptiveTopBar x:Name="WizardTopBar"
                                  Grid.Row="0"
                                  Title="Lập thời khóa biểu"
-                                 Subtitle="Đang khởi tạo..."
-                                 ShowBackButton="True"
+                                 ShowBackButton="{Binding IsAddingCourses, Mode=OneWay}"
                                  BackCommand="{Binding NavigateBackCommand}"
-                                 BackAutomationName="Quay lại bước trước">
+                                 BackAutomationName="Quay lại">
             <controls:AdaptiveTopBar.TrailingContent>
                 <Button Classes="touch-icon-btn"
                         Click="OnCloseWizardClick"
@@ -38,48 +38,46 @@
             </controls:AdaptiveTopBar.TrailingContent>
         </controls:AdaptiveTopBar>
 
-        <ProgressBar x:Name="StepProgressBar"
-                     Grid.Row="1"
-                     Height="3"
-                     Minimum="0"
-                     Maximum="2"
-                     Value="1"
-                     CornerRadius="0"
-                     Foreground="{DynamicResource PrimaryBrush}"
-                     Background="{DynamicResource DividerHairlineBrush}" />
-
-        <Panel Grid.Row="2">
+        <Panel Grid.Row="1">
             <rxui:ViewModelViewHost x:Name="WizardStepHost"
                                     ViewModel="{Binding CurrentWizardStep, Mode=OneWay}"
                                     HorizontalContentAlignment="Stretch"
                                     VerticalContentAlignment="Stretch" />
 
-            <Border x:Name="LoadingOverlay"
-                    Background="{DynamicResource BaseBackgroundColor}"
-                    IsVisible="False"
+            <Border Background="{DynamicResource BaseBackgroundColor}"
+                    IsVisible="{Binding IsLoading^, FallbackValue=False}"
                     Padding="24">
                 <StackPanel VerticalAlignment="Center"
                             HorizontalAlignment="Center"
                             Spacing="14"
                             MaxWidth="320">
-                    <ProgressBar IsIndeterminate="True"
+                    <ProgressBar IsIndeterminate="{Binding Context.TotalCourseCount, Mode=OneWay, Converter={x:Static local:SchedulingConverters.IntIsZero}}"
+                                 Minimum="0"
+                                 Maximum="{Binding Context.TotalCourseCount, Mode=OneWay}"
+                                 Value="{Binding Context.LoadedCourseCount, Mode=OneWay}"
                                  Height="4"
                                  CornerRadius="2"
                                  Foreground="{DynamicResource PrimaryBrush}" />
-                    <TextBlock Text="Đang tải dữ liệu học phần..."
+                    <TextBlock Text="Đang tải nhóm học phần"
                                Classes="mobile-title"
                                TextAlignment="Center"
                                HorizontalAlignment="Center" />
-                    <TextBlock Text="Hệ thống đang tổng hợp các nhóm lớp theo kế hoạch học tập của bạn."
-                               Classes="mobile-subtitle"
+                    <TextBlock Classes="mobile-subtitle"
                                TextAlignment="Center"
-                               HorizontalAlignment="Center" />
+                               HorizontalAlignment="Center"
+                               IsVisible="{Binding Context.TotalCourseCount, Mode=OneWay, Converter={x:Static local:SchedulingConverters.IntIsPositive}}">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="Đã xong {0}/{1} môn. Lịch sẽ hiện ngay khi tải đủ.">
+                                <Binding Path="Context.LoadedCourseCount" Mode="OneWay" />
+                                <Binding Path="Context.TotalCourseCount" Mode="OneWay" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
                 </StackPanel>
             </Border>
 
-            <Border x:Name="StepsErrorPanel"
-                    Background="{DynamicResource BaseBackgroundColor}"
-                    IsVisible="False"
+            <Border Background="{DynamicResource BaseBackgroundColor}"
+                    IsVisible="{Binding HasLoadFailed, Mode=OneWay}"
                     Padding="24">
                 <StackPanel VerticalAlignment="Center"
                             HorizontalAlignment="Center"
@@ -97,25 +95,32 @@
                                                     HorizontalAlignment="Center"
                                                     VerticalAlignment="Center" />
                     </Border>
-                    <TextBlock Text="Không thể tải các bước lập lịch"
+                    <TextBlock Text="Không tải được kế hoạch học tập"
                                Classes="mobile-title"
                                TextAlignment="Center"
                                HorizontalAlignment="Center" />
-                    <TextBlock Text="Vui lòng kiểm tra kết nối mạng và thử tải lại dữ liệu."
+                    <TextBlock Text="Kiểm tra kết nối mạng rồi thử lại, hoặc tự tìm môn để xếp."
                                Classes="mobile-subtitle"
                                TextAlignment="Center"
                                HorizontalAlignment="Center" />
                     <Button Classes="mobile-primary-btn"
-                            Command="{Binding LoadStepsCommand}"
+                            Command="{Binding LoadCommand}"
                             HorizontalAlignment="Center"
                             MinWidth="140">
                         <TextBlock Text="Thử lại" TextWrapping="Wrap" />
+                    </Button>
+                    <Button Classes="mobile-secondary-btn"
+                            Command="{Binding AddManuallyCommand}"
+                            HorizontalAlignment="Center"
+                            MinWidth="140">
+                        <TextBlock Text="Tự thêm môn" TextWrapping="Wrap" />
                     </Button>
                 </StackPanel>
             </Border>
         </Panel>
 
-        <Border Grid.Row="3"
+        <Border Grid.Row="2"
+                IsVisible="{Binding IsReady, Mode=OneWay}"
                 Background="{DynamicResource SurfacePrimaryBrush}"
                 BorderBrush="{DynamicResource DividerHairlineBrush}"
                 BorderThickness="0,0.75,0,0"
@@ -126,39 +131,13 @@
                                                          ApplyLeft="True"
                                                          ApplyRight="True" />
             </Interaction.Behaviors>
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
-                <Button Grid.Column="0"
-                        Classes="mobile-secondary-btn"
-                        HorizontalAlignment="Stretch"
-                        Command="{Binding NavigateBackCommand}">
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="6"
-                                HorizontalAlignment="Center">
-                        <materialIcons:MaterialIcon Kind="ArrowLeft"
-                                                    Width="18"
-                                                    Height="18" />
-                        <TextBlock Text="{Binding BtnBackContent, Mode=OneWay}"
-                                   TextWrapping="Wrap"
-                                   VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-
-                <Button Grid.Column="1"
-                        Classes="mobile-primary-btn"
-                        HorizontalAlignment="Stretch"
-                        Command="{Binding NavigateNextCommand}">
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="6"
-                                HorizontalAlignment="Center">
-                        <TextBlock Text="{Binding BtnNextContent, Mode=OneWay}"
-                                   TextWrapping="Wrap"
-                                   VerticalAlignment="Center" />
-                        <materialIcons:MaterialIcon Kind="ArrowRight"
-                                                    Width="18"
-                                                    Height="18" />
-                    </StackPanel>
-                </Button>
-            </Grid>
+            <Button Classes="mobile-primary-btn"
+                    HorizontalAlignment="Stretch"
+                    Command="{Binding NavigateNextCommand}">
+                <TextBlock Text="{Binding BtnNextContent, Mode=OneWay}"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+            </Button>
         </Border>
     </Grid>
 </rxui:ReactiveUserControl>

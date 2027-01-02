@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading;
+using CTUScheduler.AppServices.Services.TimetableGeneratorService.Models;
 using CTUScheduler.Core.Algorithms;
 using CTUScheduler.Core.Algorithms.Pruning;
 using CTUScheduler.Core.Extensions;
@@ -23,7 +24,7 @@ public class TimetableGeneratorService : ITimetableGeneratorService
         _logger = logger;
     }
 
-    public IObservable<IReadOnlyList<RawTimetableData>> Generate(IEnumerable<IReadOnlyList<SectionChoice>> sets,
+    public IObservable<TimetableGenerationResult> Generate(IEnumerable<IReadOnlyList<SectionChoice>> sets,
         ScheduleGenerationOptions? options = null)
     {
         var opts = options ?? new ScheduleGenerationOptions();
@@ -34,7 +35,7 @@ public class TimetableGeneratorService : ITimetableGeneratorService
         _logger.LogInformation("Bắt đầu tạo lịch. MaxResults: {Max}, Timeout: {Timeout}",
             opts.MaxResults, opts.Timeout);
 
-        return Observable.Create<IReadOnlyList<RawTimetableData>>(observer =>
+        return Observable.Create<TimetableGenerationResult>(observer =>
         {
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(opts.CancellationToken);
             if (opts.Timeout.HasValue) linkedCts.CancelAfter(opts.Timeout.Value);
@@ -78,23 +79,15 @@ public class TimetableGeneratorService : ITimetableGeneratorService
                     queue.Enqueue(rawTimetable, rawTimetable.Score);
                 }
 
-                if (!token.IsCancellationRequested)
-                {
-                    _logger.LogInformation(
-                        "Hoàn tất tạo lịch. Tổng số kết quả tìm thấy: {Count}, giữ lại {QueueCount} kết quả tốt nhất",
-                        count,
-                        queue.Count);
-
-                    observer.OnNext(queue.ToReverseOrderList());
-                    observer.OnCompleted();
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                _logger.LogWarning(
-                    "Tiến trình tạo lịch bị hủy bỏ (Timeout hoặc yêu cầu từ người dùng). Đưa ra {Count} kết quả đã tìm thấy",
+                // CartesianProduct kết thúc êm khi bị dừng chứ không ném exception
+                bool isPartial = token.IsCancellationRequested;
+                _logger.LogInformation(
+                    "Kết thúc tạo lịch. Dừng sớm: {IsPartial}, tìm thấy: {Count}, giữ lại {QueueCount} kết quả tốt nhất",
+                    isPartial,
+                    count,
                     queue.Count);
-                observer.OnNext(queue.ToReverseOrderList());
+
+                observer.OnNext(new TimetableGenerationResult(queue.ToReverseOrderList(), isPartial));
                 observer.OnCompleted();
             }
             catch (Exception ex)

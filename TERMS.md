@@ -32,6 +32,7 @@ CTU Scheduler **không phải** sản phẩm chính thức của Đại học C�
 | Tên đăng nhập MyCTU | Chỉ khi người dùng bật tùy chọn "Ghi nhớ tên đăng nhập" |
 | Danh sách môn học & hồ sơ lịch học | Chỉ khi người dùng bật tính năng Tự động lưu |
 | Cài đặt giao diện | Luôn lưu để duy trì trải nghiệm nhất quán |
+| Phiên đăng nhập (đã mã hóa) | Chỉ trên điện thoại, xóa khi đăng xuất |
 
 **3.4** Ứng dụng có thể tự động gia hạn phiên đăng nhập trong nền khi phiên sắp hết hạn, nhằm tránh gián đoạn trong quá trình sử dụng. Quá trình này không sử dụng lại mật khẩu và không yêu cầu thao tác từ người dùng.
 

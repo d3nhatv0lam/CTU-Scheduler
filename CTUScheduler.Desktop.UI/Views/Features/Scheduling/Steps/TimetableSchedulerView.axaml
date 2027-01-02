@@ -16,6 +16,7 @@
     xmlns:timetableModel="clr-namespace:CTUScheduler.Presentation.Shared.Models;assembly=CTUScheduler"
     xmlns:paginationViews="clr-namespace:CTUScheduler.Desktop.UI.Views.Features.Pagination"
     xmlns:schedulingModels="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.Models;assembly=CTUScheduler"
+    xmlns:sharedControls="clr-namespace:CTUScheduler.Presentation.Shared.Controls;assembly=CTUScheduler"
     xmlns:components="clr-namespace:CTUScheduler.Desktop.UI.Views.Features.Scheduling.Components"
     x:Class="CTUScheduler.Desktop.UI.Views.Features.Scheduling.Steps.TimetableSchedulerView">
 
@@ -39,14 +40,7 @@
             <Setter Property="TextAlignment" Value="DetectFromContent" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiLight" />
-            <Setter Property="Foreground" Value="{DynamicResource DisableColor}" />
-        </Style>
-
-        <Style Selector="Border.Card">
-            <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Padding" Value="12" />
-            <Setter Property="BoxShadow" Value="0 4 15 0 #0D000000" />
+            <Setter Property="Foreground" Value="{DynamicResource SubTextColor}" />
         </Style>
 
         <Style Selector="Button.btnCreateSchedule">
@@ -67,49 +61,35 @@
             <Setter Property="Foreground" Value="White" />
         </Style>
 
-        <Style Selector="Border.Separator">
-            <Setter Property="Height" Value="1" />
-            <Setter Property="Background" Value="{DynamicResource BorderColor}" />
-            <Setter Property="Margin" Value="10 0" />
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8 4" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
         </Style>
-
-        <Style Selector="Border.CourseItem">
-            <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}" />
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="10 8" />
-            <Setter Property="Margin" Value="0 4" />
+        <Style Selector="Button.link.danger">
+            <Setter Property="Foreground" Value="{DynamicResource RedColor}" />
         </Style>
 
         <Style Selector="TextBlock.CourseCode">
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Foreground" Value="{DynamicResource Grey}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
-        <Style Selector="Border.CreditBadge">
-            <Setter Property="Background" Value="{DynamicResource BaseBackgroundColor}" />
-            <Setter Property="CornerRadius" Value="4" />
-            <Setter Property="Padding" Value="6 2" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="TextBlock.CreditText">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
-        </Style>
-        <Style Selector="TextBlock.GroupCount">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="{DynamicResource DisableColor}" />
-            <Setter Property="Margin" Value="0 2 0 4" />
+        <Style Selector="TextBlock.Hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource SubTextColor}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
 
-        <Style Selector="StackPanel.locked">
-            <Setter Property="IsHitTestVisible" Value="False" />
-            <Style Selector="^ RadioButton.rd-locked /template/ Ellipse#OuterEllipse">
-                <Setter Property="Fill" Value="{DynamicResource RedColor}" />
-                <Setter Property="Stroke" Value="{DynamicResource RedColor}" />
-            </Style>
+        <Style Selector="Border.Separator">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource BorderColor}" />
+            <Setter Property="Margin" Value="10 0" />
         </Style>
 
         <Style Selector="ComboBox.CourseCombo">
@@ -174,265 +154,318 @@
         <Style Selector="TextBlock.EmptyStateSubtitle">
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="{DynamicResource DisableColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource SubTextColor}" />
         </Style>
     </rxui:ReactiveUserControl.Styles>
 
-    <Grid ColumnDefinitions="0.22* 16 0.5*" Margin="10 0">
-        <Border Grid.Column="0" Padding="0 3">
-            <Border Classes="CornerBorder">
-                <Grid RowDefinitions="auto auto auto auto *" ClipToBounds="True">
-                    <TextBlock
-                        Grid.Row="0"
-                        Classes="Title"
-                        Text="Sắp xếp thời khóa biểu"
-                        HorizontalAlignment="Left"
-                        Margin="12 8 12 4"
-                        TextWrapping="WrapWithOverflow" />
+    <Grid ColumnDefinitions="0.24* 12 0.5*" Margin="10 3">
+        <!-- Môn và nhóm đang xếp -->
+        <Border Grid.Column="0" Classes="CornerBorder">
+            <Grid RowDefinitions="auto auto auto *" ClipToBounds="True">
+                <Grid Grid.Row="0" ColumnDefinitions="* auto auto" Margin="12 8 8 0">
+                    <TextBlock Classes="Title" Text="Môn đang xếp" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="link" Content="Thêm môn" Command="{Binding AddCourseCommand}" />
+                    <sharedControls:CooldownButton Grid.Column="2"
+                                                   Width="30" Height="30" CornerRadius="15" Padding="0"
+                                                   Background="Transparent"
+                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                   ToolTip.Tip="Tải lại kế hoạch học tập và số chỗ"
+                                                   AutomationProperties.Name="Tải lại kế hoạch học tập và số chỗ"
+                                                   Command="{Binding ReloadPlanCommand}">
+                        <materialIcons:MaterialIcon Kind="Refresh" Width="18" Height="18" />
+                    </sharedControls:CooldownButton>
+                </Grid>
 
-                    <Grid Grid.Row="1" Margin="12 8 12 8">
-                        <ComboBox Classes="CourseCombo"
-                                  SelectedItem="{Binding SelectedPreset}"
-                                  ItemsSource="{Binding Presets, Mode=OneWay}"
-                                  ToolTip.Tip="{Binding SelectedPreset.Description}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="schedulingModels:SchedulingPreset">
-                                    <StackPanel Orientation="Horizontal" Spacing="8"
-                                                ToolTip.Tip="{Binding Description}">
-                                        <TextBlock Text="{Binding Icon}" />
-                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                <StackPanel Grid.Row="1" Margin="12 2 12 8">
+                    <TextBlock Classes="Hint" Text="{Binding CoursesSummary}" />
+                    <TextBlock Classes="Hint"
+                               Text="{Binding Context.SeatsUpdatedAt, StringFormat=Số chỗ cập nhật lúc {0:HH:mm}}"
+                               IsVisible="{Binding Context.SeatsUpdatedAt, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <Border Grid.Row="2" Classes="Separator" />
+
+                <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="CoursesList"
+                                  Margin="4 0"
+                                  ItemsSource="{Binding SchedulingCourseCoordinatorVM.SchedulingCourses}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:SchedulingCourseViewModel">
+                                <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                    <Expander.Header>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Classes="CourseCode">
+                                                <Run Text="{Binding Item.Code, Mode=OneWay}" />
+                                                <Run Text="-" />
+                                                <Run Text="{Binding Item.Name_VN, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <TextBlock Classes="Hint" Text="{Binding Summary}" />
+                                            <TextBlock Classes="Hint"
+                                                       Text="Mọi nhóm đang xếp đều hết chỗ"
+                                                       Foreground="{DynamicResource RedColor}"
+                                                       IsVisible="{Binding HasOnlyFullSections}" />
+                                        </StackPanel>
+                                    </Expander.Header>
+
+                                    <StackPanel Spacing="6">
+                                        <ItemsControl ItemsSource="{Binding Sections}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="models:SelectableCourseSection">
+                                                    <CheckBox HorizontalAlignment="Stretch"
+                                                              HorizontalContentAlignment="Stretch"
+                                                              Margin="0 4"
+                                                              IsEnabled="{Binding IsEnabled}"
+                                                              IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                                                        <Grid ColumnDefinitions="* auto" ColumnSpacing="8">
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Item.Group, StringFormat=Nhóm {0}}"
+                                                                           FontSize="13" FontWeight="SemiBold" />
+                                                                <TextBlock Classes="Hint" Text="{Binding ScheduleText}" />
+                                                            </StackPanel>
+                                                            <TextBlock Grid.Column="1" Classes="Hint"
+                                                                       Text="{Binding SeatsText}"
+                                                                       VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </CheckBox>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <Grid ColumnDefinitions="* auto">
+                                            <CheckBox Content="Dùng làm môn thay thế"
+                                                      IsEnabled="{Binding !IsLocked}"
+                                                      IsChecked="{Binding IsMainCourse, Mode=TwoWay, Converter={x:Static BoolConverters.Not}}" />
+                                            <Button Grid.Column="1" Classes="link danger" Content="Xóa môn"
+                                                    Command="{Binding ((viewModels:TimetableSchedulerViewModel)DataContext).RemoveCourseCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=views:TimetableSchedulerView}}"
+                                                    CommandParameter="{Binding .}" />
+                                        </Grid>
+                                        <TextBlock Classes="Hint"
+                                                   Text="Đã có môn khác thay thế cho môn này nên không thể đổi vai trò."
+                                                   IsVisible="{Binding IsLocked}" />
+                                        <StackPanel Spacing="6" IsVisible="{Binding !IsMainCourse}">
+                                            <TextBlock Classes="Hint"
+                                                       Text="Lịch sẽ có môn này hoặc môn chính bạn chọn, không có cả hai. Chưa chọn thì môn này vẫn được xếp." />
+                                            <!-- Chỉ ghi khi người dùng chọn, gắn hai chiều sẽ xóa lựa chọn lúc danh sách môn chính đổi -->
+                                            <ComboBox Classes="CourseCombo"
+                                                      PlaceholderText="Thay cho môn..."
+                                                      ItemsSource="{Binding ReplacementOptions}"
+                                                      SelectedItem="{Binding SelectedReplacement, Mode=OneWay}"
+                                                      SelectionChanged="OnReplacementSelectionChanged">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:SchedulingCourseViewModel">
+                                                        <TextBlock>
+                                                            <Run Text="{Binding Item.Code, Mode=OneWay}" />
+                                                            <Run Text="-" />
+                                                            <Run Text="{Binding Item.Name_VN, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
                                     </StackPanel>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
 
-                        <TextBlock Text="Tiêu chí ưu tiên"
-                                   FontSize="11"
-                                   FontWeight="Bold"
-                                   Background="{DynamicResource SemiColorBackground1}"
-                                   Padding="4 0"
-                                   Margin="10 -7 0 0"
-                                   VerticalAlignment="Top"
-                                   HorizontalAlignment="Left"
-                                   Foreground="{DynamicResource PrimaryBrush}" />
+        <!-- Lịch gợi ý -->
+        <Border Grid.Column="2" Classes="CornerBorder">
+            <Grid RowDefinitions="auto auto auto auto *">
+                <Grid Grid.Row="0" ColumnDefinitions="auto * 172 172" ColumnSpacing="8" Margin="12 8">
+                    <TextBlock Classes="Title" Text="Lịch gợi ý" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="SubTitle" Margin="4 0 0 0" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="Đã chọn {0}/{1}">
+                                <Binding Path="PaginationTimeTableViewModel.SelectedItemCount" Mode="OneWay" />
+                                <Binding Path="PaginationTimeTableViewModel.MaxItemCanSelect" Mode="OneWay" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <ComboBox Grid.Column="2" Classes="CourseCombo"
+                              Height="38"
+                              SelectedItem="{Binding SelectedPreset}"
+                              ItemsSource="{Binding Presets, Mode=OneWay}"
+                              ToolTip.Tip="{Binding SelectedPreset.Description}"
+                              AutomationProperties.Name="Tiêu chí ưu tiên">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="schedulingModels:SchedulingPreset">
+                                <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding Description}">
+                                    <TextBlock Text="{Binding Icon}" />
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <components:AvoidanceFilterView Grid.Column="3" VerticalAlignment="Center"
+                                                    DataContext="{Binding AvoidanceFilterVM}" />
+                </Grid>
+
+                <Border Grid.Row="1" Classes="Separator" />
+
+                <Border Grid.Row="2"
+                        Margin="12 8 12 0" Padding="12 6" CornerRadius="8"
+                        Background="{DynamicResource DangerSurfaceBrush}"
+                        IsVisible="{Binding MissingCoursesMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Grid ColumnDefinitions="* auto" ColumnSpacing="8">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding MissingCoursesMessage}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource RedColor}" />
+                            <TextBlock Classes="Hint" Text="Lịch bên dưới đang thiếu môn này." />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="link" Content="Tải lại" VerticalAlignment="Center"
+                                Command="{Binding RetryMissingCoursesCommand}" />
                     </Grid>
+                </Border>
 
-                    <!-- Tránh học ngày / buổi -->
-                    <components:AvoidanceFilterView
-                        Grid.Row="2"
-                        Margin="12 0 12 4"
-                        DataContext="{Binding AvoidanceFilterVM}" />
+                <Panel Grid.Row="3">
+                    <Grid ColumnDefinitions="auto * auto" ColumnSpacing="12" Margin="12 8 12 0"
+                          IsVisible="{Binding IsGeneratingSlowly}">
+                        <TextBlock Text="Đang xếp lịch..." VerticalAlignment="Center" />
+                        <ProgressBar Grid.Column="1" IsIndeterminate="True" Height="4" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource PrimaryBrush}" />
+                        <Button Grid.Column="2" Content="Dừng và xem kết quả"
+                                Command="{Binding CancelGenerationCommand}" />
+                    </Grid>
+                    <TextBlock Margin="12 8 12 0" TextWrapping="Wrap"
+                               Text="{Binding StatusMessage}"
+                               IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </Panel>
 
-                    <Border Grid.Row="3" Classes="Separator" />
-
-                    <Border Grid.Row="4"
-                            Padding="8 4"
-                            ClipToBounds="True">
-                        <ScrollViewer
-                            HorizontalScrollBarVisibility="Disabled"
-                            VerticalScrollBarVisibility="Auto">
-                            <ItemsRepeater
-                                ItemsSource="{Binding SchedulingCourseCoordinatorVM.SchedulingCourses}">
+                <Panel Grid.Row="4" Margin="8">
+                    <ScrollViewer IsVisible="{Binding !HasNoResults}">
+                            <ItemsRepeater ClipToBounds="False"
+                                           ItemsSource="{Binding PaginationTimeTableViewModel.PagedData}">
+                                <ItemsRepeater.Layout>
+                                    <UniformGridLayout
+                                        Orientation="Horizontal"
+                                        ItemsJustification="SpaceEvenly"
+                                        MinRowSpacing="30"
+                                        MinColumnSpacing="30">
+                                    </UniformGridLayout>
+                                </ItemsRepeater.Layout>
 
                                 <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type models:SchedulingCourseViewModel}">
-                                        <Border Classes="CourseItem">
-                                            <StackPanel Spacing="2">
-                                                <Grid ColumnDefinitions="* auto">
-                                                    <TextBlock Grid.Column="0" Classes="CourseCode"
-                                                               TextTrimming="CharacterEllipsis">
-                                                        <Run Text="{Binding Item.Code, Mode=OneTime}" />
-                                                        <Run Text="-" />
-                                                        <Run Text="{Binding Item.Name_VN, Mode=OneTime}" />
-                                                    </TextBlock>
-                                                    <Border Grid.Column="1" Classes="CreditBadge" Margin="6 0 0 0">
-                                                        <TextBlock Classes="CreditText"
-                                                                   Text="{Binding Item.Credits, Mode=OneTime, StringFormat={}{0} TC}" />
+                                    <DataTemplate x:DataType="timetableModel:SelectableTimetableLayout">
+                                        <Border Classes="TimetableCard">
+                                            <Grid
+                                                RowDefinitions="auto auto auto auto *">
+                                                <!-- Checkbox/Select & Warning Icon -->
+                                                <Grid Grid.Row="0" ColumnDefinitions="* Auto">
+                                                    <CheckBox Grid.Column="0"
+                                                              IsEnabled="{Binding IsEnabled}"
+                                                              IsChecked="{Binding IsSelected}"
+                                                              Content="Chọn" />
+                                                    <Border Grid.Column="1"
+                                                            Width="22" Height="22"
+                                                            CornerRadius="11"
+                                                            Background="{DynamicResource SemiColorWarningLight}"
+                                                            IsVisible="{Binding Item.HasFullSections}"
+                                                            ToolTip.Tip="{Binding Item.FullSectionsWarningText}"
+                                                            Cursor="Help"
+                                                            VerticalAlignment="Center">
+                                                        <materialIcons:MaterialIcon Kind="AlertCircle"
+                                                                                    Width="15" Height="15"
+                                                                                    Foreground="{DynamicResource SemiColorWarning}"
+                                                                                    HorizontalAlignment="Center"
+                                                                                    VerticalAlignment="Center" />
                                                     </Border>
                                                 </Grid>
+                                                <TextBlock Grid.Row="1"
+                                                           FontSize="12"
+                                                           Text="{Binding Item.SubjectsCount, StringFormat=Số môn học: {0}}" />
+                                                <TextBlock Grid.Row="2"
+                                                           FontSize="12"
+                                                           Text="{Binding Item.TotalCredits,StringFormat=Số tín chỉ: {0}}" />
+                                                <TextBlock Grid.Row="3"
+                                                           Classes="ScoreText"
+                                                           Text="{Binding Item.TotalScore, StringFormat=Điểm đánh giá: {0:F2}}" />
 
-                                                <TextBlock Classes="GroupCount"
-                                                           Text="{Binding Item.Sections.Count, Mode=OneTime, StringFormat=Số lượng nhóm đã chọn: {0}}" />
+                                                <Grid Grid.Row="4">
+                                                    <Border>
+                                                        <Viewbox Stretch="Uniform">
+                                                            <Image Source="{Binding Item.PreviewImage}"
+                                                                   Width="600"
+                                                                   Height="375"
+                                                                   RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                        </Viewbox>
+                                                    </Border>
 
-                                                <StackPanel
-                                                    Classes.locked="{Binding IsLocked}"
-                                                    Orientation="Horizontal"
-                                                    Spacing="4">
-                                                    <RadioButton
-                                                        Classes="rd-locked"
-                                                        IsChecked="{Binding IsMainCourse}"
-                                                        Content="Môn chính" />
-                                                    <RadioButton
-                                                        IsChecked="{Binding IsMainCourse,Converter={x:Static BoolConverters.Not}}"
-                                                        Content="Môn thay thế" />
-                                                </StackPanel>
-
-                                                <Border
-                                                    Classes="height-transition"
-                                                    Classes.hidden="{Binding IsMainCourse}"
-                                                    Classes.show="{Binding !IsMainCourse}"
-                                                    Padding="0 4 0 0">
-                                                    <ComboBox Classes="CourseCombo"
-                                                              SelectedItem="{Binding SelectedReplacement}"
-                                                              ItemsSource="{Binding ReplacementOptions,Mode=OneWay}">
-                                                        <ComboBox.ItemTemplate>
-                                                            <DataTemplate
-                                                                x:DataType="{x:Type models:SchedulingCourseViewModel}">
-                                                                <TextBlock>
-                                                                    <Run
-                                                                        Text="{Binding Item.Code,Mode=OneTime}">
-                                                                    </Run>
-                                                                    <Run Text="-" />
-                                                                    <Run
-                                                                        Text="{Binding Item.Name_VN, Mode=OneTime}" />
-                                                                </TextBlock>
-                                                            </DataTemplate>
-                                                        </ComboBox.ItemTemplate>
-                                                    </ComboBox>
-                                                </Border>
-                                            </StackPanel>
+                                                    <Button Classes="ripple"
+                                                            Background="Transparent"
+                                                            HorizontalAlignment="Stretch"
+                                                            VerticalAlignment="Stretch"
+                                                            Padding="0"
+                                                            BorderThickness="0"
+                                                            Command="{Binding Path= ((viewModels:TimetableSchedulerViewModel)DataContext).ShowTimetableDetailsCommand, RelativeSource={RelativeSource  Mode=FindAncestor, AncestorType=views:TimetableSchedulerView}}"
+                                                            CommandParameter="{Binding .}">
+                                                    </Button>
+                                                </Grid>
+                                            </Grid>
                                         </Border>
                                     </DataTemplate>
                                 </ItemsRepeater.ItemTemplate>
                             </ItemsRepeater>
-                        </ScrollViewer>
-                    </Border>
-                </Grid>
-            </Border>
-        </Border>
+                    </ScrollViewer>
+                    <paginationViews:PaginationView
+                        IsVisible="{Binding TotalPages}"
+                        DataContext="{Binding PaginationTimeTableViewModel}"
+                        Classes="pagination" />
 
-        <Border Grid.Column="2" Padding="0 3">
-            <Border Classes="CornerBorder">
-                <Grid RowDefinitions="auto auto *">
-                    <DockPanel Grid.Row="0" LastChildFill="False" Margin="12 8">
-                        <TextBlock
-                            DockPanel.Dock="Left"
-                            Classes="Title"
-                            Text="Thời Khóa Biểu"
-                            HorizontalAlignment="Left" />
-                        <TextBlock DockPanel.Dock="Left"
-                                   Classes="SubTitle">
-                            <TextBlock.Text>
-                                <MultiBinding StringFormat="Đã chọn {0}/{1} thời khóa biểu">
-                                    <Binding Path="PaginationTimeTableViewModel.SelectedItemCount" Mode="OneWay" />
-                                    <Binding Path="PaginationTimeTableViewModel.MaxItemCanSelect" Mode="OneWay" />
-                                </MultiBinding>
-                            </TextBlock.Text>
-                        </TextBlock>
+                    <!-- Không có lịch hợp lệ: nêu lý do và cách sửa -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" MaxWidth="480">
+                        <StackPanel.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="HasNoResults" />
+                                <Binding Path="!!SchedulingCourseCoordinatorVM.SchedulingCourses.Count" />
+                            </MultiBinding>
+                        </StackPanel.IsVisible>
+                        <Image Source="avares://CTUScheduler/Assets/Images/Course/EmptyScheduleTable.png" MaxHeight="140" />
+                        <TextBlock Text="Chưa có lịch nào hợp lệ" Classes="EmptyStateTitle" />
+                        <TextBlock Text="{Binding NoResultsMessage}" TextWrapping="Wrap" TextAlignment="Center"
+                                   Classes="EmptyStateSubtitle" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                            <Button Classes="btnCreateSchedule"
+                                    Content="{Binding NoResultsCourse.Item.Code, StringFormat=Sửa nhóm {0}}"
+                                    IsVisible="{Binding NoResultsCourse, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    Click="OnEditNoResultsCourseClick" />
+                            <Button Classes="link" Content="Cho xếp cả nhóm hết chỗ"
+                                    IsVisible="{Binding HasSkippedFullSections}"
+                                    Command="{Binding IncludeFullSectionsCommand}" />
+                        </StackPanel>
+                    </StackPanel>
 
-                        <Button
-                            DockPanel.Dock="Right"
-                            Classes="btnCreateSchedule"
-                            x:Name="btnAddTimeTable"
+                    <!-- Chưa có môn -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12">
+                        <StackPanel.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="!SchedulingCourseCoordinatorVM.SchedulingCourses.Count" />
+                                <Binding Path="!PaginationTimeTableViewModel.TotalPages" />
+                            </MultiBinding>
+                        </StackPanel.IsVisible>
+                        <TextBlock Text="Chưa có môn nào để xếp" Classes="EmptyStateTitle" />
+                        <Button Classes="btnCreateSchedule" Content="Thêm môn" HorizontalAlignment="Center"
+                                Command="{Binding AddCourseCommand}" />
+                    </StackPanel>
+
+                    <!-- Dừng khi chưa tìm được lịch nào -->
+                    <Button Classes="btnCreateSchedule" Content="Xếp lại lịch"
+                            VerticalAlignment="Center" HorizontalAlignment="Center"
                             Command="{Binding GenerateTimeTableCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <materialIcons:MaterialIcon Kind="CalendarPlus" Width="16" Height="16" />
-                                <TextBlock Text="Tạo thời khóa biểu" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                    </DockPanel>
-
-                    <Border Grid.Row="1" Classes="Separator" />
-
-                    <Border Grid.Row="2" Padding="8" ClipToBounds="False">
-                        <Grid>
-                            <ScrollViewer IsVisible="{Binding !HasNoResults}">
-                                <Border>
-                                    <ItemsRepeater ClipToBounds="False"
-                                                   ItemsSource="{Binding PaginationTimeTableViewModel.PagedData}">
-                                        <ItemsRepeater.Layout>
-                                            <UniformGridLayout
-                                                Orientation="Horizontal"
-                                                ItemsJustification="SpaceEvenly"
-                                                MinRowSpacing="30"
-                                                MinColumnSpacing="30">
-                                            </UniformGridLayout>
-                                        </ItemsRepeater.Layout>
-
-                                        <ItemsRepeater.ItemTemplate>
-                                            <DataTemplate x:DataType="timetableModel:SelectableTimetableLayout">
-                                                <Border Classes="TimetableCard">
-                                                    <Grid
-                                                        RowDefinitions="auto auto auto auto *">
-                                                        <!-- Checkbox/Select & Warning Icon -->
-                                                        <Grid Grid.Row="0" ColumnDefinitions="* Auto">
-                                                            <CheckBox Grid.Column="0"
-                                                                      IsEnabled="{Binding IsEnabled}"
-                                                                      IsChecked="{Binding IsSelected}"
-                                                                      Content="Chọn" />
-                                                            <Border Grid.Column="1"
-                                                                    Width="22" Height="22"
-                                                                    CornerRadius="11"
-                                                                    Background="{DynamicResource SemiColorWarningLight}"
-                                                                    IsVisible="{Binding Item.HasFullSections}"
-                                                                    ToolTip.Tip="{Binding Item.FullSectionsWarningText}"
-                                                                    Cursor="Help"
-                                                                    VerticalAlignment="Center">
-                                                                <materialIcons:MaterialIcon Kind="AlertCircle"
-                                                                                            Width="15" Height="15"
-                                                                                            Foreground="{DynamicResource SemiColorWarning}"
-                                                                                            HorizontalAlignment="Center"
-                                                                                            VerticalAlignment="Center" />
-                                                            </Border>
-                                                        </Grid>
-                                                        <TextBlock Grid.Row="1"
-                                                                   FontSize="12"
-                                                                   Text="{Binding Item.SubjectsCount, StringFormat=Số môn học: {0}}" />
-                                                        <TextBlock Grid.Row="2"
-                                                                   FontSize="12"
-                                                                   Text="{Binding Item.TotalCredits,StringFormat=Số tín chỉ: {0}}" />
-                                                        <TextBlock Grid.Row="3"
-                                                                   Classes="ScoreText"
-                                                                   Text="{Binding Item.TotalScore, StringFormat=Điểm đánh giá: {0:F2}}" />
-
-                                                        <Grid Grid.Row="4">
-                                                            <Border>
-                                                                <Viewbox Stretch="Uniform">
-                                                                    <Image Source="{Binding Item.PreviewImage}"
-                                                                           Width="600"
-                                                                           Height="375"
-                                                                           RenderOptions.BitmapInterpolationMode="HighQuality" />
-                                                                </Viewbox>
-                                                            </Border>
-
-                                                            <Button Classes="ripple"
-                                                                    Background="Transparent"
-                                                                    HorizontalAlignment="Stretch"
-                                                                    VerticalAlignment="Stretch"
-                                                                    Padding="0"
-                                                                    BorderThickness="0"
-                                                                    Command="{Binding Path= ((viewModels:TimetableSchedulerViewModel)DataContext).ShowTimetableDetailsCommand, RelativeSource={RelativeSource  Mode=FindAncestor, AncestorType=views:TimetableSchedulerView}}"
-                                                                    CommandParameter="{Binding .}">
-                                                            </Button>
-                                                        </Grid>
-                                                    </Grid>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsRepeater.ItemTemplate>
-                                    </ItemsRepeater>
-                                </Border>
-                            </ScrollViewer>
-                            <paginationViews:PaginationView
-                                IsVisible="{Binding TotalPages}"
-                                DataContext="{Binding PaginationTimeTableViewModel}"
-                                Classes="pagination">
-                            </paginationViews:PaginationView>
-
-                            <!-- Empty state popup when no matching timetable -->
-                            <StackPanel VerticalAlignment="Center"
-                                        HorizontalAlignment="Center"
-                                        Background="Transparent"
-                                        IsHitTestVisible="False"
-                                        IsVisible="{Binding HasNoResults}"
-                                        Spacing="12">
-                                <Image Source="avares://CTUScheduler/Assets/Images/Course/EmptyScheduleTable.png" Stretch="None" />
-                                <TextBlock Text="Không có thời khóa biểu nào hợp lệ" Classes="EmptyStateTitle" />
-                                <TextBlock Text="Vui lòng thử điều chỉnh lại nhóm môn học hoặc tiêu chí ưu tiên" Classes="EmptyStateSubtitle" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                </Grid>
-            </Border>
+                        <Button.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="!!StatusMessage.Length" />
+                                <Binding Path="!!SchedulingCourseCoordinatorVM.SchedulingCourses.Count" />
+                                <Binding Path="!PaginationTimeTableViewModel.TotalPages" />
+                                <Binding Path="!HasNoResults" />
+                            </MultiBinding>
+                        </Button.IsVisible>
+                    </Button>
+                </Panel>
+            </Grid>
         </Border>
     </Grid>
 </rxui:ReactiveUserControl>

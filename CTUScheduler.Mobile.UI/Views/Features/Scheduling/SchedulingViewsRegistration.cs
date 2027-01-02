@@ -15,7 +15,6 @@ public static class SchedulingViewsRegistration
     {
         services.AddTransient<IViewFor<SchedulingDialogViewModel>, SchedulingDialogView>();
         services.AddTransient<IViewFor<SchedulingWizardViewModel>, SchedulingWizardView>();
-        services.AddTransient<IViewFor<SelectionViewModel>, SelectionView>();
         services.AddTransient<IViewFor<FindCourseViewModel>, FindCourseView>();
         services.AddTransient<IViewFor<AvoidanceFilterViewModel>, AvoidanceFilterView>();
         services.AddTransient<IViewFor<TimetableSchedulerViewModel>, TimetableSchedulerView>();

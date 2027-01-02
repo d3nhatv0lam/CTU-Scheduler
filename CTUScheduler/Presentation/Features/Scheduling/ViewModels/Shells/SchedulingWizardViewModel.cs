@@ -4,12 +4,15 @@ using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
-using CTUScheduler.Core.Interfaces;
+using CTUScheduler.Core.Exceptions;
+using CTUScheduler.Core.Models.Shared.Results;
 using CTUScheduler.Presentation.Base;
+using CTUScheduler.Presentation.Features.Authentication.ViewModels;
+using CTUScheduler.Presentation.Features.Scheduling.Models;
 using CTUScheduler.Presentation.Features.Scheduling.Models.Context;
-using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
 using CTUScheduler.Presentation.Features.Scheduling.Shared.Interfaces;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;
+using CTUScheduler.Presentation.Services.Factories;
 using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using CTUScheduler.Presentation.Shared.Interfaces;
@@ -20,36 +23,48 @@ using ReactiveUI.SourceGenerators;
 
 namespace CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;
 
+/// <summary>Màn xếp lịch và trang phụ "Thêm môn", dùng chung một danh sách môn.</summary>
 public partial class SchedulingWizardViewModel : ViewModelBase,
     IRoutableViewModel,
     IDisposable,
     IActivatableViewModel,
-    IHaveCloseInteraction<Unit>,
-    INeedArgs<SchedulingStrategy>
+    IHaveCloseInteraction<Unit>
 {
     private readonly CompositeDisposable _disposables = new();
     private readonly INavigationRegionManager _navigationRegionManager;
     private readonly IUserInteractionService _userInteractionService;
     private readonly ILogger<SchedulingWizardViewModel> _logger;
+    private readonly TimetableSchedulerViewModel _scheduler;
+    private readonly FindCourseViewModel _findCourse;
+    private bool _hasStartedLoading;
 
-    [ObservableAsProperty] private IWizardStep[] _stepsVM = [];
+    /// <summary>Trang đang hiện, null khi đang tải hoặc tải lỗi</summary>
     [ObservableAsProperty] private IWizardStep? _currentWizardStep;
-    [ObservableAsProperty] private string _btnNextContent = "Tiếp theo";
-    [ObservableAsProperty] private string _btnBackContent = "Quay lại";
-    [Reactive] private int _currentStepIndex;
+    [ObservableAsProperty] private string _btnNextContent = "Xong";
+
+    /// <summary>Đang ở trang thêm môn, không phải màn xếp lịch</summary>
+    [Reactive] private bool _isAddingCourses;
+
+    [Reactive] private bool _hasLoadFailed;
+    [Reactive] private bool _isReady;
 
     public string UrlPathSegment => nameof(SchedulingWizardViewModel);
     public IScreen HostScreen { get; }
-    public IObservable<bool> IsLoading => LoadStepsCommand.IsExecuting;
+    public SchedulingWizardContext Context { get; }
+    public bool HasUnsavedChanges => _scheduler.HasUnsavedChanges;
+    public IObservable<bool> IsLoading => LoadCommand.IsExecuting;
     public ReactiveCommand<Unit, Unit> NavigateNextCommand { get; }
     public ReactiveCommand<Unit, Unit> NavigateBackCommand { get; }
-    public ReactiveCommand<Unit, IWizardStep[]> LoadStepsCommand { get; }
+    public ReactiveCommand<Unit, Unit> LoadCommand { get; }
+
+    /// <summary>Không tải được kế hoạch thì vẫn có thể tự tìm môn để xếp</summary>
+    public ReactiveCommand<Unit, Unit> AddManuallyCommand { get; }
     public Interaction<Unit, Unit> CloseInteraction { get; } = new();
     public ViewModelActivator Activator { get; } = new();
 
-
     public SchedulingWizardViewModel(IScreen hostScreen,
-        SchedulingStrategy strategy,
+        IViewModelFactory viewModelFactory,
+        PlannedCourseLoader courseLoader,
         INavigationRegionManager regionManager,
         IUserInteractionService userInteractionService,
         ILogger<SchedulingWizardViewModel> logger)
@@ -59,128 +74,126 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
         _userInteractionService = userInteractionService;
         _logger = logger;
 
-        SchedulingWizardContext context = new SchedulingWizardContext()
+        Context = new SchedulingWizardContext()
+            .DisposeWith(_disposables);
+        _findCourse = viewModelFactory.Create<FindCourseViewModel, SchedulingWizardContext>(Context)
+            .DisposeWith(_disposables);
+        _scheduler = viewModelFactory.Create<TimetableSchedulerViewModel, SchedulingWizardContext>(Context)
             .DisposeWith(_disposables);
 
-        // 1. Setup Step Loading Logic
-        LoadStepsCommand = ReactiveCommand.CreateFromTask(() =>
+        LoadCommand = ReactiveCommand.CreateFromTask(() =>
             {
-                context.ClearLoadWarnings();
-                return strategy.CreateStepsAsync(context, _disposables);
+                HasLoadFailed = false;
+                return Context.RunUntilClosedAsync(ct => courseLoader.LoadAsync(Context, ct));
             })
             .DisposeWith(_disposables);
 
-        _stepsVMHelper = LoadStepsCommand
-            .ToProperty(this, x => x.StepsVM, initialValue: [])
+        LoadCommand
+            .Subscribe(_ => IsReady = true)
             .DisposeWith(_disposables);
 
-        LoadStepsCommand
+        LoadCommand.Merge(_scheduler.RetryMissingCoursesCommand).Merge(_scheduler.ReloadPlanCommand)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(_ => ShowLoadWarnings(context))
+            .Subscribe(_ => ShowLoadWarnings())
             .DisposeWith(_disposables);
 
-        LoadStepsCommand.ThrownExceptions
+        LoadCommand.ThrownExceptions
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(ex =>
             {
-                _logger.LogError(ex, "Failed to load scheduling steps");
-                _userInteractionService.Toast.Light.Error("Không thể tải dữ liệu lập lịch. Vui lòng thử lại!");
+                _logger.LogError(ex, "Failed to load planned courses");
+                HasLoadFailed = true;
             })
             .DisposeWith(_disposables);
 
+        LoadCommand.ThrownExceptions
+            .Merge(_scheduler.RetryMissingCoursesCommand.ThrownExceptions)
+            .Merge(_scheduler.ReloadPlanCommand.ThrownExceptions)
+            .Where(ex => ex is BatchFetchAbortedException { Kind: OperationFailureReason.Unauthorized })
+            .Take(1)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .SelectMany(_ => Observable.FromAsync(ReturnToLoginAsync))
+            .Subscribe()
+            .DisposeWith(_disposables);
 
-        _currentWizardStepHelper = this.WhenAnyValue(x => x.CurrentStepIndex, x => x.StepsVM)
-            .Select(tuple =>
-            {
-                var (stepIndex, stepsVM) = tuple;
-                return stepsVM.Length > stepIndex ? stepsVM[stepIndex] : null;
-            })
+        _currentWizardStepHelper = this.WhenAnyValue(x => x.IsReady, x => x.IsAddingCourses,
+                (isReady, isAdding) => !isReady ? null : isAdding ? (IWizardStep)_findCourse : _scheduler)
             .ToProperty(this, nameof(CurrentWizardStep))
             .DisposeWith(_disposables);
 
-        _btnNextContentHelper = this.WhenAnyValue(x => x.CurrentStepIndex, x => x.StepsVM)
-            .Select(tuple =>
+        _btnNextContentHelper = this.WhenAnyValue(x => x.IsAddingCourses)
+            .Select(isAdding => isAdding
+                ? Observable.Return("Xong")
+                : _scheduler.WhenAnyValue(x => x.PaginationTimeTableViewModel.SelectedItemCount)
+                    .Select(count => count > 0 ? $"Lưu {count} lịch" : "Chọn lịch để lưu"))
+            .Switch()
+            .ToProperty(this, nameof(BtnNextContent), scheduler: RxSchedulers.MainThreadScheduler,
+                initialValue: "Xong")
+            .DisposeWith(_disposables);
+
+        // Quay về màn xếp lịch thì mới xếp lại
+        this.WhenAnyValue(x => x.IsAddingCourses)
+            .Subscribe(isAdding => _scheduler.IsAddingCourses = isAdding)
+            .DisposeWith(_disposables);
+
+        _scheduler.AddCourseCommand
+            .Subscribe(_ => IsAddingCourses = true)
+            .DisposeWith(_disposables);
+
+        AddManuallyCommand = ReactiveCommand.Create(() =>
             {
-                if (tuple.Item2.Length == 0) return "...";
-                return tuple.Item1 + 1 < tuple.Item2.Length ? "Tiếp theo" : "Hoàn thành";
+                HasLoadFailed = false;
+                IsAddingCourses = true;
+                IsReady = true;
             })
-            .ToProperty(this, nameof(BtnNextContent), initialValue: "...")
             .DisposeWith(_disposables);
 
-        _btnBackContentHelper = this.WhenAnyValue(x => x.CurrentStepIndex)
-            .Select(stepIndex => stepIndex > 0 ? "Chỉnh môn / nhóm" : "Quay lại")
-            .ToProperty(this, nameof(BtnBackContent), initialValue: "Quay lại")
-            .DisposeWith(_disposables);
-
-
-        NavigateBackCommand = ReactiveCommand.Create(NavigateBack)
+        NavigateBackCommand = ReactiveCommand.Create(() => { IsAddingCourses = false; })
             .DisposeWith(_disposables);
 
         var canNavigateNext = this.WhenAnyValue(x => x.CurrentWizardStep)
             .Select(step => step?.CanNavigateNext ?? Observable.Return(false))
             .Switch()
             .ObserveOn(RxSchedulers.MainThreadScheduler);
-        NavigateNextCommand = ReactiveCommand.CreateFromTask(NavigateNext, canNavigateNext)
+        NavigateNextCommand = ReactiveCommand.CreateFromTask(NavigateNextAsync, canNavigateNext)
             .DisposeWith(_disposables);
 
-        CurrentStepIndex = strategy.StartStepIndex;
-
-        this.WhenActivated(disposables =>
+        this.WhenActivated((CompositeDisposable _) =>
         {
-            if (StepsVM.Length == 0 || context.CourseBlueprints.Count == 0)
-            {
-                LoadStepsCommand.Execute()
-                    .Subscribe()
-                    .DisposeWith(disposables);
-            }
+            if (_hasStartedLoading) return;
+            _hasStartedLoading = true;
+            LoadCommand.Execute().Subscribe(_ => { }, _ => { });
         });
     }
 
-    private async Task NavigateNext()
+    private async Task ReturnToLoginAsync()
     {
-        if (StepsVM.Length == 0) return;
-
-        if (CurrentStepIndex == StepsVM.Length - 1)
-        {
-            if (CurrentWizardStep is IFinishableStep finishableStep)
-                finishableStep.Commit();
-
-            await CloseInteraction.Handle(Unit.Default);
-            _userInteractionService.Toast.Light.Success("Lưu thời khóa biểu thành công!");
-        }
-        else if (CurrentStepIndex < StepsVM.Length - 1)
-        {
-            CurrentStepIndex++;
-        }
-        else
-        {
-            _logger.LogWarning("{ViewModel}: invalid index step?", nameof(SchedulingWizardViewModel));
-        }
+        _userInteractionService.Toast.Light.Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        await CloseInteraction.Handle(Unit.Default);
+        await _navigationRegionManager.NavigateAndResetTo<LoginViewModel>(RegionIds.Root);
     }
 
-    private void NavigateBack()
+    private async Task NavigateNextAsync()
     {
-        if (CurrentStepIndex <= 0)
+        if (IsAddingCourses)
         {
-            _navigationRegionManager.NavigateAndResetTo<SelectionViewModel>(RegionIds.Scheduling);
-        }
-        else
-            CurrentStepIndex--;
-    }
-
-    private void ShowLoadWarnings(SchedulingWizardContext context)
-    {
-        if (context.LoadWarnings.Count == 0)
-        {
+            IsAddingCourses = false;
             return;
         }
 
-        foreach (var warning in context.LoadWarnings)
+        _scheduler.Commit();
+        await CloseInteraction.Handle(Unit.Default);
+        _userInteractionService.Toast.Light.Success("Lưu thời khóa biểu thành công!");
+    }
+
+    private void ShowLoadWarnings()
+    {
+        foreach (var warning in Context.LoadWarnings)
         {
             _userInteractionService.Toast.Light.Warning(warning);
         }
 
-        context.ClearLoadWarnings();
+        Context.ClearLoadWarnings();
     }
 
     public void Dispose()
