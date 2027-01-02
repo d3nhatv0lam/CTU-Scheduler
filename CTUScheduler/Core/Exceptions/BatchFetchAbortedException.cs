@@ -1,4 +1,5 @@
 using System;
+using CTUScheduler.Core.Models.Shared.Results;
 
 namespace CTUScheduler.Core.Exceptions;
 
@@ -8,8 +9,14 @@ namespace CTUScheduler.Core.Exceptions;
 /// </summary>
 public class BatchFetchAbortedException : Exception
 {
-    public BatchFetchAbortedException(string message, Exception? innerException = null) 
+    public OperationFailureReason Kind { get; }
+
+    public BatchFetchAbortedException(
+        string message,
+        Exception? innerException = null,
+        OperationFailureReason kind = OperationFailureReason.System)
         : base(message, innerException)
     {
+        Kind = kind;
     }
 }

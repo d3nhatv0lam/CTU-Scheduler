@@ -1,13 +1,22 @@
 using System;
 using System.Collections.Generic;
 using DynamicData;
+using ReactiveUI;
+using ReactiveUI.SourceGenerators;
 
 namespace CTUScheduler.Presentation.Features.Scheduling.Models.Context;
 
-public class SchedulingWizardContext : IDisposable
+public partial class SchedulingWizardContext : ReactiveObject, IDisposable
 {
     private readonly IDisposable _cleanUpTrigger;
     private readonly List<string> _loadWarnings = [];
+
+    [Reactive] private int _loadedCourseCount;
+    [Reactive] private int _totalCourseCount;
+    [Reactive] private DateTimeOffset? _seatsUpdatedAt;
+
+    /// <summary>Mã các môn đã yêu cầu nhưng không lấy được, có thể thử tải lại</summary>
+    [Reactive] private IReadOnlyList<string> _missingCourseCodes = [];
 
     public SourceList<CourseBlueprint> CourseBlueprints { get; } = new();
     public IReadOnlyList<string> LoadWarnings => _loadWarnings;

@@ -4,6 +4,7 @@ using CTUScheduler.Presentation.Features.CrashReport.ViewModels;
 using CTUScheduler.Presentation.Features.Grades.ViewModels;
 using CTUScheduler.Presentation.Features.Grades.ViewModels.Components;
 using CTUScheduler.Presentation.Features.Home.ViewModels;
+using CTUScheduler.Presentation.Features.Scheduling.Models;
 using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Components;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;
@@ -103,6 +104,7 @@ public static class SharedPresentationServiceExtensions
             .AddSingleton<IFilePickerService, AvaloniaFilePickerService>();
 
         // --- Scheduling Strategies ---
+        services.AddTransient<PlannedCourseLoader>();
         services.AddTransient<ManualSchedulingStrategy>();
         services.AddTransient<QuickSchedulingStrategy>();
         services.AddTransient<KeepRegisteredSchedulingStrategy>();

@@ -4,8 +4,11 @@ using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using CTUScheduler.Core.Exceptions;
 using CTUScheduler.Core.Interfaces;
+using CTUScheduler.Core.Models.Shared.Results;
 using CTUScheduler.Presentation.Base;
+using CTUScheduler.Presentation.Features.Authentication.ViewModels;
 using CTUScheduler.Presentation.Features.Scheduling.Models.Context;
 using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
 using CTUScheduler.Presentation.Features.Scheduling.Shared.Interfaces;
@@ -40,6 +43,7 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
 
     public string UrlPathSegment => nameof(SchedulingWizardViewModel);
     public IScreen HostScreen { get; }
+    public SchedulingWizardContext Context { get; }
     public IObservable<bool> IsLoading => LoadStepsCommand.IsExecuting;
     public ReactiveCommand<Unit, Unit> NavigateNextCommand { get; }
     public ReactiveCommand<Unit, Unit> NavigateBackCommand { get; }
@@ -59,8 +63,9 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
         _userInteractionService = userInteractionService;
         _logger = logger;
 
-        SchedulingWizardContext context = new SchedulingWizardContext()
+        Context = new SchedulingWizardContext()
             .DisposeWith(_disposables);
+        var context = Context;
 
         // 1. Setup Step Loading Logic
         LoadStepsCommand = ReactiveCommand.CreateFromTask(() =>
@@ -81,11 +86,9 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
 
         LoadStepsCommand.ThrownExceptions
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(ex =>
-            {
-                _logger.LogError(ex, "Failed to load scheduling steps");
-                _userInteractionService.Toast.Light.Error("Không thể tải dữ liệu lập lịch. Vui lòng thử lại!");
-            })
+            .Select(ex => Observable.FromAsync(() => HandleLoadFailureAsync(ex)))
+            .Concat()
+            .Subscribe()
             .DisposeWith(_disposables);
 
 
@@ -134,6 +137,21 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
                     .DisposeWith(disposables);
             }
         });
+    }
+
+    private async Task HandleLoadFailureAsync(Exception exception)
+    {
+        _logger.LogError(exception, "Failed to load scheduling steps");
+
+        if (exception is BatchFetchAbortedException { Kind: OperationFailureReason.Unauthorized })
+        {
+            _userInteractionService.Toast.Light.Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+            await CloseInteraction.Handle(Unit.Default);
+            await _navigationRegionManager.NavigateAndResetTo<LoginViewModel>(RegionIds.Root);
+            return;
+        }
+
+        _userInteractionService.Toast.Light.Error("Không thể tải dữ liệu lập lịch. Vui lòng thử lại!");
     }
 
     private async Task NavigateNext()

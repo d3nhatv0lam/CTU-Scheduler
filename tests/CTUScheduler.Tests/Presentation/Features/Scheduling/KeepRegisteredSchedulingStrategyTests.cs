@@ -12,6 +12,7 @@ using CTUScheduler.AppServices.Services.TimetableGeneratorService;
 using CTUScheduler.AppServices.Services.UserSessionService;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 using CTUScheduler.Core.Models.Shared;
+using CTUScheduler.Presentation.Features.Scheduling.Models;
 using CTUScheduler.Presentation.Features.Scheduling.Models.Context;
 using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;
@@ -48,9 +49,8 @@ public class KeepRegisteredSchedulingStrategyTests
         var store = Substitute.For<IPlannedCourseStore>();
 
         // Act
-        var keepRegistered = new KeepRegisteredSchedulingStrategy(
-            factory, catalog, store, NullLogger<KeepRegisteredSchedulingStrategy>.Instance);
-        var quick = new QuickSchedulingStrategy(factory, catalog, store);
+        var keepRegistered = new KeepRegisteredSchedulingStrategy(factory, CreateLoader(catalog, store));
+        var quick = new QuickSchedulingStrategy(factory, CreateLoader(catalog, store));
 
         // Assert
         keepRegistered.StartStepIndex.Should().Be(0);
@@ -89,8 +89,7 @@ public class KeepRegisteredSchedulingStrategyTests
         using var context = new SchedulingWizardContext();
         using var disposables = new CompositeDisposable();
         var factory = CreateStepViewModelFactory(context, catalog);
-        var strategy = new KeepRegisteredSchedulingStrategy(
-            factory, catalog, store, NullLogger<KeepRegisteredSchedulingStrategy>.Instance);
+        var strategy = new KeepRegisteredSchedulingStrategy(factory, CreateLoader(catalog, store));
 
         // Act
         var steps = await strategy.CreateStepsAsync(context, disposables);
@@ -136,8 +135,7 @@ public class KeepRegisteredSchedulingStrategyTests
         using var context = new SchedulingWizardContext();
         using var disposables = new CompositeDisposable();
         var factory = CreateStepViewModelFactory(context, catalog);
-        var strategy = new KeepRegisteredSchedulingStrategy(
-            factory, catalog, store, NullLogger<KeepRegisteredSchedulingStrategy>.Instance);
+        var strategy = new KeepRegisteredSchedulingStrategy(factory, CreateLoader(catalog, store));
 
         // Act
         await strategy.CreateStepsAsync(context, disposables);
@@ -180,14 +178,14 @@ public class KeepRegisteredSchedulingStrategyTests
         using var context = new SchedulingWizardContext();
         using var disposables = new CompositeDisposable();
         var factory = CreateStepViewModelFactory(context, catalog);
-        var strategy = new KeepRegisteredSchedulingStrategy(
-            factory, catalog, store, NullLogger<KeepRegisteredSchedulingStrategy>.Instance);
+        var strategy = new KeepRegisteredSchedulingStrategy(factory, CreateLoader(catalog, store));
 
         // Act
         await strategy.CreateStepsAsync(context, disposables);
 
         // Assert
         context.CourseBlueprints.Items.Should().ContainSingle();
+        context.LoadWarnings.Should().ContainSingle().Which.Should().Contain("CT200");
         context.CourseBlueprints.Items[0].CoreCourse.Code.Should().Be("CT101");
         context.CourseBlueprints.Items[0].Sections.Should().ContainSingle().Which.Should().Be(ct101s2);
     }
@@ -212,7 +210,7 @@ public class KeepRegisteredSchedulingStrategyTests
         using var context = new SchedulingWizardContext();
         using var disposables = new CompositeDisposable();
         var factory = CreateStepViewModelFactory(context, catalog);
-        var quickStrategy = new QuickSchedulingStrategy(factory, catalog, store);
+        var quickStrategy = new QuickSchedulingStrategy(factory, CreateLoader(catalog, store));
 
         // Simulate store update AFTER strategy construction (e.g., Refresh button on SelectionView)
         store.Current.Returns([CreatePlanned("CT300", "01", isRegistered: false)]);
@@ -224,6 +222,9 @@ public class KeepRegisteredSchedulingStrategyTests
         context.CourseBlueprints.Items.Should().ContainSingle()
             .Which.CoreCourse.Code.Should().Be("CT300");
     }
+
+    private static PlannedCourseLoader CreateLoader(ICourseCatalogService catalog, IPlannedCourseStore store) =>
+        new(catalog, Substitute.For<ICourseRegistrationService>(), store, NullLogger<PlannedCourseLoader>.Instance);
 
     private static IViewModelFactory CreateStepViewModelFactory(
         SchedulingWizardContext context,

@@ -11,6 +11,7 @@ using CTUScheduler.AppServices.Services.UserSessionService;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 using CTUScheduler.Core.Models.Shared.Results;
 using CTUScheduler.Presentation.Features.Authentication.ViewModels;
+using CTUScheduler.Presentation.Features.Scheduling.Models;
 using CTUScheduler.Presentation.Features.Scheduling.Models.Context;
 using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
 using CTUScheduler.Presentation.Features.Scheduling.Shared.Interfaces;
@@ -234,10 +235,11 @@ public class SelectionViewModelTests
         var registrationService = Substitute.For<ICourseRegistrationService>();
         var (userInteraction, toastLight) = CreateUserInteractionMock();
 
+        var loader = new PlannedCourseLoader(
+            catalog, registrationService, store, NullLogger<PlannedCourseLoader>.Instance);
         var manual = new ManualSchedulingStrategy(factory);
-        var quick = new QuickSchedulingStrategy(factory, catalog, store);
-        var keepRegistered = new KeepRegisteredSchedulingStrategy(
-            factory, catalog, store, NullLogger<KeepRegisteredSchedulingStrategy>.Instance);
+        var quick = new QuickSchedulingStrategy(factory, loader);
+        var keepRegistered = new KeepRegisteredSchedulingStrategy(factory, loader);
 
         var vm = new SelectionViewModel(
             screen,
