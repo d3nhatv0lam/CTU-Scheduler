@@ -303,7 +303,7 @@
 
         <Border Grid.Column="2" Padding="0 3">
             <Border Classes="CornerBorder">
-                <Grid RowDefinitions="auto auto *">
+                <Grid RowDefinitions="auto auto auto *">
                     <DockPanel Grid.Row="0" LastChildFill="False" Margin="12 8">
                         <TextBlock
                             DockPanel.Dock="Left"
@@ -334,7 +334,19 @@
 
                     <Border Grid.Row="1" Classes="Separator" />
 
-                    <Border Grid.Row="2" Padding="8" ClipToBounds="False">
+                    <Grid Grid.Row="2"
+                          ColumnDefinitions="auto * auto"
+                          ColumnSpacing="12"
+                          Margin="12 8 12 0"
+                          IsVisible="{Binding GenerateTimeTableCommand.IsExecuting^, FallbackValue=False}">
+                        <TextBlock Text="Đang xếp lịch..." VerticalAlignment="Center" />
+                        <ProgressBar Grid.Column="1" IsIndeterminate="True" Height="4" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource PrimaryBrush}" />
+                        <Button Grid.Column="2" Content="Dừng và xem kết quả"
+                                Command="{Binding CancelGenerationCommand}" />
+                    </Grid>
+
+                    <Border Grid.Row="3" Padding="8" ClipToBounds="False">
                         <Grid>
                             <ScrollViewer IsVisible="{Binding !HasNoResults}">
                                 <Border>

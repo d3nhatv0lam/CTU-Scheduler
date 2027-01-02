@@ -509,12 +509,12 @@
                                    Classes="mobile-subtitle"
                                    TextAlignment="Center"
                                    HorizontalAlignment="Center" />
-                        <Button Classes="mobile-danger-tonal-btn"
+                        <Button Classes="mobile-secondary-btn"
                                 MinHeight="46"
                                 HorizontalAlignment="Center"
                                 MinWidth="160"
                                 Command="{Binding CancelGenerationCommand}">
-                            <TextBlock Text="Hủy tạo lịch" TextWrapping="Wrap" />
+                            <TextBlock Text="Dừng và xem kết quả" TextWrapping="Wrap" />
                         </Button>
                     </StackPanel>
                 </Border>

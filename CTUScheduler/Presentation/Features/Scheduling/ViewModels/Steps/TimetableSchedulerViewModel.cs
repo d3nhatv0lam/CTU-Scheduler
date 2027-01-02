@@ -5,11 +5,11 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.AppServices.Services.CtuSessions;
 using CTUScheduler.AppServices.Services.ScheduleService;
 using CTUScheduler.AppServices.Services.TimetableGeneratorService;
+using CTUScheduler.AppServices.Services.TimetableGeneratorService.Models;
 using CTUScheduler.AppServices.Services.UserSessionService;
 using CTUScheduler.Core.Algorithms.Pruning;
 using CTUScheduler.Core.Interfaces;
@@ -59,7 +59,7 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
 
 
     public IObservable<bool> CanNavigateNext { get; }
-    public ReactiveCommand<Unit, IReadOnlyList<RawTimetableData>> GenerateTimeTableCommand { get; }
+    public ReactiveCommand<Unit, TimetableGenerationResult> GenerateTimeTableCommand { get; }
     public ReactiveCommand<Unit, Unit> CancelGenerationCommand { get; }
     public ReactiveCommand<SelectableTimetableLayout, Unit> ShowTimetableDetailsCommand { get; }
 
@@ -114,18 +114,12 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
         CanNavigateNext = PaginationTimeTableViewModel.SelectedItemCountChanged
             .Select(count => count > 0);
 
-        CancelGenerationCommand = ReactiveCommand.Create(
-                () => _logger.LogInformation("Timetable generation cancelled by user."),
-                this.WhenAnyObservable(x => x.GenerateTimeTableCommand.IsExecuting))
-            .DisposeWith(_disposables);
-
         GenerateTimeTableCommand = ReactiveCommand.CreateFromObservable(() =>
                 Observable.Using(
-                    () => new CancellationTokenSource(),
-                    cts =>
+                    () => new CancellationDisposable(),
+                    stopSource =>
                     {
                         _hasGeneratedAtLeastOnce = true;
-                        PaginationTimeTableViewModel.Clear();
                         var courseSectionFlatten =
                             CourseSectionsTrackerFlatten(SchedulingCourseCoordinatorVM.GetGroupedCourses());
                         var scorers = SelectedPreset?.Profile.Scorers;
@@ -145,38 +139,49 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
 
                         var options = new ScheduleGenerationOptions()
                         {
-                            CancellationToken = cts.Token,
+                            CancellationToken = stopSource.Token,
                             MaxResults = 1000,
                             Scorers = scorers ?? [],
                             AdditionalPruningRules = pruningRules
                         };
 
 
-                        return _timetableGeneratorService.Generate(courseSectionFlatten, options)
-                            .SubscribeOn(RxSchedulers.TaskpoolScheduler)
-                            .TakeUntil(CancelGenerationCommand.Do(_ =>
-                            {
-                                try
-                                {
-                                    cts.Cancel();
-                                }
-                                catch (ObjectDisposedException)
-                                {
-                                }
-                            }));
+                        // Bấm dừng chỉ báo cho thuật toán, kết quả đã tìm được vẫn trả về theo luồng bình thường
+                        return Observable.Using(
+                            () => CancelGenerationCommand!.Subscribe(_ => stopSource.Dispose()),
+                            _ => _timetableGeneratorService.Generate(courseSectionFlatten, options)
+                                .SubscribeOn(RxSchedulers.TaskpoolScheduler));
                     }))
             .DisposeWith(_disposables);
 
-        _hasNoResultsHelper = GenerateTimeTableCommand.Select(x => x.Count == 0)
+        // Phải tạo sau GenerateTimeTableCommand, nếu không nút dừng sẽ luôn bị khóa
+        CancelGenerationCommand = ReactiveCommand.Create(
+                () => _logger.LogInformation("Timetable generation stopped by user."),
+                GenerateTimeTableCommand.IsExecuting)
+            .DisposeWith(_disposables);
+
+        _hasNoResultsHelper = GenerateTimeTableCommand
+            .Select(x => x.Timetables.Count == 0 && !x.IsPartial)
             .ToProperty(this, nameof(HasNoResults), scheduler: RxSchedulers.MainThreadScheduler, initialValue: false)
             .DisposeWith(_disposables);
 
         GenerateTimeTableCommand
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(rawTimetableData =>
+            .Subscribe(result =>
             {
+                if (result.IsPartial)
+                {
+                    userInteractionService.Toast.Light.Warning(result.Timetables.Count > 0
+                        ? "Chưa duyệt hết các phương án, có thể còn lịch tốt hơn."
+                        : "Đã dừng khi chưa tìm được lịch nào. Thử bớt nhóm hoặc tạo lại.");
+
+                    if (result.Timetables.Count == 0) return;
+                }
+
+                PaginationTimeTableViewModel.Clear();
+
                 var timetableLayout =
-                    rawTimetableData.Select(x =>
+                    result.Timetables.Select(x =>
                     {
                         var layout =
                             viewModelFactory.Create<TimetablePreviewViewModel, IReadOnlyList<SectionChoice>>(x.Choices);
