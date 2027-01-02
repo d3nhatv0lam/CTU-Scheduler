@@ -30,6 +30,7 @@ using CTUScheduler.Presentation.Features.TimetableRefactor.ViewModels;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using CTUScheduler.Presentation.Services.UserInteractionService.Models.Dialogs;
 using CTUScheduler.Presentation.Services.Factories;
+using CTUScheduler.Presentation.Services.UserInteractionService.Extensions;
 using CTUScheduler.Presentation.Shared.Models;
 using CTUScheduler.Presentation.Shared.Models.Identifiers;
 using DynamicData;
@@ -42,7 +43,6 @@ using ReactiveUI.SourceGenerators;
 namespace CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;
 
 public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, IDisposable,
-    IFinishableStep,
     INeedArgs<SchedulingWizardContext>
 {
     private readonly CompositeDisposable _disposables = new();
@@ -96,6 +96,13 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
     public AvoidanceFilterViewModel AvoidanceFilterVM { get; }
     public SchedulingWizardContext Context { get; }
 
+    /// <summary>Đóng lúc này sẽ mất lịch đã chọn hoặc các thay đổi về môn</summary>
+    public bool HasUnsavedChanges =>
+        PaginationTimeTableViewModel.SelectedItemCount > 0 || HasCourseEdits;
+
+    private bool HasCourseEdits =>
+        Context.HasCourseEdits || SchedulingCourseCoordinatorVM.SchedulingCourses.Any(x => !x.IsMainCourse);
+
 
     public IObservable<bool> CanNavigateNext { get; }
     public ReactiveCommand<Unit, TimetableGenerationResult> GenerateTimeTableCommand { get; }
@@ -103,6 +110,7 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
     public ReactiveCommand<SchedulingCourseViewModel, Unit> RemoveCourseCommand { get; }
     public ReactiveCommand<Unit, Unit> AddCourseCommand { get; }
     public ReactiveCommand<Unit, Unit> RetryMissingCoursesCommand { get; }
+    public ReactiveCommand<Unit, Unit> ReloadPlanCommand { get; }
     public ReactiveCommand<Unit, Unit> IncludeFullSectionsCommand { get; }
     public ReactiveCommand<SelectableTimetableLayout, Unit> ShowTimetableDetailsCommand { get; }
 
@@ -155,22 +163,39 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
             })
             .DisposeWith(_disposables);
 
-        RetryMissingCoursesCommand = ReactiveCommand.CreateFromTask(ct => plannedCourseLoader.RetryMissingAsync(context, ct))
+        RetryMissingCoursesCommand = ReactiveCommand.CreateFromTask(() =>
+                context.RunUntilClosedAsync(ct => plannedCourseLoader.RetryMissingAsync(context, ct)))
             .DisposeWith(_disposables);
 
-        // Môn còn thiếu đã hiện ngay trên màn hình, không cần báo thêm
-        RetryMissingCoursesCommand.Subscribe(_ => context.ClearLoadWarnings())
+        ReloadPlanCommand = ReactiveCommand.CreateFromTask(() => context.RunUntilClosedAsync(async ct =>
+            {
+                if (HasCourseEdits && !await userInteractionService.Dialog.ConfirmAsync(
+                        "Tải lại kế hoạch học tập",
+                        "Các thay đổi về môn và nhóm sẽ trở về mặc định. Môn bạn tự thêm vẫn được giữ.",
+                        "Tải lại", "Không"))
+                {
+                    return;
+                }
+
+                await plannedCourseLoader.ReloadAsync(context, ct);
+                if (context.MissingCourseCodes.Count == 0)
+                    userInteractionService.Toast.Light.Success("Đã cập nhật kế hoạch học tập.");
+            }))
             .DisposeWith(_disposables);
 
-        RetryMissingCoursesCommand.ThrownExceptions
+        // Hết phiên thì màn hình chứa sẽ đưa về đăng nhập, người dùng tự hủy thì không cần báo
+        RetryMissingCoursesCommand.ThrownExceptions.Merge(ReloadPlanCommand.ThrownExceptions)
+            .Where(ex => ex is not BatchFetchAbortedException
+            {
+                Kind: OperationFailureReason.Unauthorized or OperationFailureReason.UserAction
+            })
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(ex =>
             {
-                _logger.LogWarning(ex, "Failed to retry missing courses");
-                userInteractionService.Toast.Light.Error(
-                    ex is BatchFetchAbortedException { Kind: OperationFailureReason.Unauthorized }
-                        ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
-                        : "Chưa tải lại được môn học. Vui lòng thử lại.");
+                _logger.LogWarning(ex, "Failed to reload courses");
+                userInteractionService.Toast.Light.Error(ex is BatchFetchAbortedException
+                    ? ex.Message
+                    : "Chưa tải lại được môn học. Vui lòng thử lại.");
             })
             .DisposeWith(_disposables);
 

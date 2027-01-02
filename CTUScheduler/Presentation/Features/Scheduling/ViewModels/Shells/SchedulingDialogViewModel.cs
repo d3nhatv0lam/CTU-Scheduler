@@ -2,19 +2,19 @@ using System;
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
-using System.Reactive.Linq;
+using System.Threading.Tasks;
 using CTUScheduler.Presentation.Base;
-using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;
 using CTUScheduler.Presentation.Services.Navigation;
+using CTUScheduler.Presentation.Services.UserInteractionService.Extensions;
+using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using CTUScheduler.Presentation.Shared.Interfaces;
 using CTUScheduler.Presentation.Shared.Models.Identifiers;
 using Irihi.Avalonia.Shared.Contracts;
 using ReactiveUI;
-using ReactiveUI.SourceGenerators;
 
 namespace CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;
 
-public partial class SchedulingDialogViewModel : ViewModelBase, IScreen, IDisposable, IDialogContext
+public class SchedulingDialogViewModel : ViewModelBase, IScreen, IDisposable, IDialogContext
 {
     private readonly CompositeDisposable _disposables = new();
 
@@ -24,22 +24,17 @@ public partial class SchedulingDialogViewModel : ViewModelBase, IScreen, IDispos
     public RoutingState Router { get; } = new();
     public ReactiveCommand<Unit, Unit> CloseDialogCommand { get; }
 
-    [ObservableAsProperty] private bool _isSelectionMode;
-
-    public SchedulingDialogViewModel(INavigationRegionManager navigationRegionManager)
+    public SchedulingDialogViewModel(
+        INavigationRegionManager navigationRegionManager,
+        IUserInteractionService userInteractionService)
     {
         navigationRegionManager.Register(RegionIds.Scheduling, this)
             .DisposeWith(_disposables);
 
-        CloseDialogCommand = ReactiveCommand.Create(Close)
+        CloseDialogCommand = ReactiveCommand.CreateFromTask(() => ConfirmAndCloseAsync(userInteractionService))
             .DisposeWith(_disposables);
 
-        _isSelectionModeHelper = Router.CurrentViewModel
-            .Select(currentVm => currentVm is SelectionViewModel)
-            .ToProperty(this,  nameof(IsSelectionMode))
-            .DisposeWith(_disposables);
-
-        navigationRegionManager.NavigateTo<SelectionViewModel>(RegionIds.Scheduling);
+        navigationRegionManager.NavigateTo<SchedulingWizardViewModel>(RegionIds.Scheduling);
 
         var interactionDisposable = new SerialDisposable().DisposeWith(_disposables);
 
@@ -63,6 +58,20 @@ public partial class SchedulingDialogViewModel : ViewModelBase, IScreen, IDispos
                 }
             })
             .DisposeWith(_disposables);
+    }
+
+    private async Task ConfirmAndCloseAsync(IUserInteractionService userInteractionService)
+    {
+        if (Router.GetCurrentViewModel() is SchedulingWizardViewModel { HasUnsavedChanges: true } &&
+            !await userInteractionService.Dialog.ConfirmAsync(
+                "Đóng mà chưa lưu?",
+                "Lịch đã chọn và các thay đổi về môn sẽ mất.",
+                "Đóng", "Ở lại"))
+        {
+            return;
+        }
+
+        Close();
     }
 
     public void Dispose()

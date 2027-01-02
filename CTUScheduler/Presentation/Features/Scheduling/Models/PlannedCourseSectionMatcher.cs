@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 
-namespace CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
+namespace CTUScheduler.Presentation.Features.Scheduling.Models;
 
 public readonly record struct SectionMatchResult(IReadOnlyList<CourseSection> Sections, bool IsFallback);
 

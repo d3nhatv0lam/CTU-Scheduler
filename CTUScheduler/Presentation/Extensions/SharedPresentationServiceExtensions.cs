@@ -5,7 +5,6 @@ using CTUScheduler.Presentation.Features.Grades.ViewModels;
 using CTUScheduler.Presentation.Features.Grades.ViewModels.Components;
 using CTUScheduler.Presentation.Features.Home.ViewModels;
 using CTUScheduler.Presentation.Features.Scheduling.Models;
-using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Components;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;
@@ -61,7 +60,6 @@ public static class SharedPresentationServiceExtensions
         services.AddTransient<TimetableViewModel>();
         services.AddTransient<SchedulingDialogViewModel>();
         services.AddTransient<SchedulingWizardViewModel>();
-        services.AddTransient<SelectionViewModel>();
         services.AddTransient<FindCourseViewModel>();
         services.AddTransient<TimetableSchedulerViewModel>();
         services.AddTransient<SchedulingCourseCoordinatorViewModel>();
@@ -103,11 +101,8 @@ public static class SharedPresentationServiceExtensions
             .AddSingleton<IExternalLauncherService, AvaloniaExternalLauncherService>()
             .AddSingleton<IFilePickerService, AvaloniaFilePickerService>();
 
-        // --- Scheduling Strategies ---
+        // --- Scheduling ---
         services.AddTransient<PlannedCourseLoader>();
-        services.AddTransient<ManualSchedulingStrategy>();
-        services.AddTransient<QuickSchedulingStrategy>();
-        services.AddTransient<KeepRegisteredSchedulingStrategy>();
 
         // --- Lifecycle, Startup, Theme, CrashReport ---
         services.AddSingleton<AppLifecycleManager>()

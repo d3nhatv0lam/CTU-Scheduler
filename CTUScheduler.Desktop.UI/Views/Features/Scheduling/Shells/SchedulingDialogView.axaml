@@ -24,13 +24,6 @@
             <Setter Property="Padding" Value="14"></Setter>
             <Setter Property="BoxShadow" Value="0 4 15 0 #1A000000"></Setter>
         </Style>
-        <Style Selector="Border.selection-view">
-            <Setter Property="Width" Value="760"></Setter>
-            <Setter Property="Height" Value="480"></Setter>
-        </Style>
-        <Style Selector="Border.wizard-view">
-
-        </Style>
         <Style Selector="Button.CloseBtn">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource DisableColor}" />
@@ -44,40 +37,21 @@
         </Style>
     </rxui:ReactiveUserControl.Styles>
 
-    <Panel>
-        <Border Classes="based-view selection-view dialog-boxshadow"
-                IsVisible="{Binding IsSelectionMode}">
-            <Grid RowDefinitions="auto *">
-                <Button
-                    Grid.Row="0"
-                    Classes="CloseBtn"
-                    HorizontalAlignment="Right"
-                    Command="{Binding CloseDialogCommand}">
-                    <materialIcons:MaterialIcon Kind="Close" Width="20" Height="20" />
-                </Button>
+    <Border Classes="based-view dialog-boxshadow">
+        <Grid RowDefinitions="auto *">
+            <Button
+                Grid.Row="0"
+                Classes="CloseBtn"
+                HorizontalAlignment="Right"
+                AutomationProperties.Name="Đóng"
+                Command="{Binding CloseDialogCommand}">
+                <materialIcons:MaterialIcon Kind="Close" Width="20" Height="20" />
+            </Button>
 
-                <rxui:RoutedViewHost
-                    Router="{Binding Router}"
-                    Grid.Row="1" />
-            </Grid>
-        </Border>
-
-        <Border Classes="based-view wizard-view dialog-boxshadow"
-                IsVisible="{Binding !IsSelectionMode}">
-            <Grid RowDefinitions="auto *">
-                <Button
-                    Grid.Row="0"
-                    Classes="CloseBtn"
-                    HorizontalAlignment="Right"
-                    Command="{Binding CloseDialogCommand}">
-                    <materialIcons:MaterialIcon Kind="Close" Width="20" Height="20" />
-                </Button>
-
-                <rxui:RoutedViewHost
-                    Router="{Binding Router}"
-                    Grid.Row="1" />
-            </Grid>
-        </Border>
-    </Panel>
+            <rxui:RoutedViewHost
+                Router="{Binding Router}"
+                Grid.Row="1" />
+        </Grid>
+    </Border>
 
 </rxui:ReactiveUserControl>

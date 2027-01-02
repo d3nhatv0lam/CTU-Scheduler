@@ -16,6 +16,7 @@
     xmlns:timetableModel="clr-namespace:CTUScheduler.Presentation.Shared.Models;assembly=CTUScheduler"
     xmlns:paginationViews="clr-namespace:CTUScheduler.Desktop.UI.Views.Features.Pagination"
     xmlns:schedulingModels="clr-namespace:CTUScheduler.Presentation.Features.Scheduling.Models;assembly=CTUScheduler"
+    xmlns:sharedControls="clr-namespace:CTUScheduler.Presentation.Shared.Controls;assembly=CTUScheduler"
     xmlns:components="clr-namespace:CTUScheduler.Desktop.UI.Views.Features.Scheduling.Components"
     x:Class="CTUScheduler.Desktop.UI.Views.Features.Scheduling.Steps.TimetableSchedulerView">
 
@@ -161,9 +162,18 @@
         <!-- Môn và nhóm đang xếp -->
         <Border Grid.Column="0" Classes="CornerBorder">
             <Grid RowDefinitions="auto auto auto *" ClipToBounds="True">
-                <Grid Grid.Row="0" ColumnDefinitions="* auto" Margin="12 8 4 0">
+                <Grid Grid.Row="0" ColumnDefinitions="* auto auto" Margin="12 8 8 0">
                     <TextBlock Classes="Title" Text="Môn đang xếp" VerticalAlignment="Center" />
                     <Button Grid.Column="1" Classes="link" Content="Thêm môn" Command="{Binding AddCourseCommand}" />
+                    <sharedControls:CooldownButton Grid.Column="2"
+                                                   Width="30" Height="30" CornerRadius="15" Padding="0"
+                                                   Background="Transparent"
+                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                   ToolTip.Tip="Tải lại kế hoạch học tập và số chỗ"
+                                                   AutomationProperties.Name="Tải lại kế hoạch học tập và số chỗ"
+                                                   Command="{Binding ReloadPlanCommand}">
+                        <materialIcons:MaterialIcon Kind="Refresh" Width="18" Height="18" />
+                    </sharedControls:CooldownButton>
                 </Grid>
 
                 <StackPanel Grid.Row="1" Margin="12 2 12 8">

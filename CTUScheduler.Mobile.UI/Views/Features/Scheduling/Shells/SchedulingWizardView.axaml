@@ -24,7 +24,7 @@
         <controls:AdaptiveTopBar x:Name="WizardTopBar"
                                  Grid.Row="0"
                                  Title="Lập thời khóa biểu"
-                                 ShowBackButton="False"
+                                 ShowBackButton="{Binding IsAddingCourses, Mode=OneWay}"
                                  BackCommand="{Binding NavigateBackCommand}"
                                  BackAutomationName="Quay lại">
             <controls:AdaptiveTopBar.TrailingContent>
@@ -44,9 +44,8 @@
                                     HorizontalContentAlignment="Stretch"
                                     VerticalContentAlignment="Stretch" />
 
-            <Border x:Name="LoadingOverlay"
-                    Background="{DynamicResource BaseBackgroundColor}"
-                    IsVisible="False"
+            <Border Background="{DynamicResource BaseBackgroundColor}"
+                    IsVisible="{Binding IsLoading^, FallbackValue=False}"
                     Padding="24">
                 <StackPanel VerticalAlignment="Center"
                             HorizontalAlignment="Center"
@@ -77,9 +76,8 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="StepsErrorPanel"
-                    Background="{DynamicResource BaseBackgroundColor}"
-                    IsVisible="False"
+            <Border Background="{DynamicResource BaseBackgroundColor}"
+                    IsVisible="{Binding HasLoadFailed, Mode=OneWay}"
                     Padding="24">
                 <StackPanel VerticalAlignment="Center"
                             HorizontalAlignment="Center"
@@ -97,26 +95,32 @@
                                                     HorizontalAlignment="Center"
                                                     VerticalAlignment="Center" />
                     </Border>
-                    <TextBlock Text="Không tải được môn học"
+                    <TextBlock Text="Không tải được kế hoạch học tập"
                                Classes="mobile-title"
                                TextAlignment="Center"
                                HorizontalAlignment="Center" />
-                    <TextBlock Text="Vui lòng kiểm tra kết nối mạng và thử tải lại dữ liệu."
+                    <TextBlock Text="Kiểm tra kết nối mạng rồi thử lại, hoặc tự tìm môn để xếp."
                                Classes="mobile-subtitle"
                                TextAlignment="Center"
                                HorizontalAlignment="Center" />
                     <Button Classes="mobile-primary-btn"
-                            Command="{Binding LoadStepsCommand}"
+                            Command="{Binding LoadCommand}"
                             HorizontalAlignment="Center"
                             MinWidth="140">
                         <TextBlock Text="Thử lại" TextWrapping="Wrap" />
+                    </Button>
+                    <Button Classes="mobile-secondary-btn"
+                            Command="{Binding AddManuallyCommand}"
+                            HorizontalAlignment="Center"
+                            MinWidth="140">
+                        <TextBlock Text="Tự thêm môn" TextWrapping="Wrap" />
                     </Button>
                 </StackPanel>
             </Border>
         </Panel>
 
-        <Border x:Name="PrimaryActionBar"
-                Grid.Row="2"
+        <Border Grid.Row="2"
+                IsVisible="{Binding IsReady, Mode=OneWay}"
                 Background="{DynamicResource SurfacePrimaryBrush}"
                 BorderBrush="{DynamicResource DividerHairlineBrush}"
                 BorderThickness="0,0.75,0,0"

@@ -66,7 +66,7 @@ kế hoạch học tập và xếp lịch học. Ứng dụng hỗ trợ chạy 
       Giải quyết khâu tính toán lịch học tốn thời gian:
       <ul>
         <li>Tự động sinh thời khóa biểu từ các môn trong kế hoạch học tập đã thêm.</li>
-        <li>Chỉ cần ấn tạo, chọn lịch ưng ý và hoàn thành.</li>
+        <li>Mở ra là có lịch, chỉ cần chọn lịch ưng ý rồi lưu.</li>
       </ul>
     </td>
   </tr>
@@ -81,7 +81,7 @@ kế hoạch học tập và xếp lịch học. Ứng dụng hỗ trợ chạy 
       <ul>
         <li>Tự nhập các môn học muốn đăng ký.</li>
         <li>Tự do lựa chọn nhóm học, giảng viên và khung giờ cho từng môn.</li>
-        <li>Sau khi chọn nhóm xong, kết quả hiển thị và thao tác lưu lịch tương tự chế độ tạo tự động.</li>
+        <li>Đổi môn hoặc nhóm ngay trên màn xếp lịch, ứng dụng tự xếp lại và giữ các lịch đã chọn.</li>
       </ul>
     </td>
     <td width="50%"><img src="assets/imgs/TaoTKBThuCong.png" alt="Manual Scheduling" width="100%" /></td>
@@ -228,10 +228,9 @@ dotnet run --project CTUScheduler.Desktop/CTUScheduler.Desktop.csproj
 1. Mở ứng dụng, đăng nhập tài khoản sinh viên cổng thông tin CTU.
 2. Đợi hệ thống tự động đồng bộ và tải thông tin đăng ký học phần mới nhất.
 3. Chuyển sang tab **Học phần** ở thanh điều hướng bên trái.
-4. Bấm **Thêm thời khóa biểu** để mở bảng cấu hình lập lịch.
-5. Chọn phương thức **Thời khóa biểu nhanh** (máy tự động phối hợp lớp) hoặc **Thời khóa biểu thủ công** (tự chọn tay)
-   tùy nhu cầu.
-6. Bấm **Tạo thời khóa biểu** để nhận danh sách các phương án, chọn lịch ưng ý và bấm **Hoàn thành** để lưu lại.
+4. Bấm **Thêm thời khóa biểu**. Ứng dụng tải các môn trong kế hoạch học tập và tự xếp lịch.
+5. Nếu muốn đổi, mở từng môn để tích hoặc bỏ nhóm, hoặc bấm **Thêm môn**. Lịch sẽ được xếp lại.
+6. Tích các lịch ưng ý và bấm **Lưu** để lưu lại.
 7. Bạn có thể chọn **Export ra Excel** để in ấn hoặc kết xuất file JSON để lưu trữ cục bộ.
 
 ## <a id="author"></a> Đội ngũ phát triển

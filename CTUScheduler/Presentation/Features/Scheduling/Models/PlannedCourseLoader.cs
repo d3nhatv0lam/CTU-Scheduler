@@ -9,8 +9,6 @@ using CTUScheduler.Core.Exceptions;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 using CTUScheduler.Core.Models.Shared.Results;
 using CTUScheduler.Presentation.Features.Scheduling.Models.Context;
-using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
-using DynamicData;
 using Microsoft.Extensions.Logging;
 
 namespace CTUScheduler.Presentation.Features.Scheduling.Models;
@@ -28,17 +26,40 @@ public class PlannedCourseLoader(
     public async Task LoadAsync(SchedulingWizardContext context, CancellationToken cancellationToken = default)
     {
         // Vào thẳng màn xếp lịch ngay khi mở app thì kế hoạch có thể chưa được tải
-        if (plannedCourseStore.Current is null)
-        {
-            var result = await courseRegistrationService.RefreshPlannedCourseAsync(cancellationToken);
-            if (!result.IsSuccess)
-            {
-                throw new BatchFetchAbortedException(
-                    result.FirstErrorMessage ?? "Không thể tải kế hoạch học tập.", result.Exception, result.Kind);
-            }
-        }
+        if (plannedCourseStore.Current is null) await RefreshPlanAsync(cancellationToken);
 
-        await LoadCoursesAsync(context, BuildLookup(plannedCourseStore.Current ?? []), cancellationToken);
+        await LoadCoursesAsync(context, BuildLookup(plannedCourseStore.Current ?? []), [], cancellationToken);
+    }
+
+    /// <summary>
+    /// Tải lại kế hoạch học tập và số chỗ. Các môn trong kế hoạch trở về mặc định, môn tự thêm được giữ nguyên.
+    /// </summary>
+    /// <exception cref="BatchFetchAbortedException">Phiên hết hạn, hoặc không tải được kế hoạch học tập</exception>
+    public async Task ReloadAsync(SchedulingWizardContext context, CancellationToken cancellationToken = default)
+    {
+        var previous = BuildLookup(plannedCourseStore.Current ?? []);
+        await RefreshPlanAsync(cancellationToken);
+        var planned = BuildLookup(plannedCourseStore.Current ?? []);
+
+        await LoadCoursesAsync(context, planned, previous.Keys.Where(x => !planned.ContainsKey(x)).ToList(),
+            cancellationToken);
+
+        // Còn môn giữ số chỗ cũ thì không được ghi là vừa cập nhật
+        if (context.MissingCourseCodes.Count == 0 &&
+            context.CourseBlueprints.Items.All(x => planned.ContainsKey(x.CoreCourse.Code)))
+        {
+            context.SeatsUpdatedAt = DateTimeOffset.Now;
+        }
+    }
+
+    private async Task RefreshPlanAsync(CancellationToken cancellationToken)
+    {
+        var result = await courseRegistrationService.RefreshPlannedCourseAsync(cancellationToken);
+        if (!result.IsSuccess)
+        {
+            throw new BatchFetchAbortedException(
+                result.FirstErrorMessage ?? "Không thể tải kế hoạch học tập.", result.Exception, result.Kind);
+        }
     }
 
     /// <summary>Chỉ tải lại các môn lần trước không lấy được</summary>
@@ -50,18 +71,20 @@ public class PlannedCourseLoader(
             .Where(x => missing.Contains(x.Key))
             .ToDictionary(StringComparer.OrdinalIgnoreCase);
 
-        return LoadCoursesAsync(context, planned, cancellationToken);
+        return LoadCoursesAsync(context, planned, [], cancellationToken);
     }
 
     private async Task LoadCoursesAsync(
         SchedulingWizardContext context,
         Dictionary<string, PlannedCourse> plannedByCode,
+        IReadOnlyList<string> droppedCodes,
         CancellationToken cancellationToken)
     {
         context.LoadedCourseCount = 0;
         context.TotalCourseCount = plannedByCode.Count;
         if (plannedByCode.Count == 0)
         {
+            context.ReplacePlannedCourses([], droppedCodes);
             context.MissingCourseCodes = [];
             return;
         }
@@ -108,16 +131,10 @@ public class PlannedCourseLoader(
                 received.Count, plannedByCode.Count);
         }
 
-        context.CourseBlueprints.AddRange(blueprints);
+        context.ReplacePlannedCourses(blueprints, [.. droppedCodes, .. emptyCodes]);
         context.MissingCourseCodes = plannedByCode.Keys.Where(code => !received.Contains(code)).ToList();
         // Tải lại môn thiếu không làm mới số chỗ của các môn đã có, nên giữ giờ của lượt đầu
         if (received.Count > 0) context.SeatsUpdatedAt ??= DateTimeOffset.Now;
-
-        if (context.MissingCourseCodes.Count > 0)
-        {
-            context.AddLoadWarning(
-                $"Chưa lấy được {string.Join(", ", context.MissingCourseCodes)}, lịch sẽ thiếu các môn này.");
-        }
 
         if (emptyCodes.Count > 0)
         {

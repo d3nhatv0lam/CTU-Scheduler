@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
-using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
+using CTUScheduler.Presentation.Features.Scheduling.Models;
 using FluentAssertions;
 using Xunit;
 

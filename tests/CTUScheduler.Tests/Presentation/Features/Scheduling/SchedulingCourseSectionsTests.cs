@@ -1,9 +1,7 @@
 using System;
 using System.Linq;
-using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading;
-using System.Threading.Tasks;
 using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.AppServices.Services.CtuSessions;
 using CTUScheduler.AppServices.Services.ScheduleService;
@@ -13,18 +11,13 @@ using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 using CTUScheduler.Core.Models.Shared;
 using CTUScheduler.Presentation.Features.Scheduling.Models;
 using CTUScheduler.Presentation.Features.Scheduling.Models.Context;
-using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
-using CTUScheduler.Presentation.Features.Scheduling.Shared.Interfaces;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Components;
-using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;
 using CTUScheduler.Presentation.Services.Factories;
-using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
-using ReactiveUI;
 using Xunit;
 using static CTUScheduler.Tests.ReactiveUiTestSetup;
 
@@ -132,35 +125,6 @@ public class SchedulingCourseSectionsTests
         OnUi(() => { alternative.SelectedReplacement = null; });
 
         vm.SchedulingCourseCoordinatorVM.GetGroupedCourses().Should().HaveCount(2);
-    }
-
-    [Fact]
-    public void AddingCoursesFromScheduler_ReturnsToSchedulerOnBack()
-    {
-        using var context = new SchedulingWizardContext();
-        using var scheduler = Scheduler(context);
-        var strategy = new StepsStrategy([Substitute.For<IWizardStep>(), scheduler]);
-        using var wizard = OnUi(() => new SchedulingWizardViewModel(
-            Substitute.For<IScreen>(), strategy, Substitute.For<INavigationRegionManager>(),
-            Substitute.For<IUserInteractionService>(), NullLogger<SchedulingWizardViewModel>.Instance));
-        OnUi(() => { wizard.LoadStepsCommand.Execute().Subscribe(); });
-        WaitUntil(() => wizard.CurrentWizardStep == scheduler && !scheduler.IsAddingCourses);
-
-        OnUi(() => { scheduler.AddCourseCommand.Execute().Subscribe(); });
-        WaitUntil(() => wizard.CurrentStepIndex == 0 && scheduler.IsAddingCourses);
-
-        OnUi(() => { wizard.NavigateBackCommand.Execute().Subscribe(); });
-        WaitUntil(() => wizard.CurrentWizardStep == scheduler && !scheduler.IsAddingCourses);
-    }
-
-    private sealed class StepsStrategy(IWizardStep[] steps) : SchedulingStrategy(Substitute.For<IViewModelFactory>())
-    {
-        public override string Name => nameof(StepsStrategy);
-        public override int StartStepIndex => 1;
-
-        public override Task<IWizardStep[]> CreateStepsAsync(
-            SchedulingWizardContext context, CompositeDisposable disposables, CancellationToken cancellationToken = default) =>
-            Task.FromResult(steps);
     }
 
     private static (SchedulingCourseViewModel Main, SchedulingCourseViewModel Alternative) AddMainAndAlternative(
