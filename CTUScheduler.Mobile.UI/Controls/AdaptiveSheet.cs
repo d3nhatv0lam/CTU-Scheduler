@@ -10,6 +10,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Metadata;
+using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Shared.Behaviors;
@@ -458,6 +459,7 @@ public class AdaptiveSheet : Control
         if (isCompact)
         {
             surface.Padding = new Thickness(0, 0, 0, 12);
+            surface.AttachedToVisualTree += OnCompactSurfaceAttached;
             Interaction.GetBehaviors(surface).Add(new SafeAreaPaddingBehavior
             {
                 ApplyTop = false,
@@ -503,6 +505,19 @@ public class AdaptiveSheet : Control
 
         surface.Child = layoutGrid;
         return surface;
+    }
+
+    // Ursa chỉ đặt vị trí lúc mở, nội dung dài ra sau đó sẽ tràn khỏi mép dưới màn hình
+    private static void OnCompactSurfaceAttached(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if ((sender as Visual)?.FindAncestorOfType<CustomDrawerControl>() is not { } drawer)
+            return;
+
+        drawer.SizeChanged += (_, args) =>
+        {
+            if (args.PreviousSize.Height > 0d && drawer.GetVisualParent() is { } host)
+                Canvas.SetTop(drawer, Math.Max(0d, host.Bounds.Height - args.NewSize.Height));
+        };
     }
 
     private static Button BuildDragHandle(SheetDialogContext dialogContext)

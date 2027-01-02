@@ -14,9 +14,11 @@ using CTUScheduler.AppServices.Services.TimetableGeneratorService.Models;
 using CTUScheduler.AppServices.Services.UserSessionService;
 using CTUScheduler.Core.Algorithms;
 using CTUScheduler.Core.Algorithms.Pruning;
+using CTUScheduler.Core.Exceptions;
 using CTUScheduler.Core.Interfaces;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 using CTUScheduler.Core.Models.Shared;
+using CTUScheduler.Core.Models.Shared.Results;
 using CTUScheduler.Core.Models.Timetable;
 using CTUScheduler.Presentation.Base;
 using CTUScheduler.Presentation.Features.Pagination.Models;
@@ -54,18 +56,25 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
     [ObservableAsProperty] private bool _hasNoResults;
     private readonly BehaviorSubject<IComparer<SelectableTimetableLayout>> _timetableOrder = new(TimetableOrder);
     private readonly Subject<Unit> _generationSuperseded = new();
-    private bool _hasGeneratedAtLeastOnce;
     private string _lastScheduledCourses = string.Empty;
-    private Func<string> _explainNoResults = () => string.Empty;
+    private Func<(string Message, string? CourseCode)> _explainNoResults = () => (string.Empty, null);
 
     /// <summary>Lý do không có lịch nào để hiện, trống nếu có lịch</summary>
     [Reactive] private string _noResultsMessage = string.Empty;
+
+    /// <summary>Môn nên sửa nhóm trước tiên khi không có lịch</summary>
+    [Reactive] private SchedulingCourseViewModel? _noResultsCourse;
 
     /// <summary>Lưu ý về kết quả đang hiện, trống nếu không có gì cần nói</summary>
     [Reactive] private string _statusMessage = string.Empty;
 
     /// <summary>Đang mở bảng sửa môn, chờ sửa xong mới xếp lại</summary>
     [Reactive] private bool _isEditingCourses;
+
+    /// <summary>Đang ở trang thêm môn, chờ quay lại mới xếp</summary>
+    [Reactive] private bool _isAddingCourses;
+
+    [ObservableAsProperty] private string _coursesSummary = string.Empty;
 
     private static IComparer<SelectableTimetableLayout> TimetableOrder =>
         SortExpressionComparer<SelectableTimetableLayout>
@@ -76,12 +85,16 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
     public SchedulingCourseCoordinatorViewModel SchedulingCourseCoordinatorVM { get; }
     public TimetablePaginationViewModel PaginationTimeTableViewModel { get; }
     public AvoidanceFilterViewModel AvoidanceFilterVM { get; }
+    public SchedulingWizardContext Context { get; }
 
 
     public IObservable<bool> CanNavigateNext { get; }
     public ReactiveCommand<Unit, TimetableGenerationResult> GenerateTimeTableCommand { get; }
     public ReactiveCommand<Unit, Unit> CancelGenerationCommand { get; }
     public ReactiveCommand<SchedulingCourseViewModel, Unit> RemoveCourseCommand { get; }
+    public ReactiveCommand<Unit, Unit> AddCourseCommand { get; }
+    public ReactiveCommand<Unit, Unit> RetryMissingCoursesCommand { get; }
+    public ReactiveCommand<Unit, Unit> IncludeFullSectionsCommand { get; }
     public ReactiveCommand<SelectableTimetableLayout, Unit> ShowTimetableDetailsCommand { get; }
 
     public TimetableSchedulerViewModel(SchedulingWizardContext context,
@@ -92,8 +105,10 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
         IUserInteractionService userInteractionService,
         IProfileQueryService profileQueryService,
         IViewModelFactory viewModelFactory,
+        PlannedCourseLoader plannedCourseLoader,
         ILoggerFactory loggerFactory)
     {
+        Context = context;
         _scheduleRegistrationService = scheduleRegistrationService;
         _timetableGeneratorService = timetableGeneratorService;
         _userSessionService = userSessionService;
@@ -116,6 +131,45 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
             {
                 context.CourseBlueprints.Remove(course.Blueprint);
             })
+            .DisposeWith(_disposables);
+
+        // Màn hình chứa sẽ mở trang thêm môn
+        AddCourseCommand = ReactiveCommand.Create(() => { }).DisposeWith(_disposables);
+
+        IncludeFullSectionsCommand = ReactiveCommand.Create(() =>
+            {
+                foreach (var course in SchedulingCourseCoordinatorVM.SchedulingCourses
+                             .Where(x => x.SkippedFullSectionCount > 0))
+                {
+                    foreach (var section in course.Sections.Where(x => x.IsFull)) section.IsSelected = true;
+                }
+            })
+            .DisposeWith(_disposables);
+
+        RetryMissingCoursesCommand = ReactiveCommand.CreateFromTask(ct => plannedCourseLoader.RetryMissingAsync(context, ct))
+            .DisposeWith(_disposables);
+
+        // Môn còn thiếu đã hiện ngay trên màn hình, không cần báo thêm
+        RetryMissingCoursesCommand.Subscribe(_ => context.ClearLoadWarnings())
+            .DisposeWith(_disposables);
+
+        RetryMissingCoursesCommand.ThrownExceptions
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(ex =>
+            {
+                _logger.LogWarning(ex, "Failed to retry missing courses");
+                userInteractionService.Toast.Light.Error(
+                    ex is BatchFetchAbortedException { Kind: OperationFailureReason.Unauthorized }
+                        ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+                        : "Chưa tải lại được môn học. Vui lòng thử lại.");
+            })
+            .DisposeWith(_disposables);
+
+        _coursesSummaryHelper = SchedulingCourseCoordinatorVM.CoursesChanged
+            .Merge(context.WhenAnyValue(x => x.MissingCourseCodes).Select(_ => Unit.Default))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Select(_ => DescribeCourses())
+            .ToProperty(this, nameof(CoursesSummary), initialValue: string.Empty)
             .DisposeWith(_disposables);
 
         _selectedPreset = Presets[0];
@@ -142,7 +196,6 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                     () => new CancellationDisposable(),
                     stopSource =>
                     {
-                        _hasGeneratedAtLeastOnce = true;
                         StatusMessage = string.Empty;
                         var groupedCourses = SchedulingCourseCoordinatorVM.GetGroupedCourses();
                         _lastScheduledCourses = GetCoursesKey(groupedCourses);
@@ -162,8 +215,11 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                             pruningRules.Add(new MaxCreditsPruningRule(maxCredits.Value));
                         }
 
-                        _explainNoResults = () => DescribeNoTimetable(
-                            NoTimetableExplainer.Explain(courseSectionFlatten, maxCredits, avoidanceSlots), maxCredits);
+                        _explainNoResults = () =>
+                        {
+                            var reason = NoTimetableExplainer.Explain(courseSectionFlatten, maxCredits, avoidanceSlots);
+                            return (DescribeNoTimetable(reason, maxCredits), reason.Courses.LastOrDefault()?.Code);
+                        };
 
                         var options = new ScheduleGenerationOptions()
                         {
@@ -206,7 +262,9 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                 }
 
                 var kept = PaginationTimeTableViewModel.GetSelectedItems();
-                var reason = result.Timetables.Count == 0 ? _explainNoResults() : string.Empty;
+                var (reason, courseCode) = result.Timetables.Count == 0 ? _explainNoResults() : (string.Empty, null);
+                NoResultsCourse = SchedulingCourseCoordinatorVM.SchedulingCourses
+                    .FirstOrDefault(x => x.Item.Code == courseCode);
                 // Còn lịch đã chọn thì vẫn phải thấy chúng, lý do chỉ hiện thành một dòng phía trên
                 NoResultsMessage = kept.Count == 0 ? reason : string.Empty;
                 StatusMessage = result.IsPartial
@@ -240,19 +298,19 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
         var coursesSettled = SchedulingCourseCoordinatorVM.CoursesChanged
             .Throttle(TimeSpan.FromMilliseconds(500));
 
-        var editingFinished = this.WhenAnyValue(x => x.IsEditingCourses)
+        var editingFinished = this.WhenAnyValue(x => x.IsEditingCourses, x => x.IsAddingCourses)
             .Skip(1)
             .Select(_ => Unit.Default);
 
-        // Tự xếp lại khi có thay đổi, chỉ sau khi người dùng đã xếp lần đầu. Lượt đang chạy bị bỏ vì kết quả đã cũ.
+        // Tự xếp lần đầu khi đã nạp môn và xếp lại khi có thay đổi. Lượt đang chạy bị bỏ vì kết quả đã cũ.
         Observable.Merge(
                 presetChanged,
                 AvoidanceFilterVM.FilterCommitted,
                 coursesSettled.Merge(editingFinished)
                     .ObserveOn(RxSchedulers.MainThreadScheduler)
-                    .Where(_ => !IsEditingCourses && HasCourseChanges()))
+                    .Where(_ => !IsEditingCourses && !IsAddingCourses && HasCourseChanges()))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Where(_ => _hasGeneratedAtLeastOnce)
+            .Where(_ => SchedulingCourseCoordinatorVM.SchedulingCourses.Count > 0 || HasCourseChanges())
             .Subscribe(_ =>
             {
                 _generationSuperseded.OnNext(Unit.Default);
@@ -293,6 +351,16 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
                 $"{names} trùng giờ ở mọi nhóm còn lại sau khi tránh buổi. Hãy bỏ bớt buổi tránh hoặc thêm nhóm.",
             _ => "Các môn đang xếp không khớp giờ với nhau. Hãy thêm nhóm hoặc bớt môn."
         };
+    }
+
+    private string DescribeCourses()
+    {
+        var courses = SchedulingCourseCoordinatorVM.SchedulingCourses;
+        var missing = Context.MissingCourseCodes.Count;
+        var skipped = courses.Sum(x => x.SkippedFullSectionCount);
+
+        var text = missing > 0 ? $"{courses.Count}/{courses.Count + missing} môn" : $"{courses.Count} môn";
+        return skipped > 0 ? $"{text} · bỏ qua {skipped} nhóm hết chỗ" : text;
     }
 
     private bool HasCourseChanges() =>

@@ -38,11 +38,21 @@ public partial class SchedulingWizardView : ReactiveUserControl<SchedulingWizard
 
             this.WhenAnyValue(x => x.ViewModel)
                 .Select(vm => vm is null
-                    ? Observable.Return<(int, IWizardStep[], IWizardStep?)>((0, [], null))
-                    : vm.WhenAnyValue(v => v.CurrentStepIndex, v => v.StepsVM, v => v.CurrentWizardStep))
+                    ? Observable.Return<(IWizardStep[], IWizardStep?)>(([], null))
+                    : vm.WhenAnyValue(v => v.StepsVM, v => v.CurrentWizardStep))
                 .Switch()
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(state => UpdateHeaderProgress(state.Item1, state.Item2, state.Item3))
+                .Subscribe(state => UpdateStep(state.Item1, state.Item2))
+                .DisposeWith(disposables);
+
+            this.WhenAnyValue(x => x.ViewModel!.CurrentWizardStep)
+                .Select(step => step is TimetableSchedulerViewModel scheduler
+                    ? scheduler.WhenAnyValue(x => x.PaginationTimeTableViewModel.SelectedItemCount)
+                        .Select(count => count > 0 ? $"Lưu {count} lịch" : "Chọn lịch để lưu")
+                    : Observable.Return("Xong"))
+                .Switch()
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(text => PrimaryActionText.Text = text)
                 .DisposeWith(disposables);
 
             if (_backNavigationCoordinator is not null)
@@ -61,30 +71,14 @@ public partial class SchedulingWizardView : ReactiveUserControl<SchedulingWizard
         _backNavigationCoordinator = backNavigationCoordinator;
     }
 
-    private void UpdateHeaderProgress(int stepIndex, IWizardStep[] steps, IWizardStep? currentStep)
+    private void UpdateStep(IWizardStep[] steps, IWizardStep? currentStep)
     {
         _stepsCount = steps.Length;
 
-        WizardTopBar.Title = currentStep switch
-        {
-            FindCourseViewModel => "Chọn học phần",
-            TimetableSchedulerViewModel => "Sắp xếp thời khóa biểu",
-            _ => "Lập thời khóa biểu"
-        };
-
-        if (steps.Length > 0)
-        {
-            int current = Math.Clamp(stepIndex + 1, 1, steps.Length);
-            WizardTopBar.Subtitle = $"Bước {current} / {steps.Length}";
-            StepProgressBar.Maximum = steps.Length;
-            StepProgressBar.Value = current;
-        }
-        else
-        {
-            WizardTopBar.Subtitle = _isLoading ? "Đang tải..." : "Chưa có dữ liệu bước";
-            StepProgressBar.Maximum = 1;
-            StepProgressBar.Value = 0;
-        }
+        WizardTopBar.Title = currentStep is FindCourseViewModel ? "Thêm môn" : "Lập thời khóa biểu";
+        // Màn xếp lịch là màn chính, rời khỏi nó bằng nút đóng
+        WizardTopBar.ShowBackButton = currentStep is FindCourseViewModel;
+        PrimaryActionBar.IsVisible = currentStep is not null;
 
         UpdateOverlayStates();
     }
@@ -106,7 +100,7 @@ public partial class SchedulingWizardView : ReactiveUserControl<SchedulingWizard
 
     private bool HandleWizardBack()
     {
-        if (ViewModel is not { CurrentStepIndex: > 0 } vm)
+        if (ViewModel is not { IsAddingFromScheduler: true } vm)
             return false;
 
         if (!((ICommand)vm.NavigateBackCommand).CanExecute(null))

@@ -240,7 +240,10 @@ public class KeepRegisteredSchedulingStrategyTests
                 userInteraction,
                 profileQuery,
                 factory,
-                NullLoggerFactory.Instance));
+                new PlannedCourseLoader(
+                Substitute.For<ICourseCatalogService>(), Substitute.For<ICourseRegistrationService>(),
+                Substitute.For<IPlannedCourseStore>(), NullLogger<PlannedCourseLoader>.Instance),
+            NullLoggerFactory.Instance));
 
         return factory;
     }

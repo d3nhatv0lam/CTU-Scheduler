@@ -2,6 +2,7 @@ using System;
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
+using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using CTUScheduler.Core.Exceptions;
@@ -40,6 +41,9 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
     [ObservableAsProperty] private string _btnNextContent = "Tiếp theo";
     [ObservableAsProperty] private string _btnBackContent = "Quay lại";
     [Reactive] private int _currentStepIndex;
+
+    /// <summary>Trang thêm môn được mở từ màn xếp lịch, nên quay lại sẽ về màn đó</summary>
+    [Reactive] private bool _isAddingFromScheduler;
 
     public string UrlPathSegment => nameof(SchedulingWizardViewModel);
     public IScreen HostScreen { get; }
@@ -128,6 +132,24 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
 
         CurrentStepIndex = strategy.StartStepIndex;
 
+        this.WhenAnyValue(x => x.StepsVM, x => x.CurrentStepIndex)
+            .Subscribe(state =>
+            {
+                foreach (var scheduler in state.Item1.OfType<TimetableSchedulerViewModel>())
+                    scheduler.IsAddingCourses = Array.IndexOf(state.Item1, scheduler) != state.Item2;
+            })
+            .DisposeWith(_disposables);
+
+        this.WhenAnyValue(x => x.StepsVM)
+            .Select(steps => steps.OfType<TimetableSchedulerViewModel>().Select(x => x.AddCourseCommand).Merge())
+            .Switch()
+            .Subscribe(_ =>
+            {
+                IsAddingFromScheduler = true;
+                CurrentStepIndex = 0;
+            })
+            .DisposeWith(_disposables);
+
         this.WhenActivated(disposables =>
         {
             if (StepsVM.Length == 0 || context.CourseBlueprints.Count == 0)
@@ -168,6 +190,7 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
         }
         else if (CurrentStepIndex < StepsVM.Length - 1)
         {
+            IsAddingFromScheduler = false;
             CurrentStepIndex++;
         }
         else
@@ -178,7 +201,12 @@ public partial class SchedulingWizardViewModel : ViewModelBase,
 
     private void NavigateBack()
     {
-        if (CurrentStepIndex <= 0)
+        if (IsAddingFromScheduler)
+        {
+            IsAddingFromScheduler = false;
+            CurrentStepIndex++;
+        }
+        else if (CurrentStepIndex <= 0)
         {
             _navigationRegionManager.NavigateAndResetTo<SelectionViewModel>(RegionIds.Scheduling);
         }

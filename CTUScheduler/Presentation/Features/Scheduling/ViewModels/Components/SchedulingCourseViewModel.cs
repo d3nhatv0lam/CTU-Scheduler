@@ -26,6 +26,9 @@ public partial class SchedulingCourseViewModel : ViewModelBase, INeedArgs<Course
     [Reactive] private SchedulingCourseViewModel? _selectedReplacement;
 
     [ObservableAsProperty] private bool _isLocked;
+
+    /// <summary>Một dòng mô tả các nhóm đang xếp và vai trò của môn</summary>
+    [ObservableAsProperty] private string _summary = string.Empty;
     private bool _isSyncingSections;
 
     /// <summary>Môn học chỉ gồm các nhóm đang được xếp</summary>
@@ -74,6 +77,10 @@ public partial class SchedulingCourseViewModel : ViewModelBase, INeedArgs<Course
             .ToProperty(this, nameof(IsLocked))
             .DisposeWith(_disposables);
 
+        _summaryHelper = this.WhenAnyValue(x => x.Item, x => x.SelectedReplacement, (_, _) => DescribeSections())
+            .ToProperty(this, nameof(Summary), initialValue: DescribeSections())
+            .DisposeWith(_disposables);
+
         SchedulingCourseViewModel? oldReplacement = SelectedReplacement;
         this.WhenAnyValue(x => x.SelectedReplacement)
             .Subscribe(newReplacement =>
@@ -89,6 +96,20 @@ public partial class SchedulingCourseViewModel : ViewModelBase, INeedArgs<Course
                 oldReplacement = newReplacement;
             })
             .DisposeWith(_disposables);
+    }
+
+    private string DescribeSections()
+    {
+        var count = Item.Sections.Count;
+        var text = Blueprint.RegisteredGroup is { } group && count == 1 && Item.Sections[0].Group == group
+            ? $"Giữ nhóm {group} đã đăng ký, bấm để đổi"
+            : count == Sections.Count
+                ? $"Xếp cả {count} nhóm"
+                : $"Xếp {count}/{Sections.Count} nhóm";
+
+        if (SkippedFullSectionCount > 0) text += $" · {SkippedFullSectionCount} nhóm hết chỗ";
+        if (SelectedReplacement is { } main) text += $" · thay cho {main.Item.Code}";
+        return text;
     }
 
     private void SyncSections(IReadOnlyCollection<CourseSection> selected)

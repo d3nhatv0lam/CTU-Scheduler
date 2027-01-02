@@ -24,71 +24,34 @@
     x:Class="CTUScheduler.Mobile.UI.Views.Features.Scheduling.Steps.TimetableSchedulerView">
 
     <rxui:ReactiveUserControl.Resources>
-        <DataTemplate x:Key="CourseConfigTemplate" x:DataType="compVms:SchedulingCourseViewModel">
-            <Border Classes="SurfaceCard"
-                    Padding="12"
-                    Margin="0,0,0,10">
-                <StackPanel Spacing="8">
-                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                        <StackPanel Grid.Column="0" Spacing="2">
-                            <TextBlock Classes="mobile-label">
-                                <Run Text="{Binding Item.Code, Mode=OneTime}" />
-                                <Run Text=" - " />
-                                <Run Text="{Binding Item.Name_VN, Mode=OneTime}" />
-                            </TextBlock>
-                            <TextBlock Text="{Binding Item.Sections.Count, Mode=OneTime, StringFormat=Số nhóm đã chọn: {0}}"
-                                       Classes="mobile-caption" />
-                        </StackPanel>
-
-                        <Border Grid.Column="1"
-                                Background="{DynamicResource PrimaryContainerBrush}"
-                                CornerRadius="6"
-                                Padding="8,3"
-                                VerticalAlignment="Top">
-                            <TextBlock Text="{Binding Item.Credits, Mode=OneTime, StringFormat={}{0} TC}"
-                                       FontSize="12"
-                                       FontWeight="Bold"
-                                       Foreground="{DynamicResource OnPrimaryContainerBrush}" />
-                        </Border>
-                    </Grid>
-
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="14"
-                                IsEnabled="{Binding !IsLocked, Mode=OneWay}">
-                        <RadioButton IsChecked="{Binding IsMainCourse, Mode=TwoWay}">
-                            <TextBlock Text="Môn chính"
-                                       TextWrapping="Wrap"
-                                       VerticalAlignment="Center" />
-                        </RadioButton>
-                        <RadioButton IsChecked="{Binding IsMainCourse, Mode=TwoWay, Converter={x:Static BoolConverters.Not}}">
-                            <TextBlock Text="Môn thay thế"
-                                       TextWrapping="Wrap"
-                                       VerticalAlignment="Center" />
-                        </RadioButton>
+        <DataTemplate x:Key="CourseRowTemplate" x:DataType="compVms:SchedulingCourseViewModel">
+            <Button Classes="sheet-action-row"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    MinHeight="56"
+                    Click="OnOpenCourseClick">
+                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Classes="mobile-label">
+                            <Run Text="{Binding Item.Code, Mode=OneWay}" />
+                            <Run Text=" - " />
+                            <Run Text="{Binding Item.Name_VN, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding Summary, Mode=OneWay}"
+                                   Classes="mobile-caption" />
+                        <TextBlock Text="Mọi nhóm đang xếp đều hết chỗ"
+                                   Classes="mobile-caption"
+                                   Foreground="{DynamicResource RedColor}"
+                                   IsVisible="{Binding HasOnlyFullSections, Mode=OneWay}" />
                     </StackPanel>
-
-                    <TextBlock Text="Đang là môn thay thế cho môn khác nên không thể chuyển vai trò."
-                               Classes="mobile-caption"
-                               Foreground="{DynamicResource RedColor}"
-                               IsVisible="{Binding IsLocked, Mode=OneWay}" />
-
-                    <ComboBox HorizontalAlignment="Stretch"
-                              IsVisible="{Binding !IsMainCourse, Mode=OneWay}"
-                              PlaceholderText="Chọn môn chính cần thay thế..."
-                              ItemsSource="{Binding ReplacementOptions, Mode=OneWay}"
-                              SelectedItem="{Binding SelectedReplacement, Mode=TwoWay}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="compVms:SchedulingCourseViewModel">
-                                <TextBlock TextWrapping="Wrap">
-                                    <Run Text="{Binding Item.Code, Mode=OneTime}" />
-                                    <Run Text=" - " />
-                                    <Run Text="{Binding Item.Name_VN, Mode=OneTime}" />
-                                </TextBlock>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </StackPanel>
-            </Border>
+                    <materialIcons:MaterialIcon Grid.Column="1"
+                                                Kind="ChevronRight"
+                                                Width="20"
+                                                Height="20"
+                                                Foreground="{DynamicResource PrimaryBrush}"
+                                                VerticalAlignment="Center" />
+                </Grid>
+            </Button>
         </DataTemplate>
     </rxui:ReactiveUserControl.Resources>
 
@@ -200,22 +163,6 @@
                                 </Grid>
                             </Button>
 
-                            <Button Classes="mobile-primary-btn"
-                                    MinHeight="46"
-                                    HorizontalAlignment="Stretch"
-                                    Command="{Binding GenerateTimeTableCommand}">
-                                <StackPanel Orientation="Horizontal"
-                                            Spacing="8"
-                                            HorizontalAlignment="Center">
-                                    <materialIcons:MaterialIcon Kind="CalendarPlus"
-                                                                Width="20"
-                                                                Height="20"
-                                                                Foreground="White" />
-                                    <TextBlock Text="Tạo thời khóa biểu"
-                                               TextWrapping="Wrap"
-                                               VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
                         </StackPanel>
                     </Border>
 
@@ -223,21 +170,27 @@
                                   HorizontalScrollBarVisibility="Disabled"
                                   VerticalScrollBarVisibility="Auto">
                         <StackPanel Spacing="8" Margin="12">
-                            <TextBlock Text="Danh sách học phần xếp lịch"
+                            <TextBlock Text="{Binding CoursesSummary, Mode=OneWay}"
                                        Classes="mobile-label"
                                        Margin="2,0,2,4" />
                             <ItemsRepeater ItemsSource="{Binding SchedulingCourseCoordinatorVM.SchedulingCourses, Mode=OneWay}"
-                                           ItemTemplate="{StaticResource CourseConfigTemplate}">
+                                           ItemTemplate="{StaticResource CourseRowTemplate}">
                                 <ItemsRepeater.Layout>
                                     <StackLayout Orientation="Vertical" Spacing="0" />
                                 </ItemsRepeater.Layout>
                             </ItemsRepeater>
+                            <Button Classes="mobile-secondary-btn"
+                                    MinHeight="44"
+                                    HorizontalAlignment="Stretch"
+                                    Click="OnAddCourseClick">
+                                <TextBlock Text="Thêm môn" />
+                            </Button>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
             </Border>
 
-            <!-- Compact Filter Chip Strip + Generate CTA (~96dp total) -->
+            <!-- Tiêu chí, buổi tránh và các môn đang xếp -->
             <Border x:Name="CompactHeaderPanel"
                     Grid.Row="0"
                     Grid.Column="1"
@@ -246,7 +199,7 @@
                     BorderThickness="0,0,0,0.75"
                     Padding="12,8">
                 <StackPanel Spacing="8">
-                    <Grid ColumnDefinitions="*, Auto, Auto"
+                    <Grid ColumnDefinitions="*, Auto"
                           ColumnSpacing="6">
                         <Button Grid.Column="0"
                                 Classes="filter-chip active"
@@ -306,45 +259,81 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Grid.Column="2"
-                                Classes="filter-chip"
-                                Padding="10,6"
-                                Click="OnOpenCoursesConfigSheetClick"
-                                AutomationProperties.Name="Cấu hình môn chính và môn thay thế">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                <materialIcons:MaterialIcon Kind="BookCogOutline"
-                                                            Width="16"
-                                                            Height="16"
-                                                            Foreground="{DynamicResource PrimaryBrush}" />
-                                <TextBlock Text="{Binding SchedulingCourseCoordinatorVM.SchedulingCourses.Count, Mode=OneWay, StringFormat={}{0} môn}"
-                                           FontSize="12.5"
-                                           FontWeight="SemiBold"
-                                           VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
                     </Grid>
 
-                    <Button Classes="mobile-primary-btn"
-                            MinHeight="44"
-                            HorizontalAlignment="Stretch"
-                            Command="{Binding GenerateTimeTableCommand}">
-                        <StackPanel Orientation="Horizontal"
-                                    Spacing="8"
-                                    HorizontalAlignment="Center">
-                            <materialIcons:MaterialIcon Kind="CalendarPlus"
-                                                        Width="19"
-                                                        Height="19"
-                                                        Foreground="White" />
-                            <TextBlock Text="Tạo thời khóa biểu"
-                                       TextWrapping="Wrap"
-                                       VerticalAlignment="Center" />
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding CoursesSummary, Mode=OneWay}"
+                                       Classes="mobile-label"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Context.SeatsUpdatedAt, Mode=OneWay, StringFormat='Số chỗ cập nhật lúc {0:H:mm}'}"
+                                       Classes="mobile-caption"
+                                       IsVisible="{Binding Context.SeatsUpdatedAt, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </StackPanel>
-                    </Button>
+                        <Button Grid.Column="1"
+                                Classes="mobile-secondary-btn"
+                                MinHeight="44"
+                                Click="OnOpenCoursesSheetClick">
+                            <TextBlock Text="Sửa môn" />
+                        </Button>
+                    </Grid>
                 </StackPanel>
             </Border>
 
             <!-- Vùng kết quả phương án thời khóa biểu -->
-            <Panel Grid.Row="1" Grid.Column="1">
+            <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="Auto, *">
+                <StackPanel Grid.Row="0">
+                    <!-- Đang xếp lại nhưng vẫn giữ kết quả cũ để xem -->
+                    <Grid x:Name="RegeneratingBar"
+                          ColumnDefinitions="*, Auto"
+                          ColumnSpacing="10"
+                          Margin="14,6,14,0"
+                          IsVisible="False">
+                        <StackPanel Grid.Column="0" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Text="Đang xếp lại lịch..." Classes="mobile-caption" />
+                            <ProgressBar IsIndeterminate="True"
+                                         Height="3"
+                                         CornerRadius="2"
+                                         Foreground="{DynamicResource PrimaryBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Classes="mobile-secondary-btn"
+                                MinHeight="44"
+                                Command="{Binding CancelGenerationCommand}">
+                            <TextBlock Text="Dừng" />
+                        </Button>
+                    </Grid>
+
+                    <Border Background="{DynamicResource DangerSurfaceBrush}"
+                            CornerRadius="10"
+                            Padding="12,8"
+                            Margin="14,10,14,0"
+                            IsVisible="{Binding Context.MissingCourseCodes.Count, Mode=OneWay, Converter={x:Static local:SchedulingConverters.IntIsPositive}}">
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Context.MissingCourseCodes, Mode=OneWay, Converter={x:Static local:SchedulingConverters.MissingCourses}}"
+                                           Classes="mobile-label"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="Lịch bên dưới đang thiếu môn này."
+                                           Classes="mobile-caption" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Classes="mobile-secondary-btn"
+                                    MinHeight="44"
+                                    Command="{Binding RetryMissingCoursesCommand}">
+                                <TextBlock Text="Tải lại" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="{Binding StatusMessage, Mode=OneWay}"
+                               Classes="mobile-caption"
+                               TextWrapping="Wrap"
+                               Margin="16,10,16,0"
+                               IsVisible="{Binding StatusMessage, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+
+            <Panel Grid.Row="1">
                 <ScrollViewer x:Name="ResultsScrollViewer"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalScrollBarVisibility="Auto"
@@ -353,7 +342,7 @@
                         <!-- Thanh đếm số lượng đã chọn -->
                         <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
                             <TextBlock Grid.Column="0"
-                                       Text="Các phương án đề xuất"
+                                       Text="Lịch gợi ý"
                                        Classes="mobile-label"
                                        VerticalAlignment="Center" />
                             <TextBlock Grid.Column="1"
@@ -386,7 +375,7 @@
                                                           IsEnabled="{Binding IsEnabled, Mode=OneWay}"
                                                           IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                           VerticalAlignment="Center">
-                                                    <TextBlock Text="Chọn phương án"
+                                                    <TextBlock Text="Chọn lịch này"
                                                                Classes="mobile-label" />
                                                 </CheckBox>
 
@@ -452,7 +441,7 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- Trạng thái ban đầu trước khi tạo TKB -->
+                <!-- Chưa có môn, hoặc đã dừng trước khi có lịch -->
                 <ScrollViewer x:Name="InitialReadyPanel"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalScrollBarVisibility="Auto"
@@ -476,14 +465,24 @@
                                                             HorizontalAlignment="Center"
                                                             VerticalAlignment="Center" />
                             </Border>
-                            <TextBlock Text="Sẵn sàng tạo thời khóa biểu"
+                            <TextBlock x:Name="ReadyTitle"
                                        Classes="mobile-title"
                                        TextAlignment="Center"
                                        HorizontalAlignment="Center" />
-                            <TextBlock Text="Điều chỉnh tiêu chí hoặc tránh buổi ở thanh trên nếu cần, rồi bấm &quot;Tạo thời khóa biểu&quot;."
-                                       Classes="mobile-subtitle"
-                                       TextAlignment="Center"
-                                       HorizontalAlignment="Center" />
+                            <Button x:Name="ReadyAddCourseButton"
+                                    Classes="mobile-primary-btn"
+                                    MinHeight="46"
+                                    HorizontalAlignment="Center"
+                                    Click="OnAddCourseClick">
+                                <TextBlock Text="Thêm môn" />
+                            </Button>
+                            <Button x:Name="ReadyGenerateButton"
+                                    Classes="mobile-primary-btn"
+                                    MinHeight="46"
+                                    HorizontalAlignment="Center"
+                                    Command="{Binding GenerateTimeTableCommand}">
+                                <TextBlock Text="Xếp lịch" />
+                            </Button>
                         </StackPanel>
                     </Border>
                 </ScrollViewer>
@@ -501,11 +500,11 @@
                                      Height="4"
                                      CornerRadius="2"
                                      Foreground="{DynamicResource PrimaryBrush}" />
-                        <TextBlock Text="Đang tạo thời khóa biểu..."
+                        <TextBlock Text="Đang xếp lịch..."
                                    Classes="mobile-title"
                                    TextAlignment="Center"
                                    HorizontalAlignment="Center" />
-                        <TextBlock Text="Hệ thống đang tìm kiếm và chấm điểm các phương án không trùng lịch."
+                        <TextBlock Text="Đang tìm các lịch không trùng giờ và chấm điểm theo tiêu chí bạn chọn."
                                    Classes="mobile-subtitle"
                                    TextAlignment="Center"
                                    HorizontalAlignment="Center" />
@@ -536,24 +535,47 @@
                                    MaxHeight="130"
                                    Stretch="Uniform"
                                    HorizontalAlignment="Center" />
-                            <TextBlock Text="Không có thời khóa biểu nào hợp lệ"
+                            <TextBlock Text="Chưa có lịch nào hợp lệ"
                                        Classes="mobile-title"
                                        TextAlignment="Center"
                                        HorizontalAlignment="Center" />
-                            <TextBlock Text="Thử nới lỏng bộ lọc tránh buổi, đổi tiêu chí ưu tiên hoặc quay lại thêm nhóm học phần."
+                            <TextBlock Text="{Binding NoResultsMessage, Mode=OneWay}"
                                        Classes="mobile-subtitle"
                                        TextAlignment="Center"
                                        HorizontalAlignment="Center" />
+                            <Button Classes="mobile-primary-btn"
+                                    MinHeight="46"
+                                    HorizontalAlignment="Stretch"
+                                    IsVisible="{Binding NoResultsCourse, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    Click="OnEditNoResultsCourseClick">
+                                <TextBlock Text="{Binding NoResultsCourse.Item.Code, Mode=OneWay, StringFormat=Sửa nhóm {0}}" />
+                            </Button>
                             <Button Classes="mobile-secondary-btn"
                                     MinHeight="46"
-                                    HorizontalAlignment="Center"
+                                    HorizontalAlignment="Stretch"
+                                    IsVisible="{Binding NoResultsCourse, Mode=OneWay, Converter={x:Static ObjectConverters.IsNull}}"
+                                    Click="OnOpenCoursesSheetClick">
+                                <TextBlock Text="Sửa môn" />
+                            </Button>
+                            <Button x:Name="IncludeFullButton"
+                                    Classes="mobile-secondary-btn"
+                                    MinHeight="46"
+                                    HorizontalAlignment="Stretch"
+                                    Command="{Binding IncludeFullSectionsCommand}">
+                                <TextBlock Text="Cho xếp cả nhóm hết chỗ" />
+                            </Button>
+                            <Button Classes="mobile-secondary-btn"
+                                    MinHeight="46"
+                                    HorizontalAlignment="Stretch"
+                                    IsVisible="{Binding AvoidanceFilterVM.HasActiveFilters, Mode=OneWay}"
                                     Click="OnOpenAvoidanceSheetClick">
-                                <TextBlock Text="Điều chỉnh bộ lọc tránh học" TextWrapping="Wrap" />
+                                <TextBlock Text="Sửa buổi muốn tránh" />
                             </Button>
                         </StackPanel>
                     </Border>
                 </ScrollViewer>
             </Panel>
+            </Grid>
 
             <!-- Footer phân trang -->
             <Border Grid.Row="2"
@@ -615,18 +637,124 @@
                                                       DataContext="{Binding AvoidanceFilterVM, Mode=OneWay}" />
         </controls:AdaptiveSheet>
 
-        <!-- Sheet cấu hình môn chính / môn thay thế -->
-        <controls:AdaptiveSheet x:Name="CoursesConfigSheet"
-                                Title="Môn chính &amp; môn thay thế">
+        <!-- Các môn đang xếp -->
+        <controls:AdaptiveSheet x:Name="CoursesSheet"
+                                Title="Môn đang xếp"
+                                Opened="OnEditingSheetChanged"
+                                Closed="OnEditingSheetChanged">
             <StackPanel Spacing="8" Margin="16,4,16,16">
-                <TextBlock Text="Chuyển môn sang &quot;Môn thay thế&quot; nếu bạn chỉ muốn giữ làm phương án dự phòng cho một môn chính."
-                           Classes="mobile-caption" />
                 <ItemsRepeater ItemsSource="{Binding SchedulingCourseCoordinatorVM.SchedulingCourses, Mode=OneWay}"
-                               ItemTemplate="{StaticResource CourseConfigTemplate}">
+                               ItemTemplate="{StaticResource CourseRowTemplate}">
                     <ItemsRepeater.Layout>
                         <StackLayout Orientation="Vertical" Spacing="0" />
                     </ItemsRepeater.Layout>
                 </ItemsRepeater>
+                <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                    <Button Grid.Column="0"
+                            Classes="mobile-secondary-btn"
+                            MinHeight="46"
+                            HorizontalAlignment="Stretch"
+                            Click="OnAddCourseClick">
+                        <TextBlock Text="Thêm môn" />
+                    </Button>
+                    <Button Grid.Column="1"
+                            Classes="mobile-primary-btn"
+                            MinHeight="46"
+                            HorizontalAlignment="Stretch"
+                            Click="OnFinishEditingClick">
+                        <TextBlock Text="Xong" />
+                    </Button>
+                </Grid>
+            </StackPanel>
+        </controls:AdaptiveSheet>
+
+        <!-- Nhóm của một môn, mở chồng lên danh sách môn -->
+        <controls:AdaptiveSheet x:Name="SectionsSheet"
+                                Opened="OnEditingSheetChanged"
+                                Closed="OnEditingSheetChanged">
+            <StackPanel x:DataType="compVms:SchedulingCourseViewModel"
+                        Spacing="8"
+                        Margin="16,4,16,16">
+                <TextBlock Text="Nhóm hết chỗ được bỏ tích sẵn. Muốn canh chỗ trống thì tích lại."
+                           Classes="mobile-caption"
+                           TextWrapping="Wrap" />
+
+                <ItemsControl ItemsSource="{Binding Sections, Mode=OneWay}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="compVms:SelectableCourseSection">
+                            <CheckBox MinHeight="56"
+                                      HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Stretch"
+                                      IsEnabled="{Binding IsEnabled, Mode=OneWay}"
+                                      IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                    <StackPanel Grid.Column="0" Spacing="2">
+                                        <TextBlock Text="{Binding Item.Group, Mode=OneWay, StringFormat=Nhóm {0}}"
+                                                   Classes="mobile-label" />
+                                        <TextBlock Text="{Binding ScheduleText, Mode=OneWay}"
+                                                   Classes="mobile-caption"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding SeatsText, Mode=OneWay}"
+                                               Classes="mobile-caption"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </CheckBox>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Classes="DividerHairline" />
+
+                <CheckBox MinHeight="48"
+                          IsEnabled="{Binding !IsLocked, Mode=OneWay}"
+                          IsChecked="{Binding IsMainCourse, Mode=TwoWay, Converter={x:Static BoolConverters.Not}}">
+                    <TextBlock Text="Dùng làm môn thay thế" Classes="mobile-label" />
+                </CheckBox>
+                <TextBlock Text="Đã có môn khác thay thế cho môn này nên không thể đổi vai trò."
+                           Classes="mobile-caption"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding IsLocked, Mode=OneWay}" />
+                <StackPanel Spacing="6"
+                            IsVisible="{Binding !IsMainCourse, Mode=OneWay}">
+                    <TextBlock Text="Lịch sẽ có môn này hoặc môn chính bạn chọn, không có cả hai. Chưa chọn thì môn này vẫn được xếp."
+                               Classes="mobile-caption"
+                               TextWrapping="Wrap" />
+                    <!-- Chỉ ghi khi người dùng chọn: bảng dùng lại cho nhiều môn, gắn hai chiều sẽ xóa lựa chọn khi đổi môn -->
+                    <ComboBox HorizontalAlignment="Stretch"
+                              PlaceholderText="Thay cho môn..."
+                              ItemsSource="{Binding ReplacementOptions, Mode=OneWay}"
+                              SelectedItem="{Binding SelectedReplacement, Mode=OneWay}"
+                              SelectionChanged="OnReplacementSelectionChanged">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="compVms:SchedulingCourseViewModel">
+                                <TextBlock TextWrapping="Wrap">
+                                    <Run Text="{Binding Item.Code, Mode=OneWay}" />
+                                    <Run Text=" - " />
+                                    <Run Text="{Binding Item.Name_VN, Mode=OneWay}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*, *" ColumnSpacing="10" Margin="0,4,0,0">
+                    <Button Grid.Column="0"
+                            Classes="mobile-danger-tonal-btn"
+                            MinHeight="46"
+                            HorizontalAlignment="Stretch"
+                            Click="OnRemoveCourseClick">
+                        <TextBlock Text="Xóa môn" />
+                    </Button>
+                    <Button Grid.Column="1"
+                            Classes="mobile-primary-btn"
+                            MinHeight="46"
+                            HorizontalAlignment="Stretch"
+                            Click="OnFinishEditingClick">
+                        <TextBlock Text="Xếp lại lịch" />
+                    </Button>
+                </Grid>
             </StackPanel>
         </controls:AdaptiveSheet>
     </Panel>

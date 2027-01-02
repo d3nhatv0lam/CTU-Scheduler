@@ -5,6 +5,8 @@ using System.Reactive.Threading.Tasks;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using CTUScheduler.Presentation.Features.Scheduling.Models;
+using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.AppServices.Services.CtuSessions;
 using CTUScheduler.AppServices.Services.ScheduleService;
 using CTUScheduler.AppServices.Services.TimetableGeneratorService;
@@ -84,6 +86,9 @@ public class TimetableSchedulerViewModelTests
             Substitute.For<IUserInteractionService>(),
             profileQuery,
             Substitute.For<IViewModelFactory>(),
+            new PlannedCourseLoader(
+                Substitute.For<ICourseCatalogService>(), Substitute.For<ICourseRegistrationService>(),
+                Substitute.For<IPlannedCourseStore>(), NullLogger<PlannedCourseLoader>.Instance),
             NullLoggerFactory.Instance);
     }
 }

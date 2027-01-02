@@ -1,21 +1,30 @@
 using System;
 using System.Linq;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading;
+using System.Threading.Tasks;
+using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.AppServices.Services.CtuSessions;
 using CTUScheduler.AppServices.Services.ScheduleService;
 using CTUScheduler.AppServices.Services.TimetableGeneratorService;
 using CTUScheduler.AppServices.Services.UserSessionService;
 using CTUScheduler.Core.Models.Academic.Curriculum.CourseData;
 using CTUScheduler.Core.Models.Shared;
+using CTUScheduler.Presentation.Features.Scheduling.Models;
 using CTUScheduler.Presentation.Features.Scheduling.Models.Context;
+using CTUScheduler.Presentation.Features.Scheduling.Models.Strategies;
+using CTUScheduler.Presentation.Features.Scheduling.Shared.Interfaces;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Components;
+using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Shells;
 using CTUScheduler.Presentation.Features.Scheduling.ViewModels.Steps;
 using CTUScheduler.Presentation.Services.Factories;
+using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
+using ReactiveUI;
 using Xunit;
 using static CTUScheduler.Tests.ReactiveUiTestSetup;
 
@@ -39,6 +48,22 @@ public class SchedulingCourseSectionsTests
 
         vm.Item.Sections.Select(x => x.Group).Should().Equal("2");
         vm.HasOnlyFullSections.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Summary_DescribesSectionsAndRegisteredGroup()
+    {
+        using var open = Blueprint("CT101", 1, (1, 10), (2, 0));
+        using var openVm = CourseViewModel(open);
+        using var registered = Blueprint("CT102", 1, "1", (1, 0), (2, 0));
+        using var registeredVm = CourseViewModel(registered);
+
+        openVm.Summary.Should().Be("Xếp 1/2 nhóm · 1 nhóm hết chỗ");
+        registeredVm.Summary.Should().Be("Giữ nhóm 1 đã đăng ký, bấm để đổi");
+
+        openVm.Sections[1].IsSelected = true;
+
+        openVm.Summary.Should().Be("Xếp cả 2 nhóm");
     }
 
     [Fact]
@@ -109,6 +134,35 @@ public class SchedulingCourseSectionsTests
         vm.SchedulingCourseCoordinatorVM.GetGroupedCourses().Should().HaveCount(2);
     }
 
+    [Fact]
+    public void AddingCoursesFromScheduler_ReturnsToSchedulerOnBack()
+    {
+        using var context = new SchedulingWizardContext();
+        using var scheduler = Scheduler(context);
+        var strategy = new StepsStrategy([Substitute.For<IWizardStep>(), scheduler]);
+        using var wizard = OnUi(() => new SchedulingWizardViewModel(
+            Substitute.For<IScreen>(), strategy, Substitute.For<INavigationRegionManager>(),
+            Substitute.For<IUserInteractionService>(), NullLogger<SchedulingWizardViewModel>.Instance));
+        OnUi(() => { wizard.LoadStepsCommand.Execute().Subscribe(); });
+        WaitUntil(() => wizard.CurrentWizardStep == scheduler && !scheduler.IsAddingCourses);
+
+        OnUi(() => { scheduler.AddCourseCommand.Execute().Subscribe(); });
+        WaitUntil(() => wizard.CurrentStepIndex == 0 && scheduler.IsAddingCourses);
+
+        OnUi(() => { wizard.NavigateBackCommand.Execute().Subscribe(); });
+        WaitUntil(() => wizard.CurrentWizardStep == scheduler && !scheduler.IsAddingCourses);
+    }
+
+    private sealed class StepsStrategy(IWizardStep[] steps) : SchedulingStrategy(Substitute.For<IViewModelFactory>())
+    {
+        public override string Name => nameof(StepsStrategy);
+        public override int StartStepIndex => 1;
+
+        public override Task<IWizardStep[]> CreateStepsAsync(
+            SchedulingWizardContext context, CompositeDisposable disposables, CancellationToken cancellationToken = default) =>
+            Task.FromResult(steps);
+    }
+
     private static (SchedulingCourseViewModel Main, SchedulingCourseViewModel Alternative) AddMainAndAlternative(
         SchedulingWizardContext context, TimetableSchedulerViewModel vm)
     {
@@ -162,6 +216,9 @@ public class SchedulingCourseSectionsTests
             Substitute.For<IUserInteractionService>(),
             profileQuery,
             Substitute.For<IViewModelFactory>(),
+            new PlannedCourseLoader(
+                Substitute.For<ICourseCatalogService>(), Substitute.For<ICourseRegistrationService>(),
+                Substitute.For<IPlannedCourseStore>(), NullLogger<PlannedCourseLoader>.Instance),
             NullLoggerFactory.Instance);
     }
 }

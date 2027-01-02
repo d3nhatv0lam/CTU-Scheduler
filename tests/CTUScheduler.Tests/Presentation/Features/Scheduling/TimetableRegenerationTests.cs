@@ -4,6 +4,8 @@ using System.Linq;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using CTUScheduler.Presentation.Features.Scheduling.Models;
+using CTUScheduler.AppServices.Abstractions;
 using CTUScheduler.AppServices.Services.CtuSessions;
 using CTUScheduler.AppServices.Services.ScheduleExport;
 using CTUScheduler.AppServices.Services.ScheduleService;
@@ -58,6 +60,9 @@ public sealed class TimetableRegenerationTests : IDisposable
             Substitute.For<IUserInteractionService>(),
             profileQuery,
             factory,
+            new PlannedCourseLoader(
+                Substitute.For<ICourseCatalogService>(), Substitute.For<ICourseRegistrationService>(),
+                Substitute.For<IPlannedCourseStore>(), NullLogger<PlannedCourseLoader>.Instance),
             NullLoggerFactory.Instance);
 
         var sections = Enumerable.Range(1, 4)
@@ -191,6 +196,18 @@ public sealed class TimetableRegenerationTests : IDisposable
         _vm.HasNoResults.Should().BeFalse();
     }
 
+    [Fact]
+    public void WhileAddingCourses_FirstGenerationWaits()
+    {
+        OnUi(() => { _vm.IsAddingCourses = true; });
+        Thread.Sleep(700);
+        _generator.CallCount.Should().Be(0);
+
+        OnUi(() => { _vm.IsAddingCourses = false; });
+
+        WaitUntil(() => Timetables.Count == 3);
+    }
+
     private IReadOnlyList<SchedulingCourseViewModel> Courses => _vm.SchedulingCourseCoordinatorVM.SchedulingCourses;
     private IReadOnlyList<SelectableTimetableLayout> Timetables =>
         OnUi(() => _vm.PaginationTimeTableViewModel.PagedData.ToList());
@@ -202,7 +219,7 @@ public sealed class TimetableRegenerationTests : IDisposable
 
     private void GenerateFirstResult()
     {
-        OnUi(() => { _vm.GenerateTimeTableCommand.Execute().Subscribe(); });
+        // Nạp môn xong là tự xếp, không cần bấm
         WaitUntil(() => Timetables.Count == 3);
         _generator.CallCount.Should().Be(1);
     }

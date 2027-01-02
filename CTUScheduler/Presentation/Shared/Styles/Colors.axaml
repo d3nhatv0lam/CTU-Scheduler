@@ -80,7 +80,7 @@
             <SolidColorBrush x:Key="DividerHairlineBrush" Color="#2D2D2D"/>
             <SolidColorBrush x:Key="PrimaryContainerBrush" Color="#1E3A5F"/>
             <SolidColorBrush x:Key="OnPrimaryContainerBrush" Color="#CFE2FF"/>
-            <SolidColorBrush x:Key="DangerSurfaceBrush" Color="#3A171B"/>
+            <SolidColorBrush x:Key="DangerSurfaceBrush" Color="#2E1216"/>
             <SolidColorBrush x:Key="ExcelAccentBrush" Color="#34D399"/>
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
