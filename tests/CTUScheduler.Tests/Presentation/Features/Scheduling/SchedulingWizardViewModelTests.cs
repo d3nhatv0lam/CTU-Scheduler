@@ -175,7 +175,7 @@ public sealed class SchedulingWizardViewModelTests : IDisposable
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void ClosingWhileLoading_StopsLoading(bool whileReloading)
+    public async Task ClosingWhileLoading_StopsLoading(bool whileReloading)
     {
         SchedulingWizardViewModel? wizard = null;
         if (whileReloading)
@@ -196,7 +196,7 @@ public sealed class SchedulingWizardViewModelTests : IDisposable
         OnUi(wizard.Dispose);
 
         // Lỗi không có ai nhận sẽ làm văng cả tiến trình test
-        cancelled.Task.Wait(TimeSpan.FromSeconds(5)).Should().BeTrue();
+        await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
         OnUi(() => { });
     }
 
