@@ -45,6 +45,19 @@ public class SchedulingCourseCoordinatorViewModel : ViewModelBase, IDisposable
             .Subscribe()
             .DisposeWith(_disposables);
 
+        // Môn chính bị xóa thì các môn thay thế cho nó trở lại thành môn chính, nếu không chúng sẽ bị bỏ khỏi lịch
+        sharedConnect
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .OnItemRemoved(removed =>
+            {
+                foreach (var course in source.Items.Where(x => x.Blueprint != removed.Blueprint))
+                {
+                    if (ReferenceEquals(course.SelectedReplacement, removed)) course.IsMainCourse = true;
+                }
+            }, invokeOnUnsubscribe: false)
+            .Subscribe()
+            .DisposeWith(_disposables);
+
         // Phân phối danh sách MainCourses cho các môn Alternative
         // đảm bảo bất kỳ môn nào đang hoặc chuyển thành Alternative đều nhận được danh sách options
         sharedConnect
@@ -74,11 +87,12 @@ public class SchedulingCourseCoordinatorViewModel : ViewModelBase, IDisposable
         // Nhóm các môn lại dựa trên quan hệ thay thế
         var lookup = SchedulingCourses
             .Where(x => x is { IsMainCourse: false, SelectedReplacement: not null })
-            .ToLookup(x => x.SelectedReplacement!.Item, x => x.Item);
+            .ToLookup(x => x.SelectedReplacement!, x => x.Item);
 
+        // Môn thay thế chưa chọn thay cho môn nào thì vẫn xếp như môn chính, không được âm thầm bỏ qua
         return SchedulingCourses
-            .Where(x => x.IsMainCourse)
-            .Select(main => (IReadOnlyList<Course>)lookup[main.Item].Prepend(main.Item).ToList())
+            .Where(x => x.IsMainCourse || x.SelectedReplacement is null)
+            .Select(main => (IReadOnlyList<Course>)lookup[main].Prepend(main.Item).ToList())
             .ToList();
     }
 

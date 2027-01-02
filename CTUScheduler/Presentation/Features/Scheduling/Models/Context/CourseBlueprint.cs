@@ -16,6 +16,10 @@ public class CourseBlueprint : ReactiveObject, IDisposable
     private readonly ReadOnlyObservableCollection<CourseSection> _sections;
 
     public Course CoreCourse { get; }
+
+    /// <summary>Nhóm sinh viên đã đăng ký, null nếu môn chưa đăng ký</summary>
+    public string? RegisteredGroup { get; init; }
+
     public ReadOnlyObservableCollection<CourseSection> Sections => _sections;
     public IObservable<IChangeSet<CourseSection>> SectionsSourceChanges => _sectionsSource.Connect();
 

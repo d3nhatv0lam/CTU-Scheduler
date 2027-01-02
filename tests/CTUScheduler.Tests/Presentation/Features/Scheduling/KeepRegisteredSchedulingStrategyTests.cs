@@ -104,7 +104,7 @@ public class KeepRegisteredSchedulingStrategyTests
         ct101Blueprint.Sections.Should().ContainSingle().Which.Should().Be(ct101s2);
 
         var ct102Blueprint = context.CourseBlueprints.Items.Single(b => b.CoreCourse.Code == "CT102");
-        ct102Blueprint.Sections.Should().BeEquivalentTo([ct102s1, ct102s2]);
+        ct102Blueprint.Sections.Should().BeEquivalentTo([ct102s2], "nhóm hết chỗ mặc định không được xếp");
     }
 
     [Fact]

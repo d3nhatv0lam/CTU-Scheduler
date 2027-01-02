@@ -61,6 +61,7 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
     public IObservable<bool> CanNavigateNext { get; }
     public ReactiveCommand<Unit, TimetableGenerationResult> GenerateTimeTableCommand { get; }
     public ReactiveCommand<Unit, Unit> CancelGenerationCommand { get; }
+    public ReactiveCommand<SchedulingCourseViewModel, Unit> RemoveCourseCommand { get; }
     public ReactiveCommand<SelectableTimetableLayout, Unit> ShowTimetableDetailsCommand { get; }
 
     public TimetableSchedulerViewModel(SchedulingWizardContext context,
@@ -81,16 +82,20 @@ public partial class TimetableSchedulerViewModel : ViewModelBase, IWizardStep, I
 
         var courseStream = context.CourseBlueprints.Connect()
             .ObserveOn(RxSchedulers.TaskpoolScheduler)
-            .AutoRefreshOnObservable(x => x.SectionsSourceChanges.Skip(1))
-            .Transform(node => node.CoreCourse.WithSections(node.Sections), transformOnRefresh: true)
-            .Transform(course =>
-                new SchedulingCourseViewModel(course, loggerFactory.CreateLogger<SchedulingCourseViewModel>()))
+            .Transform(blueprint =>
+                new SchedulingCourseViewModel(blueprint, loggerFactory.CreateLogger<SchedulingCourseViewModel>()))
             .DisposeMany()
             .AsObservableList()
             .DisposeWith(_disposables);
 
         SchedulingCourseCoordinatorVM = new SchedulingCourseCoordinatorViewModel(courseStream,
                 loggerFactory.CreateLogger<SchedulingCourseCoordinatorViewModel>())
+            .DisposeWith(_disposables);
+
+        RemoveCourseCommand = ReactiveCommand.Create<SchedulingCourseViewModel>(course =>
+            {
+                context.CourseBlueprints.Remove(course.Blueprint);
+            })
             .DisposeWith(_disposables);
 
         _selectedPreset = Presets[0];

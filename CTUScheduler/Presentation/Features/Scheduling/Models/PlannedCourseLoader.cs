@@ -95,7 +95,10 @@ public class PlannedCourseLoader(
                 }
 
                 if (match.IsFallback) fallbackCodes.Add(code);
-                blueprints.Add(new CourseBlueprint(course, match.Sections));
+                blueprints.Add(new CourseBlueprint(course, match.Sections)
+                {
+                    RegisteredGroup = plannedCourse.IsRegistered && !match.IsFallback ? match.Sections[0].Group : null
+                });
             }
         }
         catch (BatchFetchAbortedException ex) when (ex.Kind != OperationFailureReason.Unauthorized)
