@@ -5,6 +5,7 @@ using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using CTUScheduler.AppServices.Abstractions;
+using CTUScheduler.AppServices.Services.CtuSessions;
 using CTUScheduler.AppServices.Services.UserSettingService;
 using CTUScheduler.Core.Models.Settings;
 using CTUScheduler.Presentation.Base;
@@ -21,6 +22,7 @@ using CTUScheduler.Presentation.Services.ViewContext.Interfaces;
 using CTUScheduler.Presentation.Shared.Dialogs.ViewModels;
 using CTUScheduler.Presentation.Shared.Interfaces;
 using CTUScheduler.Presentation.Shared.Models.Identifiers;
+using CTUScheduler.Presentation.Shells.MainShell.ViewModels;
 using Microsoft.Extensions.Logging;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -62,6 +64,7 @@ public partial class MainViewModel : ViewModelBase, IScreen, IActivatableViewMod
         IUserSettingService userSettingService,
         IAppLifecycleService appLifecycleService,
         IExternalLauncherService externalLauncherService,
+        ISessionCoordinator sessionCoordinator,
         // invoke theme service
         IThemeService themeService,
         ILogger<MainViewModel> logger)
@@ -81,8 +84,10 @@ public partial class MainViewModel : ViewModelBase, IScreen, IActivatableViewMod
             })
             .DisposeWith(_disposables);
 
-        navigationRegionManager.NavigateAndResetTo<LoginViewModel>(_regionId);
-        // _navigationRegionManager.NavigateAndResetTo<MainShellViewModel>(_regionId);
+        if (sessionCoordinator.TryRestoreSession())
+            navigationRegionManager.NavigateAndResetTo<MainShellViewModel>(_regionId);
+        else
+            navigationRegionManager.NavigateAndResetTo<LoginViewModel>(_regionId);
 
         this.WhenActivated(disposables =>
         {

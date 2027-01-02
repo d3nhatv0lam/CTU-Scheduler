@@ -7,15 +7,20 @@ using System.Reactive.Threading.Tasks;
 using System.Threading;
 using System.Threading.Tasks;
 using CTUScheduler.AppServices.Abstractions;
+using CTUScheduler.AppServices.Services.CtuSessions;
 using CTUScheduler.AppServices.Services.UserSessionService;
 using CTUScheduler.Core.Models.Academic.Grades;
 using CTUScheduler.Core.Models.Shared.Results;
 using CTUScheduler.Presentation.Base;
+using CTUScheduler.Presentation.Features.Authentication.ViewModels;
 using CTUScheduler.Presentation.Features.Grades.Helpers;
 using CTUScheduler.Presentation.Features.Grades.ViewModels.Components;
 using CTUScheduler.Presentation.Services.Navigation;
 using CTUScheduler.Presentation.Services.Theme;
 using CTUScheduler.Presentation.Services.UserInteractionService.Interfaces;
+using CTUScheduler.Presentation.Services.UserInteractionService.Models.Dialogs;
+using CTUScheduler.Presentation.Shared.Dialogs.ViewModels;
+using CTUScheduler.Presentation.Shared.Models.Identifiers;
 using Microsoft.Extensions.Logging;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -26,6 +31,7 @@ public sealed partial class GradesViewModel : SessionSyncViewModelBase, IRoutabl
 {
     private readonly IGradeService _gradeService;
     private readonly IGradeStore _gradeStore;
+    private readonly ICtuSessionAccessor _sessionAccessor;
     private int _forceRefreshFlag;
 
     [ObservableAsProperty] private GradeTranscript? _transcript;
@@ -48,6 +54,7 @@ public sealed partial class GradesViewModel : SessionSyncViewModelBase, IRoutabl
         IScreen hostScreen,
         IGradeService gradeService,
         IGradeStore gradeStore,
+        ICtuSessionAccessor sessionAccessor,
         IThemeService themeService,
         IUserInteractionService userInteractionService,
         INavigationRegionManager navigationRegionManager,
@@ -58,11 +65,13 @@ public sealed partial class GradesViewModel : SessionSyncViewModelBase, IRoutabl
         ArgumentNullException.ThrowIfNull(hostScreen);
         ArgumentNullException.ThrowIfNull(gradeService);
         ArgumentNullException.ThrowIfNull(gradeStore);
+        ArgumentNullException.ThrowIfNull(sessionAccessor);
         ArgumentNullException.ThrowIfNull(themeService);
 
         HostScreen = hostScreen;
         _gradeService = gradeService;
         _gradeStore = gradeStore;
+        _sessionAccessor = sessionAccessor;
         ChartsViewModel = new GradeChartsViewModel(themeService);
 
         var canReload = ConnectivityService.IsInternetAvailable
@@ -150,8 +159,17 @@ public sealed partial class GradesViewModel : SessionSyncViewModelBase, IRoutabl
         return await _gradeService.RefreshGradesAsync(cancellationToken);
     }
 
+    // Chỉ bảng điểm dùng phiên PHP. Phiên này chết sớm hơn JWT nên JWT còn hạn thì các trang khác vẫn chạy.
+    protected override bool RequiresLogin => _sessionAccessor.Current is null or { IsExpired: true };
+
     protected override void OnSyncFailed(OperationResult result)
     {
+        if (result.Kind is OperationFailureReason.Unauthorized && !RequiresLogin)
+        {
+            _ = PromptLoginAsync();
+            return;
+        }
+
         if (result.Kind is OperationFailureReason.Unauthorized or OperationFailureReason.UserAction)
         {
             return;
@@ -159,6 +177,35 @@ public sealed partial class GradesViewModel : SessionSyncViewModelBase, IRoutabl
 
         string message = result.FirstErrorMessage ?? "Không thể tải dữ liệu bảng điểm từ hệ thống trường.";
         UserInteractionService.Notification.Error("Tải bảng điểm thất bại", message);
+    }
+
+    private async Task PromptLoginAsync()
+    {
+        try
+        {
+            using var confirmViewModel = new ConfirmDialogViewModel
+            {
+                Title = "Cần đăng nhập lại",
+                Message = "Phiên xem bảng điểm đã hết hạn trên hệ thống trường. Các chức năng khác vẫn dùng được bình thường.",
+                ConfirmText = "Đăng nhập lại",
+                CancelText = "Để sau"
+            };
+
+            var options = new DialogOptions
+            {
+                SizeMode = DialogSizeMode.Content,
+                CanLightDismiss = true,
+                IsCloseButtonVisible = false,
+                HostId = DialogIds.Root
+            };
+
+            if (await UserInteractionService.Dialog.ShowModal<ConfirmDialogViewModel, bool>(confirmViewModel, options))
+                await NavigationRegionManager.NavigateAndResetTo<LoginViewModel>(RegionIds.Root);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Không hiển thị được hộp thoại đăng nhập lại.");
+        }
     }
 
     protected override void Dispose(bool disposing)

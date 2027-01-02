@@ -17,6 +17,7 @@ public static class AndroidServiceExtensions
             builder.ConfigurePrimaryHttpMessageHandler(() => new AndroidMessageHandler()));
         services.AddSingleton<IExternalLauncherService, AndroidExternalLauncherService>();
         services.AddSingleton<IFileExportService, AndroidFileExportService>();
+        services.AddSingleton<ISecureStorage, AndroidSecureStorage>();
 
         return services;
     }

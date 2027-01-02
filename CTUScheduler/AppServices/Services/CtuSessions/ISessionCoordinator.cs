@@ -11,6 +11,8 @@ public interface ISessionCoordinator
 {
     Task<OperationResult> StartSessionAsync(string username, string password, CancellationToken ct = default);
 
+    bool TryRestoreSession();
+
     Task EndSessionAsync();
     
     Task<CtuSession?> RefreshSessionAsync(CtuSession expiredSession, CancellationToken ct);
